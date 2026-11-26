@@ -20,7 +20,7 @@ Phiên bản tài liệu là bản đã đọc khi thiết kế (2026-10). Đư�
 | Tài liệu | Phiên bản | Dùng cho |
 |---|---|---|
 | TPS63900 datasheet — https://www.ti.com/lit/ds/symlink/tps63900.pdf | SLVSET3D (10/2020) | chân, bảng cấu hình RCFG (7-2, 7-3), UVLO, giới hạn dòng vào, ví dụ layout (hình 10-1), land pattern DSK |
-| TPS3839 datasheet — https://www.ti.com/lit/ds/symlink/tps3839.pdf | SBVS193D (07/2015) | ngưỡng K33 2.93 V, trễ 200 ms, 150 nA |
+| TPS3839 datasheet — https://www.ti.com/lit/ds/symlink/tps3839.pdf | SBVS193D (07/2015), đọc lại 2026-11-26 | ngưỡng K33 2.93 V, trễ 200 ms, 150 nA; so sánh K33 với G33 (3.08 V) cho câu hỏi thay thế: `docs/limitations.md` mục 4 |
 | SWRA349 "Coin cells and peak current draw" — https://www.ti.com/lit/an/swra349/swra349.pdf | — | điện trở xung CR2032 theo mức xả (hình 6, cơ sở cho CR2450 sau khi nhân tỉ lệ diện tích), công thức tụ đệm |
 | Application Report "2.4-GHz Inverted F Antenna" (DN007) — https://www.ti.com/lit/an/swru120d/swru120d.pdf | SWRU120D (sửa đổi 01/2019) | **H2C**: hình học ăng-ten IFA (Figure 1-1, Table 1-1; hai chân đất và đoạn feed 45° đo từ hình); bo tham chiếu FR-4 dày 1 mm; khuyến nghị mạng pi sát điểm feed |
 
