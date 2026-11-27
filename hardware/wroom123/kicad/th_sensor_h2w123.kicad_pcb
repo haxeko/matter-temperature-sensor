@@ -5493,7 +5493,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C337893"
+		(property "LCSC" "C71386"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -5505,7 +5505,7 @@
 				)
 			)
 		)
-		(property "MPN" "DFE201612E-2R2M=P2"
+		(property "MPN" "WPN201610U2R2MT"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -5517,7 +5517,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Murata"
+		(property "Manufacturer" "Sunlord"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)

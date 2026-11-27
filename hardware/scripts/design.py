@@ -145,6 +145,7 @@ SRC = {
     "TPS63900": ("C1518762", "Texas Instruments", "TPS63900DSKR"),
     "TPS3839K33": ("C96333", "Texas Instruments", "TPS3839K33DBZR"),
     "DFE201612E": ("C337893", "Murata", "DFE201612E-2R2M=P2"),
+    "WPN201610U": ("C71386", "Sunlord", "WPN201610U2R2MT"),  # CR123A board: 2.0x1.6x1.0, fits the DFE land pattern
     "BS24SMT": ("C964809", "MYOUNG", "BS-24-B4AA016"),
     "470u_elec": ("C2901342", "KNSCHA", "RVT470UF6.3V67RV0038"),
     "470u_tant": ("C7229", "Kyocera AVX", "TAJD477K006RNJ"),  # wroom variant: 470 uF tantalum, case D
@@ -235,8 +236,17 @@ part("R3", "Device:R", "10.5k", FP_R0603, {"1": "CFG2", "2": "GND"}, src="10.5k"
      spec="1% 100ppm 0603", desc="RCFG2: 100 mA input current limit (table 7-2; option 13.3k = 50 mA)")
 part("R4", "Device:R", "16.2k", FP_R0603, {"1": "CFG3", "2": "GND"}, src="16.2k",
      spec="1% 100ppm 0603", desc="RCFG3: VO(1) = 3.3 V (table 7-3), selected by SEL = low")
-part("L1", "Device:L", "2.2uH", "th_sensor:L_Murata_DFE201612E", {"1": "LX1", "2": "LX2"},
-     src="DFE201612E", desc="2.2 uH, Isat 2.4 A, 116 mOhm")
+if CR123:
+    # User, 2026-11-27: a cheaper inductor that needs no PCB change. Sunlord WPN201610U2R2MT (datasheet
+    # "Wire Wound SMD Power Inductors - WPN Series"): 2.2 uH +-20 %, DCR 0.120 max / 0.100 typ Ohm, Isat
+    # 1.80 / 2.10 A, Irms 1.90 / 2.20 A, 2.0 x 1.6 x 1.0 mm, 0.6 mm terminals; recommended land 0.7 x 1.7 mm
+    # pads, 0.7 mm gap, which the Murata pattern (0.8 x 1.8 mm, 0.8 mm gap) covers. TPS63900 (SLVSET3D,
+    # recommended operating conditions): L = 2.2 uH, Isat >= 1 A for the <= 100 mA input current settings.
+    part("L1", "Device:L", "2.2uH", "th_sensor:L_Murata_DFE201612E", {"1": "LX1", "2": "LX2"},
+         src="WPN201610U", desc="2.2 uH, Isat 1.8 A (max column), 120 mOhm max; on the DFE201612E land pattern")
+else:
+    part("L1", "Device:L", "2.2uH", "th_sensor:L_Murata_DFE201612E", {"1": "LX1", "2": "LX2"},
+         src="DFE201612E", desc="2.2 uH, Isat 2.4 A, 116 mOhm")
 part("C4", "Device:C", "22uF", FP_C0805, {"1": "VOUT", "2": "GND"}, src="22u_0805",
      spec="25V X5R 0805", desc="TPS63900 output cap, next to VOUT")
 

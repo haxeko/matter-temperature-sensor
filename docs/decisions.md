@@ -191,3 +191,10 @@ Người dùng chọn sửa bốn lỗi trong bản đánh giá mã nguồn ("m�
 - **Túi đồng GND**: với hai lớp, đồng đổ chui vào hai khe giữa các đường dây và chỉ nối với phần còn lại bằng cổ rộng 0.07–0.1 mm (DRC connection_width). Script tìm các mảng như vậy sau khi đổ đồng và đặt một vùng cấm đổ đồng nhỏ lên mỗi mảng (`remove_fill_slivers`), nên bo sinh lại vẫn sạch nếu đường dây thay đổi.
 - **Không đổi**: firmware, BOM, CPL (chỉ file Gerber và luật thiết kế thay đổi).
 - **Đánh đổi**: mặt GND kém liền hơn (số đo ở `docs/cr123a_variant.md` mục 10), được đánh giá là chấp nhận được vì không có đường RF trên bo và dòng nhỏ; chưa đo.
+
+## D27. H2W-123: L1 là Sunlord WPN201610U2R2MT (2026-11-27)
+
+- **Yêu cầu**: người dùng hỏi các cuộn cảm rẻ hơn (252012, 201610, WPN252010S2R2MT) rồi chọn "cập nhật [loại] dùng được không cần sửa PCB".
+- **Chọn** Sunlord WPN201610U2R2MT (C71386): cùng cỡ 2016 nên nằm trên footprint hiện tại; DCR (0.12 Ω max) gần bằng Murata DFE201612E (116 mΩ); Isat 1.8 A vượt mức tối thiểu 1 A mà TPS63900 yêu cầu ở giới hạn dòng 100 mA. Không chọn WPN201610M (DCR 0.16 Ω max) hay CKCSA201610 (185 mΩ). Không chọn các cuộn 2520 (WPN252010S2R2MT có Isat 3.0 A nhưng cần footprint lớn hơn và dời L1; JLC tồn kho 0 lúc tra).
+- **Chỉ bo CR123A**; Rev B, H2C, H2W giữ Murata DFE201612E (người dùng hỏi trong ngữ cảnh bo CR123A; có thể áp dụng cho các bo khác nếu được yêu cầu).
+- Footprint giữ tên `L_Murata_DFE201612E` để file board và Gerber không đổi; BOM/CPL và tồn kho được tra lại toàn bộ.

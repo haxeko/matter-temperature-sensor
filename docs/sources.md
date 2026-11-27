@@ -19,7 +19,7 @@ Phiên bản tài liệu là bản đã đọc khi thiết kế (2026-10). Đư�
 
 | Tài liệu | Phiên bản | Dùng cho |
 |---|---|---|
-| TPS63900 datasheet — https://www.ti.com/lit/ds/symlink/tps63900.pdf | SLVSET3D (10/2020) | chân, bảng cấu hình RCFG (7-2, 7-3), UVLO, giới hạn dòng vào, ví dụ layout (hình 10-1), land pattern DSK |
+| TPS63900 datasheet — https://www.ti.com/lit/ds/symlink/tps63900.pdf | SLVSET3D (10/2020), đọc lại 2026-11-27 | chân, bảng cấu hình RCFG (7-2, 7-3), UVLO, giới hạn dòng vào, ví dụ layout (hình 10-1), land pattern DSK; L = 2.2 µH, Isat ≥ 1 A ở mức ≤ 100 mA (chọn L1 của H2W-123) |
 | TPS3839 datasheet — https://www.ti.com/lit/ds/symlink/tps3839.pdf | SBVS193D (07/2015), đọc lại 2026-11-26 | ngưỡng K33 2.93 V, trễ 200 ms, 150 nA; so sánh K33 với G33 (3.08 V) cho câu hỏi thay thế: `docs/limitations.md` mục 4 |
 | SWRA349 "Coin cells and peak current draw" — https://www.ti.com/lit/an/swra349/swra349.pdf | — | điện trở xung CR2032 theo mức xả (hình 6, cơ sở cho CR2450 sau khi nhân tỉ lệ diện tích), công thức tụ đệm |
 | Application Report "2.4-GHz Inverted F Antenna" (DN007) — https://www.ti.com/lit/an/swru120d/swru120d.pdf | SWRU120D (sửa đổi 01/2019) | **H2C**: hình học ăng-ten IFA (Figure 1-1, Table 1-1; hai chân đất và đoạn feed 45° đo từ hình); bo tham chiếu FR-4 dày 1 mm; khuyến nghị mạng pi sát điểm feed |
@@ -49,7 +49,7 @@ Phiên bản tài liệu là bản đã đọc khi thiết kế (2026-10). Đư�
 
 ## Linh kiện khác (datasheet qua LCSC/nhà sản xuất)
 
-AO3401A (Alpha & Omega, Vgs(th) −0.5/−0.9/−1.3 V), 2N7002 (JSCJ), Murata DFE201612E-2R2M, Epson FC-135 32.768 kHz (CL 12.5 pF), XKB TS-1187A. B5819W (JSCJ) và RB521S30T1G (onsemi rev. 9) chỉ còn trong mô hình (các kiến trúc Rev A).
+AO3401A (Alpha & Omega, Vgs(th) −0.5/−0.9/−1.3 V), 2N7002 (JSCJ), Murata DFE201612E-2R2M (H2W-123: Sunlord WPN201610U2R2MT, datasheet WPN series), Epson FC-135 32.768 kHz (CL 12.5 pF), XKB TS-1187A. B5819W (JSCJ) và RB521S30T1G (onsemi rev. 9) chỉ còn trong mô hình (các kiến trúc Rev A).
 
 ## Linh kiện của biến thể chip rời (H2C)
 
@@ -65,7 +65,7 @@ ESP32-H2FH4S (Espressif, mã đặt hàng trong datasheet ESP32-H2 v1.3), YXC X3
 
 ## Nguồn cung
 
-- JLCPCB parts search (công cụ `tools/jlc_lookup.py`, endpoint của trang jlcpcb.com/parts, không phải API công bố chính thức) — ảnh chụp dữ liệu 2026-10-30 06:47 UTC trong `hardware/production/jlc_parts_snapshot.jsonl` (lần tra trước: 2026-10-29 08:55 UTC, Rev A); biến thể H2C: 2026-11-06 07:12 UTC trong `hardware/chip/production/jlc_parts_snapshot.jsonl`; biến thể H2W: 2026-11-08 08:06 UTC trong `hardware/wroom/production/jlc_parts_snapshot.jsonl` (module WROOM-02C không tra: người dùng tự mua); biến thể H2W-123: 2026-11-11 02:15 UTC trong `hardware/wroom123/production/jlc_parts_snapshot.jsonl`.
+- JLCPCB parts search (công cụ `tools/jlc_lookup.py`, endpoint của trang jlcpcb.com/parts, không phải API công bố chính thức) — ảnh chụp dữ liệu 2026-10-30 06:47 UTC trong `hardware/production/jlc_parts_snapshot.jsonl` (lần tra trước: 2026-10-29 08:55 UTC, Rev A); biến thể H2C: 2026-11-06 07:12 UTC trong `hardware/chip/production/jlc_parts_snapshot.jsonl`; biến thể H2W: 2026-11-08 08:06 UTC trong `hardware/wroom/production/jlc_parts_snapshot.jsonl` (module WROOM-02C không tra: người dùng tự mua); biến thể H2W-123: 2026-11-27 14:39 UTC trong `hardware/wroom123/production/jlc_parts_snapshot.jsonl` (lần trước 2026-11-11 02:15 UTC).
 
 ## Công cụ đã dùng
 

@@ -127,7 +127,8 @@ Pin map không đổi (`tools/check_pinmap.py --variant wroom123`). Giới hạn
 ## 8. Sản xuất và lắp ráp
 
 - PCB: **2 lớp**, FR-4 1.6 mm, đồng 1 oz, quy trình tiêu chuẩn (lỗ via 0.3 mm), via phủ mask, HASL không chì hoặc ENIG; rãnh lưỡi cảm biến 1 mm phay (không V-cut). Không cần kiểm soát trở kháng: bo không có đường RF.
-- **Lắp một mặt**, toàn linh kiện dán: 38 linh kiện trong CPL, tất cả ở mặt trên. Linh kiện Extended: F1, L1, R3, R4, SW1, U1, U3, U5. Tồn kho thấp lúc tra: U3 733 cái.
+- **Lắp một mặt**, toàn linh kiện dán: 38 linh kiện trong CPL, tất cả ở mặt trên. Linh kiện Extended: F1, L1, R3, R4, SW1, U1, U3, U5. Tồn kho thấp lúc tra 2026-11-27: U3 385 cái (2026-11-11: 733).
+- **L1 = Sunlord WPN201610U2R2MT** (LCSC C71386, từ 2026-11-27, theo yêu cầu người dùng: rẻ hơn, không sửa PCB), thay cho Murata DFE201612E-2R2M (C337893) mà các bo CR2450 vẫn dùng. Datasheet Sunlord WPN series: 2.2 µH ±20 %, DCR 0.120 Ω max / 0.100 Ω typ, Isat 1.80 / 2.10 A, Irms 1.90 / 2.20 A (cột Max. / Typ.), 2.0 × 1.6 × 1.0 mm, đầu tiếp xúc 0.6 mm. Pad khuyến nghị 0.7 × 1.7 mm, khe 0.7 mm; footprint hiện tại (pad 0.8 × 1.8 mm, khe 0.8 mm, theo Murata) phủ trọn đầu tiếp xúc, nên footprint giữ tên `L_Murata_DFE201612E` và Gerber không đổi (đã so, chỉ khác dấu thời gian). TPS63900 (SLVSET3D, Recommended Operating Conditions) yêu cầu L = 2.2 µH và Isat ≥ 1 A ở các mức giới hạn dòng ≤ 100 mA. Giá JLC lúc tra: $0.051 so với $0.156; cả hai là Extended. Mối hàn với pad lớn hơn khuyến nghị một chút: xem trong bản xem trước của JLC và khi kiểm bo.
 - **U4 tự mua** (ESP32-H2-WROOM-02C-**H4S**) và hàn tay như ở H2W (`docs/wroom_variant.md` mục 4 và 9).
 - **Pin và đế pin tự lắp** (mục 6).
 - Kiểm `orientation_check.md` trong bản xem trước của JLC (LED, U1, U3, U5, Q1, Q3) và SW1 (núm quay ra mép dưới).
@@ -161,7 +162,7 @@ python3 tools/check_pinmap.py --variant wroom123
 python3 hardware/analysis/cr123a_study.py                        # bảng mô hình ở mục 2 (~1 phút)
 ```
 
-Schematic, board và project sinh lại **giống từng byte**; chỉ dấu thời gian trong Gerber/drill/báo cáo/PDF/ZIP và ảnh render thay đổi. Tồn kho JLC tra lúc 2026-11-11 02:15 UTC (`hardware/wroom123/production/jlc_parts_snapshot.jsonl`; file còn dòng của đế pin C5290177 từ bản đầu tiên, nay không thuộc BOM).
+Schematic, board và project sinh lại **giống từng byte**; chỉ dấu thời gian trong Gerber/drill/báo cáo/PDF/ZIP và ảnh render thay đổi. Tồn kho JLC tra lại toàn bộ BOM lúc 2026-11-27 14:39 UTC (`hardware/wroom123/production/jlc_parts_snapshot.jsonl`, 25 mã).
 
 Số liệu board: 100 via 0.6 / 0.3 mm (67 via GND, trong đó 39 via khâu GND); F.Cu khoảng 208 mm dây, B.Cu khoảng 235 mm; 42 footprint ở mặt trên, 7 ở mặt sau (J1, TP1–TP6); 17 ký hiệu linh kiện mặt trên không đủ chỗ trên silkscreen, chỉ có trên lớp Fab. Đồng GND phủ 52 % mặt trên (69 % vùng dưới module, 56 % vùng bộ chuyển đổi) và 63 % mặt dưới (56 % dưới module, 74 % dưới bộ chuyển đổi); các mảng GND nối với nhau qua via. Hai túi đồng GND nhỏ bị nối bằng cổ hẹp hơn 0.13 mm được script tự loại (vùng cấm đổ đồng nhỏ, `remove_fill_slivers`).
 
@@ -172,5 +173,7 @@ Ba đường dài ở mặt sau (SCL, SDA từ module xuống điện trở kéo
 - Panasonic, *CR123A — CR Cylindrical-type Lithium Battery (Standard type)* (July 2024): https://energy.panasonic.com/dam/master/pdf/en/datasheet/lithium/CR123A_Datasheet_EN.pdf — 3 V, 1550 mAh, dòng liên tục chuẩn 20 mA, Ø17.0 × 34.5 mm, ≈ 16 g, −40…+70 °C; đồ thị xả liên tục 20 mA–1 A và xả xung 0.9 A ở +20 / −20 °C (đọc 2026-11-10).
 - Energizer, *Energizer 123 Product Datasheet* (form 123GL1018): https://data.energizer.com/pdfs/123.pdf — IEC CR17345, 1500 mAh tới 2.0 V, tối đa 1500 mA liên tục / 3500 mA xung, −40…+60 °C, có PTC bên trong (đọc 2026-11-10).
 - MYOUNG, bản vẽ MY-CP-0398 (BH-123A-A1CJ002), datasheet LCSC C5290177 (đọc 2026-11-11): chỉ dùng làm ví dụ đế pin đặt ngoài bo và để tính khung vuông.
-- JLCPCB parts search cho C883122 (BHFUSE BSMD1206-050-6V): ảnh chụp 2026-11-11 02:15 UTC.
+- JLCPCB parts search cho C883122 (BHFUSE BSMD1206-050-6V): ảnh chụp 2026-11-11 02:15 UTC; toàn bộ BOM tra lại 2026-11-27 14:39 UTC.
+- Sunlord, *Wire Wound SMD Power Inductors – WPN Series* (datasheet LCSC C71386, đọc 2026-11-27): bảng kích thước và land pattern, bảng WPN201610U (L1).
+- Texas Instruments, *TPS63900* SLVSET3D (10/2020, đọc lại 2026-11-27): Recommended Operating Conditions (L, Isat), bảng 8-2 cuộn cảm khuyến nghị, bảng 7-2 và các mức R2D (dung sai ±3 % của điện trở cấu hình).
 - Espressif, *ESP32-H2 Hardware Design Guidelines*, mục "Positioning a Module on a Base Board" (như `docs/wroom_variant.md`).

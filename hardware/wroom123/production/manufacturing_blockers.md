@@ -1,6 +1,6 @@
 # Manufacturing blockers and open checks (Rev A)
 
-Status from the JLC parts snapshot taken 2026-11-11 02:15 UTC (`jlc_parts_snapshot.jsonl`).
+Status from the JLC parts snapshot taken 2026-11-27 14:39 UTC (`jlc_parts_snapshot.jsonl`).
 Nothing here has been ordered. Re-run `tools/jlc_lookup.py` and this script before ordering.
 
 ## Blocking
@@ -9,12 +9,12 @@ Nothing here has been ordered. Re-run `tools/jlc_lookup.py` and this script befo
 
 ## Low stock (< 1000 at snapshot time)
 
-- U3 (TPS3839K33DBZR, C96333): 733 pcs
+- U3 (TPS3839K33DBZR, C96333): 385 pcs
 
 ## Extended parts (each adds JLC's extended-part setup fee)
 
 - F1: BSMD1206-050-6V (C883122)
-- L1: DFE201612E-2R2M=P2 (C337893)
+- L1: WPN201610U2R2MT (C71386)
 - R3: 0603WAF1052T5E (C22855)
 - R4: 0603WAF1622T5E (C22885)
 - SW1: EVQP7A01P (C79167)
