@@ -46,6 +46,11 @@ CONFIG_ESP_WIFI_SOFTAP_SUPPORT=n
 CONFIG_MBEDTLS_HKDF_C=y
 CONFIG_MBEDTLS_SSL_PROTO_DTLS=y
 
+# Basic Information: VendorName / ProductName from CONFIG_APP_VENDOR_NAME /
+# CONFIG_APP_PRODUCT_NAME, SerialNumber = base MAC (matter_bridge.cpp). Every
+# other field still comes from the generic or (prod) factory provider.
+CONFIG_CUSTOM_DEVICE_INSTANCE_INFO_PROVIDER=y
+
 # Data model: root + temperature + humidity endpoints
 CONFIG_ESP_MATTER_MAX_DYNAMIC_ENDPOINT_COUNT=4
 CONFIG_SUPPORT_GROUPCAST_CLUSTER=n

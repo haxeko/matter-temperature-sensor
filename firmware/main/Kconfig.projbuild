@@ -182,4 +182,18 @@ menu "TH sensor application"
         bool "Maintenance console"
         default y
 
+    config APP_VENDOR_NAME
+        string "Matter Basic Information VendorName (max 32 chars)"
+        default "Haxeko"
+        help
+            Reported in VendorName. In every profile (prod included) this
+            overrides the value of the factory partition.
+
+    config APP_PRODUCT_NAME
+        string "Matter Basic Information ProductName (max 32 chars)"
+        default "Matter Temperature Sensor"
+        help
+            Reported in ProductName (the model shown by controllers). In every
+            profile (prod included) this overrides the factory partition.
+
 endmenu

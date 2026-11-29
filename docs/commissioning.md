@@ -55,7 +55,7 @@ Giữ nút USER ≥ 10 s (LED sáng liên tục) rồi **thả** ⇒ LED nháy 8
 
 Thêm lớp phủ `firmware/sdkconfig.defaults.prod` khi build (sau `sdkconfig.defaults;sdkconfig.defaults.battery`). Lớp phủ bật nhà cung cấp dữ liệu factory của ESP32 và DAC trong `esp_secure_cert`. Khi đó **mỗi thiết bị phải có dữ liệu riêng**, tạo bằng `esp-matter-mfg-tool`:
 
-- passcode, discriminator, verifier (SPAKE2+) riêng cho từng máy; số serial; rotating device ID unique ID;
+- passcode, discriminator, verifier (SPAKE2+) riêng cho từng máy; rotating device ID unique ID (VendorName, ProductName và SerialNumber không lấy từ `fctry`: firmware luôn báo "Haxeko", "Matter Temperature Sensor" và base MAC của chip, `docs/architecture.md` mục 4.2);
 - DAC/PAI của nhà sản xuất có VID thật và Certification Declaration — cần thành viên CSA và chứng nhận Matter, **ngoài phạm vi dự án này**;
 - nạp vào phân vùng `fctry` (0x3E0000) và `esp_secure_cert` (0xD000) của từng máy;
 - Secure Boot V2 / Flash Encryption / NVS encryption hiện **tắt**; cần quyết định và kiểm thử trước khi sản xuất (ghi eFuse không đảo ngược được) — `docs/limitations.md` mục 5.

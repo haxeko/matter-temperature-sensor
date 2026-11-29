@@ -89,6 +89,7 @@ firmware/
 | 1 | Temperature Sensor | Temperature Measurement (−40.00…125.00 °C, Tolerance 0.20 °C) |
 | 2 | Humidity Sensor | Relative Humidity Measurement (0…100.00 %, Tolerance 1.80 %) |
 
+- Basic Information: **VendorName "Haxeko"** (`CONFIG_APP_VENDOR_NAME`), **ProductName "Matter Temperature Sensor"** (`CONFIG_APP_PRODUCT_NAME`), **SerialNumber = base MAC của chip** (eFuse, 12 chữ số hex viết hoa, ví dụ `404CCA123456`; esptool in là "BASE MAC"). Ba trường này do provider riêng trong `matter_bridge.cpp` trả về (`CONFIG_CUSTOM_DEVICE_INSTANCE_INFO_PROVIDER`) và ghi đè cả giá trị trong phân vùng `fctry` ở profile prod; các trường khác (VendorID, ProductID, phiên bản phần cứng, ngày sản xuất, rotating ID…) vẫn lấy từ provider mặc định (bản thường) hoặc từ `fctry` (prod). Chạy trên thiết bị: CHƯA KIỂM THỬ.
 - Lỗi cảm biến (CRC sai, NACK, timeout): sau `APP_SENSOR_FAIL_THRESHOLD` (3) lần liên tiếp, MeasuredValue được đặt **null**; không bao giờ phát giá trị cũ như giá trị mới.
 - Deadband phát giá trị: 0.10 °C, 1.00 %RH (cấu hình được). Báo cáo tới controller do subscription và ICD quyết định.
 - Offset hiệu chỉnh nhiệt/ẩm lưu NVS, **chỉ ghi khi giá trị thay đổi**.

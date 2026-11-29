@@ -11,9 +11,13 @@
 #include <atomic>
 #include <cstring>
 
+#include <cstdio>
+
 #include <esp_log.h>
+#include <esp_mac.h>
 #include <esp_matter.h>
 #include <esp_matter_core.h>
+#include <esp_matter_providers.h>
 #include <esp_system.h>
 #include <nvs_flash.h>
 
@@ -21,6 +25,12 @@
 #include <app/server/CommissioningWindowManager.h>
 #include <app/server/Server.h>
 #include <platform/CHIPDeviceLayer.h>
+#if CHIP_DEVICE_CONFIG_ENABLE_DEVICE_INSTANCE_INFO_PROVIDER
+#include <platform/ESP32/ESP32FactoryDataProvider.h>
+#else
+#include <platform/ESP32/ESP32Config.h>
+#include <platform/internal/GenericDeviceInstanceInfoProvider.h>
+#endif
 
 #if CHIP_DEVICE_CONFIG_ENABLE_THREAD
 #include <esp_openthread.h>
@@ -46,6 +56,59 @@ std::atomic<bool> s_server_ready{false};
 std::atomic<int8_t> s_tx_power{0};
 std::atomic<bool> s_started{false};         /* esp_matter::start() succeeded: the event loop runs */
 std::atomic<bool> s_ble_released{false};    /* BLE memory given back to the heap: no BLE until restart */
+
+/* ---- Basic Information: VendorName, ProductName, SerialNumber --------------
+ * Installed through CONFIG_CUSTOM_DEVICE_INSTANCE_INFO_PROVIDER. Only these
+ * three fields are replaced; every other field (VendorID, ProductID, hardware
+ * version, manufacturing date, rotating-ID unique ID, ...) comes from the
+ * provider that esp_matter would otherwise use: the generic one (NVS / build
+ * defaults) or, in the prod profile, the factory partition.
+ * SerialNumber = the chip's factory base MAC (eFuse) as 12 upper-case hex
+ * digits, e.g. "404CCA123456"; esptool prints it as "BASE MAC". */
+#if CHIP_DEVICE_CONFIG_ENABLE_DEVICE_INSTANCE_INFO_PROVIDER
+using InstanceInfoBase = chip::DeviceLayer::ESP32FactoryDataProvider;
+#else
+using InstanceInfoBase =
+    chip::DeviceLayer::Internal::GenericDeviceInstanceInfoProvider<chip::DeviceLayer::Internal::ESP32Config>;
+#endif
+
+static_assert(sizeof(CONFIG_APP_VENDOR_NAME) - 1 <= chip::DeviceLayer::ConfigurationManager::kMaxVendorNameLength,
+              "CONFIG_APP_VENDOR_NAME is longer than the Matter limit (32)");
+static_assert(sizeof(CONFIG_APP_PRODUCT_NAME) - 1 <= chip::DeviceLayer::ConfigurationManager::kMaxProductNameLength,
+              "CONFIG_APP_PRODUCT_NAME is longer than the Matter limit (32)");
+
+class AppInstanceInfoProvider : public InstanceInfoBase {
+public:
+#if CHIP_DEVICE_CONFIG_ENABLE_DEVICE_INSTANCE_INFO_PROVIDER
+    AppInstanceInfoProvider() = default;
+#else
+    AppInstanceInfoProvider() : InstanceInfoBase(chip::DeviceLayer::ConfigurationManagerImpl::GetDefaultInstance()) {}
+#endif
+
+    CHIP_ERROR GetVendorName(char *buf, size_t bufSize) override { return copy(CONFIG_APP_VENDOR_NAME, buf, bufSize); }
+    CHIP_ERROR GetProductName(char *buf, size_t bufSize) override { return copy(CONFIG_APP_PRODUCT_NAME, buf, bufSize); }
+
+    CHIP_ERROR GetSerialNumber(char *buf, size_t bufSize) override
+    {
+        uint8_t mac[6];
+        if (!buf || esp_efuse_mac_get_default(mac) != ESP_OK) {
+            return CHIP_ERROR_INTERNAL;
+        }
+        int n = snprintf(buf, bufSize, "%02X%02X%02X%02X%02X%02X", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+        return (n > 0 && static_cast<size_t>(n) < bufSize) ? CHIP_NO_ERROR : CHIP_ERROR_BUFFER_TOO_SMALL;
+    }
+
+private:
+    static CHIP_ERROR copy(const char *src, char *buf, size_t bufSize)
+    {
+        size_t len = strlen(src);
+        if (!buf || len >= bufSize) {
+            return CHIP_ERROR_BUFFER_TOO_SMALL;
+        }
+        memcpy(buf, src, len + 1);
+        return CHIP_NO_ERROR;
+    }
+};
 
 constexpr uint16_t kTempToleranceCenti = 20;    /* SHT40 typ. accuracy 0.2 degC (DS v7.3 table 2) */
 constexpr uint16_t kRhToleranceCenti = 180;     /* SHT40 typ. accuracy 1.8 %RH (DS v7.3 table 1) */
@@ -240,6 +303,10 @@ extern "C" esp_err_t mb_init(const mb_config_t *cfg)
     }
     s_cfg = *cfg;
     s_tx_power = cfg->thread_tx_power_dbm;
+
+    /* Must be registered before esp_matter::start() (setup_providers()). */
+    static AppInstanceInfoProvider s_instance_info;
+    set_custom_device_instance_info_provider(&s_instance_info);
 
     node::config_t node_config;
     node_t *node = node::create(&node_config, attribute_update_cb, identification_cb);
