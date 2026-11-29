@@ -62,17 +62,6 @@ uint8_t bat_half_percent_from_cell_mv(uint32_t cell_mv)
     return bat_half_percent(BAT_CELL_CR2450, cell_mv);
 }
 
-uint8_t bat_filter_half_percent(bool have_last, uint8_t last, uint8_t fresh)
-{
-    if (!have_last) {
-        return fresh;
-    }
-    if (fresh < last) {
-        return (last - fresh >= 4) ? fresh : last;     /* report drops of >= 2 % */
-    }
-    return (fresh - last >= 20) ? fresh : last;        /* rises only >= 10 % (new cells) */
-}
-
 static void pack_from_cells(bat_pack_t *out, const uint32_t cell_mv[BAT_CELL_COUNT], uint16_t present_mv,
                             bat_cell_type_t cell);
 

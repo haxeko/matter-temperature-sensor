@@ -20,7 +20,8 @@ add_executable(host_tests
     ${FW}/components/app_logic/button_gesture.c
     ${FW}/components/app_logic/battery_model.c
     ${FW}/components/app_logic/app_config_limits.c
-    ${FW}/components/app_logic/guard_policy.c)
+    ${FW}/components/app_logic/guard_policy.c
+    ${FW}/components/app_logic/battery_pct.c)
 
 target_include_directories(host_tests PRIVATE
     ${CMAKE_CURRENT_LIST_DIR}

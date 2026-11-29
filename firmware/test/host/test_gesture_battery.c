@@ -3,6 +3,7 @@
  * and for the battery level model.
  */
 #include "battery_model.h"
+#include "battery_pct.h"
 #include "button_gesture.h"
 #include "test_harness.h"
 
@@ -309,13 +310,114 @@ static void test_cr123a_table_and_level(void)
     CHECK_EQ_INT(p.pack_half_pct, 100);
 }
 
-static void test_percent_filter(void)
+/* ---- reported percentage (battery_pct.h) -------------------------------- */
+
+static const bat_pct_policy_t k_pct = {
+    .new_cell_mv = 2950, .new_cell_rise_mv = 50, .cold_milli_c = 10000,
+    .warm_confirm = 2, .cold_confirm = 4, .step_pct = 10,
+};
+
+#define WARM true, 22000
+#define COLD true, 2000
+#define NO_T false, 0
+
+static void test_pct_first_and_monotonic(void)
 {
-    CHECK_EQ_INT(bat_filter_half_percent(false, 0, 150), 150);
-    CHECK_EQ_INT(bat_filter_half_percent(true, 150, 147), 150);   /* -1.5 %: suppressed */
-    CHECK_EQ_INT(bat_filter_half_percent(true, 150, 146), 146);   /* -2 %: reported */
-    CHECK_EQ_INT(bat_filter_half_percent(true, 100, 115), 100);   /* +7.5 %: temperature drift */
-    CHECK_EQ_INT(bat_filter_half_percent(true, 100, 120), 120);   /* +10 %: new cells */
+    bat_pct_state_t s;
+    bat_pct_init(&s);
+    CHECK_EQ_INT(bat_pct_update(&s, &k_pct, 140, 2925, WARM), BAT_PCT_FIRST);
+    CHECK_EQ_INT(s.half, 140);
+    /* Higher readings (warm afternoon, rested cell) never raise it. */
+    CHECK_EQ_INT(bat_pct_update(&s, &k_pct, 180, 2940, WARM), BAT_PCT_SAME);
+    CHECK_EQ_INT(bat_pct_update(&s, &k_pct, 200, 2949, NO_T), BAT_PCT_SAME);  /* below new-cell voltage */
+    CHECK_EQ_INT(s.half, 140);
+}
+
+static void test_pct_needs_two_low_readings(void)
+{
+    bat_pct_state_t s;
+    bat_pct_restore(&s, 140, 2925);
+    /* One low reading (radio burst) does nothing. */
+    CHECK_EQ_INT(bat_pct_update(&s, &k_pct, 60, 2880, WARM), BAT_PCT_SAME);
+    CHECK_EQ_INT(s.half, 140);
+    /* A reading back at/above the estimate ends the run. */
+    CHECK_EQ_INT(bat_pct_update(&s, &k_pct, 140, 2925, WARM), BAT_PCT_SAME);
+    CHECK_EQ_INT(s.run_count, 0);
+    /* Two in a row: lowered, but only to the higher of the two. */
+    CHECK_EQ_INT(bat_pct_update(&s, &k_pct, 100, 2910, WARM), BAT_PCT_SAME);
+    CHECK_EQ_INT(bat_pct_update(&s, &k_pct, 90, 2905, NO_T), BAT_PCT_LOWERED);
+    CHECK_EQ_INT(s.half, 100);
+    CHECK_EQ_INT(s.mv, 2905);
+    CHECK_EQ_INT(s.run_count, 0);
+}
+
+static void test_pct_cold_readings(void)
+{
+    bat_pct_state_t s;
+    bat_pct_restore(&s, 140, 2925);
+    /* Cold: four consecutive low readings, then the best of them. */
+    CHECK_EQ_INT(bat_pct_update(&s, &k_pct, 70, 2890, COLD), BAT_PCT_SAME);
+    CHECK_EQ_INT(bat_pct_update(&s, &k_pct, 90, 2900, WARM), BAT_PCT_SAME);  /* run already cold */
+    CHECK(s.run_cold);
+    CHECK_EQ_INT(bat_pct_update(&s, &k_pct, 60, 2885, COLD), BAT_PCT_SAME);
+    CHECK_EQ_INT(s.half, 140);
+    CHECK_EQ_INT(bat_pct_update(&s, &k_pct, 80, 2895, COLD), BAT_PCT_LOWERED);
+    CHECK_EQ_INT(s.half, 90);
+    /* A device that stays cold keeps updating, once per four readings. */
+    for (int i = 0; i < 3; i++) {
+        CHECK_EQ_INT(bat_pct_update(&s, &k_pct, 50, 2880, COLD), BAT_PCT_SAME);
+    }
+    CHECK_EQ_INT(bat_pct_update(&s, &k_pct, 40, 2875, COLD), BAT_PCT_LOWERED);
+    CHECK_EQ_INT(s.half, 50);
+}
+
+static void test_pct_new_cell(void)
+{
+    bat_pct_state_t s;
+    bat_pct_restore(&s, 30, 2780);                 /* nearly empty cell, saved before the swap */
+    CHECK_EQ_INT(bat_pct_update(&s, &k_pct, 200, 3010, NO_T), BAT_PCT_NEW_CELL);
+    CHECK_EQ_INT(s.half, 200);
+    CHECK_EQ_INT(s.mv, 3010);
+    /* Enough voltage but not enough rise: same cell re-seated, no jump. */
+    bat_pct_restore(&s, 180, 2960);
+    CHECK_EQ_INT(bat_pct_update(&s, &k_pct, 200, 3000, WARM), BAT_PCT_SAME);
+    CHECK_EQ_INT(s.half, 180);
+    /* Enough rise but below the new-cell voltage: a half-used cell, no jump. */
+    bat_pct_restore(&s, 30, 2780);
+    CHECK_EQ_INT(bat_pct_update(&s, &k_pct, 72, 2900, WARM), BAT_PCT_SAME);
+    CHECK_EQ_INT(s.half, 30);
+    /* A new cell also clears a pending run. */
+    bat_pct_restore(&s, 100, 2905);
+    CHECK_EQ_INT(bat_pct_update(&s, &k_pct, 80, 2895, COLD), BAT_PCT_SAME);
+    CHECK_EQ_INT(bat_pct_update(&s, &k_pct, 200, 3020, COLD), BAT_PCT_NEW_CELL);
+    CHECK_EQ_INT(s.run_count, 0);
+}
+
+static void test_pct_report_steps(void)
+{
+    CHECK_EQ_INT(bat_pct_report_half(&k_pct, 200), 200);
+    CHECK_EQ_INT(bat_pct_report_half(&k_pct, 181), 200);   /* 90.5 % -> 100 % */
+    CHECK_EQ_INT(bat_pct_report_half(&k_pct, 180), 180);   /* 90 %   -> 90 %  */
+    CHECK_EQ_INT(bat_pct_report_half(&k_pct, 37), 40);     /* 18.5 % -> 20 %  */
+    CHECK_EQ_INT(bat_pct_report_half(&k_pct, 1), 20);      /* 0.5 %  -> 10 %  */
+    CHECK_EQ_INT(bat_pct_report_half(&k_pct, 0), 0);
+    CHECK_EQ_INT(bat_pct_report_half(&k_pct, 255), 200);
+    bat_pct_policy_t p = k_pct;
+    p.step_pct = 1;
+    CHECK_EQ_INT(bat_pct_report_half(&p, 141), 142);       /* whole percent */
+    p.step_pct = 25;
+    CHECK_EQ_INT(bat_pct_report_half(&p, 101), 150);
+    p.step_pct = 3;
+    CHECK_EQ_INT(bat_pct_report_half(&p, 199), 200);       /* capped at 100 % */
+}
+
+static void test_pct_restore_clamps(void)
+{
+    bat_pct_state_t s;
+    bat_pct_restore(&s, 250, 3100);
+    CHECK(s.have);
+    CHECK_EQ_INT(s.half, 200);
+    CHECK_EQ_INT(bat_pct_update(&s, &k_pct, 255, 3100, WARM), BAT_PCT_SAME);
 }
 
 void test_gesture_all(void)
@@ -337,6 +439,11 @@ void test_battery_all(void)
     run_test("battery: percent table monotonic", test_percent_table);
     run_test("battery: one-cell pack / missing reading", test_pack_aggregate);
     run_test("battery: pack charge level hysteresis", test_pack_level);
-    run_test("battery: percent jitter filter", test_percent_filter);
     run_test("battery: CR123A table and levels", test_cr123a_table_and_level);
+    run_test("battery %: first reading, never rises", test_pct_first_and_monotonic);
+    run_test("battery %: two low readings to lower", test_pct_needs_two_low_readings);
+    run_test("battery %: cold readings", test_pct_cold_readings);
+    run_test("battery %: new cell detection", test_pct_new_cell);
+    run_test("battery %: published steps", test_pct_report_steps);
+    run_test("battery %: restore clamps", test_pct_restore_clamps);
 }

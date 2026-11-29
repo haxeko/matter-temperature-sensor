@@ -10,6 +10,7 @@
 #include "app_config.h"
 #include "backoff.h"
 #include "battery_model.h"
+#include "battery_pct.h"
 #include "board.h"
 #include "esp_log.h"
 #include "esp_system.h"
@@ -19,6 +20,7 @@
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "matter_scale.h"
+#include "nvs.h"
 #include "power_guard.h"
 #include "report_policy.h"
 #include "sdkconfig.h"
@@ -59,8 +61,8 @@ typedef struct {
     int64_t t_us;
     battery_reading_t reading;
     bat_pack_t pack;
-    uint8_t half_pct;            /* filtered pack charge, as published */
-    bool have_reported_pct;
+    bat_pct_state_t pct;         /* monotonic estimate (battery_pct.h), persisted */
+    uint8_t half_pct;            /* estimate rounded to the step, as published */
     esp_err_t last_err;
 } batt_state_t;
 
@@ -97,6 +99,22 @@ static const bat_policy_t k_bat_policy =
 static const bat_policy_t k_bat_policy =
     BAT_POLICY_INIT(CONFIG_APP_BAT_CELL_PRESENT_MV, CONFIG_APP_BAT_WARN_PCT, CONFIG_APP_BAT_CRIT_PCT);
 #endif
+
+static const bat_pct_policy_t k_pct_policy = {
+    .new_cell_mv = CONFIG_APP_BAT_NEW_CELL_MV,
+    .new_cell_rise_mv = CONFIG_APP_BAT_NEW_CELL_RISE_MV,
+    .cold_milli_c = CONFIG_APP_BAT_COLD_C * 1000,
+    .warm_confirm = 2,
+    .cold_confirm = CONFIG_APP_BAT_COLD_READINGS,
+    .step_pct = CONFIG_APP_BAT_PCT_STEP,
+};
+
+/* The percentage estimate lives in its own NVS namespace: the application
+ * settings erase and the Matter factory reset leave it alone (the cell is
+ * still the same), a battery change is detected from the voltage. */
+#define BAT_NVS_NS       "bat_pct"
+#define BAT_NVS_KEY_HALF "half"
+#define BAT_NVS_KEY_MV   "mv"
 
 #define LOCK()   xSemaphoreTake(s_lock, portMAX_DELAY)
 #define UNLOCK() xSemaphoreGive(s_lock)
@@ -220,36 +238,91 @@ static esp_err_t measure_battery_confirmed(battery_reading_t *out)
     return ESP_OK;
 }
 
+static void bat_pct_load(bat_pct_state_t *st)
+{
+    bat_pct_init(st);
+    nvs_handle_t h;
+    if (nvs_open(BAT_NVS_NS, NVS_READONLY, &h) != ESP_OK) {
+        return;                                  /* first boot: no estimate yet */
+    }
+    uint8_t half = 0;
+    uint16_t mv = 0;
+    if (nvs_get_u8(h, BAT_NVS_KEY_HALF, &half) == ESP_OK && nvs_get_u16(h, BAT_NVS_KEY_MV, &mv) == ESP_OK) {
+        bat_pct_restore(st, half, mv);
+    }
+    nvs_close(h);
+}
+
+/* Called only when the estimate changed: a few hundred writes per cell. */
+static void bat_pct_save(uint8_t half, uint16_t mv)
+{
+    nvs_handle_t h;
+    esp_err_t err = nvs_open(BAT_NVS_NS, NVS_READWRITE, &h);
+    if (err == ESP_OK) {
+        err = nvs_set_u8(h, BAT_NVS_KEY_HALF, half);
+        if (err == ESP_OK) {
+            err = nvs_set_u16(h, BAT_NVS_KEY_MV, mv);
+        }
+        if (err == ESP_OK) {
+            err = nvs_commit(h);
+        }
+        nvs_close(h);
+    }
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "battery estimate not saved: %s", esp_err_to_name(err));
+    }
+}
+
 /* Feed one measurement result into the battery model and publish it. */
 static void apply_battery(const battery_reading_t *reading, esp_err_t err)
 {
     const battery_reading_t r = *reading;
     mb_battery_t pub = {0};
+    bat_pct_change_t change = BAT_PCT_SAME;
+    bat_pct_state_t pct_saved = {0};
 
     LOCK();
     s_batt.last_err = err;
     if (err == ESP_OK) {
         bat_pack_t pack;
         bat_pack_from_cells_for(&pack, r.cell_mv, &k_bat_policy);
+        const int64_t t = now_us();
+        if (pack.cells_present > 0) {
+            /* The last SHT40 sample counts if it is recent (two intervals). */
+            const bool temp_valid = s_meas.have_sample &&
+                                    (t - s_meas.t_us) < 2 * (int64_t)s_cfg.meas_interval_s * 1000000;
+            change = bat_pct_update(&s_batt.pct, &k_pct_policy, pack.pack_half_pct, pack.best_mv, temp_valid,
+                                    s_meas.sample.temp_milli_c);
+            pct_saved = s_batt.pct;
+        }
+        /* BatChargeLevel follows the monotonic estimate (so a cold spell cannot
+         * raise Warning), plus the absolute low-voltage and no-cell rules. */
+        bat_pack_t level_pack = pack;
+        if (s_batt.pct.have) {
+            level_pack.pack_half_pct = s_batt.pct.half;
+        }
         bat_level_t prev = s_bat_model.initialized ? s_bat_model.level : BAT_LEVEL_OK;
-        bat_level_t level = bat_pack_update(&s_bat_model, &k_bat_policy, &pack);
-        uint8_t half = bat_filter_half_percent(s_batt.have_reported_pct, s_batt.half_pct, pack.pack_half_pct);
+        bat_level_t level = bat_pack_update(&s_bat_model, &k_bat_policy, &level_pack);
+        uint8_t half = bat_pct_report_half(&k_pct_policy, s_batt.pct.half);
         s_batt.have_reading = true;
-        s_batt.t_us = now_us();
+        s_batt.t_us = t;
         s_batt.reading = r;
         s_batt.pack = pack;
         s_batt.half_pct = half;
-        s_batt.have_reported_pct = true;
         pub.present = pack.cells_present > 0;
         pub.voltage_valid = pack.cells_present > 0;
         pub.voltage_mv = pack.best_mv;  /* BatVoltage = cell voltage under the awake load */
-        pub.percent_valid = true;
+        pub.percent_valid = pack.cells_present > 0 && s_batt.pct.have;
         pub.percent_half = half;
         pub.charge_level = (uint8_t)level;
         pub.replacement_needed = (level != BAT_LEVEL_OK);
         if (level != prev) {
-            ESP_LOGW(TAG, "battery level %d -> %d (VBAT %u mV, %u.%u %%)", prev, level, pack.cell_mv[0],
-                     pack.pack_half_pct / 2, (pack.pack_half_pct % 2) * 5);
+            ESP_LOGW(TAG, "battery level %d -> %d (VBAT %u mV, estimate %u.%u %%)", prev, level, pack.cell_mv[0],
+                     s_batt.pct.half / 2, (s_batt.pct.half % 2) * 5);
+        }
+        if (change == BAT_PCT_NEW_CELL) {
+            ESP_LOGW(TAG, "new cell detected (VBAT %u mV): battery estimate reset to %u.%u %%", pack.best_mv,
+                     s_batt.pct.half / 2, (s_batt.pct.half % 2) * 5);
         }
         if (pack.cells_present == 0) {
             /* the board has no other supply: the reading, not the cell, is missing */
@@ -267,6 +340,9 @@ static void apply_battery(const battery_reading_t *reading, esp_err_t err)
     const uint32_t interval_s = s_cfg.bat_interval_s;
     UNLOCK();
 
+    if (change != BAT_PCT_SAME) {
+        bat_pct_save(pct_saved.half, pct_saved.mv);
+    }
     mb_publish_battery(&pub);
     s_next_bat_us = now_us() + (int64_t)interval_s * 1000000;
 }
@@ -473,6 +549,7 @@ esp_err_t app_controller_init(const app_cfg_t *cfg, const battery_reading_t *boo
     backoff_init(&s_retry, CONFIG_APP_SENSOR_RETRY_MIN_MS, (uint32_t)cfg->meas_interval_s * 1000u);
     memset(&s_meas, 0, sizeof(s_meas));
     memset(&s_batt, 0, sizeof(s_batt));
+    bat_pct_load(&s_batt.pct);                   /* estimate from before the reset, if any */
     s_meas.published_t.is_null = true;
     s_meas.published_rh.is_null = true;
     int64_t t = now_us();
@@ -537,10 +614,15 @@ static void print_status(void)
            m.ok_count, m.fail_count, esp_err_to_name(m.last_err), sht40_decode_str(m.last_diag.decode),
            m.last_diag.attempts);
     if (b.have_reading) {
-        printf("battery           : VBAT %u mV%s, %u.%u %% (published %u.%u %%), level %d, %lld s ago\n",
+        printf("battery           : VBAT %u mV%s, table %u.%u %%, estimate %u.%u %% (published %u %%), "
+               "level %d, %lld s ago\n",
                b.pack.cell_mv[0], b.pack.present[0] ? "" : " (below present threshold)",
-               b.pack.pack_half_pct / 2, (b.pack.pack_half_pct % 2) * 5, b.half_pct / 2, (b.half_pct % 2) * 5,
-               bm.level, (long long)((t - b.t_us) / 1000000));
+               b.pack.pack_half_pct / 2, (b.pack.pack_half_pct % 2) * 5, b.pct.half / 2, (b.pct.half % 2) * 5,
+               b.half_pct / 2, bm.level, (long long)((t - b.t_us) / 1000000));
+        if (b.pct.run_count > 0) {
+            printf("battery estimate  : %u lower reading(s) pending%s, best %u.%u %%\n", b.pct.run_count,
+                   b.pct.run_cold ? " (cold)" : "", b.pct.run_best / 2, (b.pct.run_best % 2) * 5);
+        }
     } else {
         printf("battery           : no reading (%s)\n", esp_err_to_name(b.last_err));
     }

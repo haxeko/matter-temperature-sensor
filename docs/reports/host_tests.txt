@@ -31,8 +31,13 @@ button: ms counter wrap-around                   ok
 battery: percent table monotonic                 ok
 battery: one-cell pack / missing reading         ok
 battery: pack charge level hysteresis            ok
-battery: percent jitter filter                   ok
 battery: CR123A table and levels                 ok
+battery %: first reading, never rises            ok
+battery %: two low readings to lower             ok
+battery %: cold readings                         ok
+battery %: new cell detection                    ok
+battery %: published steps                       ok
+battery %: restore clamps                        ok
 backoff: doubling and saturation                 ok
 backoff: n-th attempt                            ok
 guard: normal boots and stable mark              ok
@@ -42,4 +47,4 @@ guard: new cell / rebound / restart              ok
 guard: low battery backoff                       ok
 guard: no cell reading                           ok
 
-264 checks, 0 failures
+308 checks, 0 failures

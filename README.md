@@ -25,7 +25,7 @@ Nhãn dùng trong toàn bộ repo: **ĐÃ XÁC MINH** (kiểm bằng công cụ 
 |---|---|---|
 | Firmware build: `battery`, `debug`, `battery` + lớp phủ sản xuất `prod`, `battery` + `cr123a`, `debug` + `cr123a` | ĐÃ XÁC MINH (ESP-IDF v5.5.5, 0 cảnh báo trong mã dự án; lần 2026-10-30 build sạch từ bản clone, lần 2026-11-11 build lại toàn bộ trong cây làm việc) | `docs/reports/firmware_build.md` |
 | Firmware chạy trên chip (mọi profile; prod còn cần dữ liệu factory riêng từng máy) | **CHƯA KIỂM THỬ** | `docs/test_plan.md` |
-| Unit test logic thuần trên host | ĐÃ XÁC MINH: 43 test, 264 kiểm tra, 0 lỗi | `docs/reports/host_tests.txt` |
+| Unit test logic thuần trên host | ĐÃ XÁC MINH: 48 test, 308 kiểm tra, 0 lỗi | `docs/reports/host_tests.txt` |
 | ERC schematic | ĐÃ XÁC MINH: 0 lỗi, 0 cảnh báo | `hardware/reports/erc_report.txt` |
 | DRC PCB + schematic parity | ĐÃ XÁC MINH: 0 vi phạm, 0 pad chưa nối, 0 lỗi parity | `hardware/reports/drc_report.txt` |
 | Pin map firmware ↔ schematic | ĐÃ XÁC MINH | `tools/check_pinmap.py`, `docs/pinmap.md` |

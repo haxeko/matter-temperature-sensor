@@ -94,9 +94,6 @@ uint8_t bat_half_percent(bat_cell_type_t cell, uint32_t cell_mv);
 /* The CR2450 table (same as bat_half_percent(BAT_CELL_CR2450, ...)). */
 uint8_t bat_half_percent_from_cell_mv(uint32_t cell_mv);
 
-/* Hysteresis on downward/upward percentage changes (jitter suppression). */
-uint8_t bat_filter_half_percent(bool have_last, uint8_t last, uint8_t fresh);
-
 /* Per-cell presence and percentage, pack aggregate (CR2450 table). */
 void bat_pack_from_cells(bat_pack_t *out, const uint32_t cell_mv[BAT_CELL_COUNT], uint16_t present_mv);
 

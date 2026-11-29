@@ -122,7 +122,7 @@ Build: `-D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.battery;sdk
 
 Pin map không đổi (`tools/check_pinmap.py --variant wroom123`). Giới hạn +8 dBm của công suất phát giữ nguyên vì nó đến từ giới hạn dòng vào 100 mA của TPS63900, không chỉ từ pin.
 
-**Phần trăm pin của CR123A chỉ mang tính chỉ báo**: điện áp gần như phẳng (khoảng 2.92 V từ vài phần trăm tới quá nửa dung lượng), nên vài mV sai số ADC làm con số lệch hàng chục phần trăm ở nửa trên; nó chỉ có ý nghĩa ở một phần ba cuối. Pin lạnh đọc thấp hơn.
+**Phần trăm pin của CR123A chỉ mang tính chỉ báo**: điện áp gần như phẳng (khoảng 2.92 V từ vài phần trăm tới quá nửa dung lượng), nên vài mV sai số ADC làm con số lệch hàng chục phần trăm ở nửa trên; nó chỉ có ý nghĩa ở một phần ba cuối. Pin lạnh đọc thấp hơn. Để con số hiển thị không nhảy lên xuống, firmware chỉ cho nó giảm, cần nhiều lần đo xác nhận (nhiều hơn khi lạnh) và gửi theo bậc 10 % (`docs/architecture.md` mục 4.2); pin mới được nhận khi đọc ≥ 2950 mV và cao hơn lần lưu trước ≥ 50 mV.
 
 ## 8. Sản xuất và lắp ráp
 
@@ -145,7 +145,7 @@ Tất cả **CHƯA KIỂM THỬ**. Các mục W-02 (mối hàn module), W-05 (US
 | K-02 | F1: đo sụt áp TP VBAT so với lỗ + khi tải 100 mA; với nguồn bench 3 V (không dùng pin) nối tải 1.5 Ω vào VBAT | sụt ≤ 0.07 V; F1 ngắt trong vài giây, tự phục hồi khi bỏ tải |
 | K-03 | Khởi động và commissioning với pin đã dùng nhiều (xả trước bằng tải 20 mA tới còn ~20 %) và ở 0 °C | không reset (mô hình dự đoán ổn); ghi VIN thấp nhất |
 | K-04 | Tầm phủ: RSSI/LQI ở 5 m và 10 m, ba trường hợp: pin sát bo (như khung vuông 43.3 mm), pin cách bo ≥ 10 mm, không pin (nguồn bench vào TP VBAT) | ghi số; nếu pin sát bo làm kém rõ rệt thì dời đế pin ra xa hoặc quay lại bố trí rộng 53.3 mm |
-| K-05 | Phần trăm pin: ghi BatVoltage và BatPercentRemaining theo thời gian trong một lần xả tăng tốc | so với bảng ở `battery_model.c`; chỉnh bảng và ngưỡng Warning/Critical |
+| K-05 | Phần trăm pin: ghi BatVoltage và BatPercentRemaining theo thời gian trong một lần xả tăng tốc | so với bảng ở `battery_model.c`; chỉnh bảng, ngưỡng Warning/Critical và ngưỡng nhận pin mới (`APP_BAT_NEW_CELL_MV`); kiểm số gửi đi không tăng lại sau reset hay khi lạnh |
 | K-06 | Dòng trung bình 24 h và dòng ngủ | như T-30…T-34; không có rò của C5 |
 | K-07 | Gắn tường: bấm SW1 từ dưới lên; T-11 (độ chính xác SHT40) ở tư thế này | thao tác nút đúng; lệch như T-11 |
 | K-08 | Tự sưởi: T-12 trên bo này (SHT40 cách bộ chuyển đổi 14 mm) | chênh < 0.2 °C |

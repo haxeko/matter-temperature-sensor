@@ -114,6 +114,47 @@ menu "TH sensor application"
         default 8 if APP_CELL_CR123A
         default 20
 
+    config APP_BAT_PCT_STEP
+        int "BatPercentRemaining step (%)"
+        range 1 25
+        default 10
+        help
+            The published percentage is rounded up to this step (100, 90, ...
+            with 10). The estimate behind it only goes down, except for a new
+            cell (battery_pct.h). 1 publishes whole percent.
+
+    config APP_BAT_NEW_CELL_MV
+        int "Battery reading from which a cell counts as new (mV)"
+        range 2500 3300
+        default 2950 if APP_CELL_CR123A
+        default 3000
+        help
+            The percentage goes up again only when a reading is at least this
+            high and APP_BAT_NEW_CELL_RISE_MV above the voltage stored with the
+            current estimate. ESTIMATE: 2950 mV is about 95 % on the CR123A
+            table, 3000 mV about 90 % on the coin-cell table.
+
+    config APP_BAT_NEW_CELL_RISE_MV
+        int "Voltage rise that counts as a new cell (mV)"
+        range 20 1000
+        default 50
+
+    config APP_BAT_COLD_C
+        int "Battery readings below this temperature are 'cold' (degC)"
+        range -40 40
+        default 10
+        help
+            A cold cell reads low. A lower percentage then needs
+            APP_BAT_COLD_READINGS consecutive low readings instead of two, and
+            goes only down to the best of them. Uses the last SHT40 sample.
+
+    config APP_BAT_COLD_READINGS
+        int "Consecutive low readings needed when one of them was cold"
+        range 2 16
+        default 4
+        help
+            4 with the default 6 h battery interval: one day.
+
     config APP_POWER_GUARD_ENABLE
         bool "Brown-out / low-battery boot guard"
         default y

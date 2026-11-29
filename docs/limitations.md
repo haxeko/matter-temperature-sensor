@@ -7,7 +7,7 @@
 Không có bo nào được sản xuất, lắp ráp, cấp nguồn hay đo. Những gì đã được kiểm (ĐÃ XÁC MINH):
 - firmware build sạch từ bản clone mới cho ESP32-H2: profile battery, debug và battery + lớp phủ prod (`docs/reports/firmware_build.md`);
 - chuỗi script phần cứng tái tạo schematic và board giống từng byte;
-- 43 unit test / 264 kiểm tra logic thuần trên máy host, 0 lỗi (`docs/reports/host_tests.txt`);
+- 48 unit test / 308 kiểm tra logic thuần trên máy host, 0 lỗi (`docs/reports/host_tests.txt`);
 - ERC 0 lỗi 0 cảnh báo; DRC 0 vi phạm, 0 pad chưa nối, schematic parity 0 lỗi (`hardware/reports/`);
 - pin map firmware ↔ schematic khớp (`tools/check_pinmap.py`).
 
