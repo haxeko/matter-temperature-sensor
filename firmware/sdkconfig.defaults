@@ -93,3 +93,10 @@ CONFIG_BUTTON_DEBOUNCE_TICKS=4
 
 CONFIG_ESP_MAIN_TASK_STACK_SIZE=6144
 CONFIG_ESP_SYSTEM_PANIC_PRINT_REBOOT=y
+# Deviation (review M1): the task watchdog restarts the chip instead of only
+# printing a warning. A hung task otherwise leaves a dead device (or one that
+# never sleeps) until the cell is removed; after a restart the power guard
+# bounds any reset loop. 10 s instead of 5 s leaves margin for slow
+# commissioning crypto and flash erases.
+CONFIG_ESP_TASK_WDT_PANIC=y
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=10
