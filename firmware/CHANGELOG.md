@@ -5,6 +5,20 @@ It is shown as "Firmware" in Apple Home (Matter SoftwareVersionString), by the c
 and in the names of the delivered files (`th_sensor_<board>_<profile>_v<version>_merged.bin`).
 Bump it for every build handed out, and add a section here.
 
+## 0.5.0 (2026-11-30)
+
+The repository keeps only the CR123A board (TH-SENSOR-H2W-123); the firmware no longer supports the
+CR2450 boards.
+
+- `APP_CELL_CR123A` / `sdkconfig.defaults.cr123a` removed: the CR123A table, Power Source texts and
+  thresholds are the defaults. Build with `sdkconfig.defaults;sdkconfig.defaults.battery` (or `debug`).
+- The coin-cell voltage table and `BAT_POLICY_INIT_CR123A` are gone; `bat_half_percent()` and
+  `bat_pack_from_cells()` take the CR123A table.
+- `board_pins.h` names WROOM-02C module pins (it used MINI-1 pad numbers); `tools/check_pinmap.py`
+  checks the WROOM-02C board only.
+
+Behaviour on the H2W-123 board is the same as 0.4.0 built with the `cr123a` overlay.
+
 ## 0.4.0 (2026-11-30)
 
 Fixes from the firmware review (`docs/reports/firmware_review.md`), branch `review/fixes`:

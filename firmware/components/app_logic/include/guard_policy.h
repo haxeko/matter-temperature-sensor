@@ -1,7 +1,7 @@
 /*
  * Boot guard decision logic (pure C, unit tested on the host).
  *
- * Why it exists: near end of life the coin cell can power the idle chip but
+ * Why it exists: near end of life a weak cell can power the idle chip but
  * collapse during radio bursts. The 3V3 supervisor (TPS3839) then pulls EN low,
  * which is a full power-on reset: RTC memory is lost and the reset reason reads
  * "power-on". Without persistent state the device would boot, attach, brown

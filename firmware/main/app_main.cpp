@@ -1,6 +1,6 @@
 /*
  * TH-SENSOR-H2: Matter-over-Thread temperature/humidity sensor
- * (ESP32-H2 module, SHT40, one Li-MnO2 cell - CR2450 or CR123A - one TPS63900 buck-boost).
+ * (ESP32-H2-WROOM-02C module, SHT40, one CR123A cell, one TPS63900 buck-boost).
  *
  * Boot sequence:
  *   1. NVS, power guard state (reset reason, unstable-boot count)

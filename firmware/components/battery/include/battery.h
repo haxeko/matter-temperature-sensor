@@ -1,6 +1,6 @@
 /*
  * Cell voltage measurement: VBAT (ADC1_CH4) through a switched 470k/470k
- * divider (switch on GPIO12). Rev B has one CR2450; the reading structure keeps
+ * divider (switch on GPIO12). The board has one CR123A; the reading structure keeps
  * a per-cell array so that the battery model stays independent of the count.
  */
 #pragma once

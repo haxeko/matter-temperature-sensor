@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Build hardware/wroom123/kicad/th_sensor_h2w123.kicad_pcb: TH-SENSOR-H2W-123 Rev A, the ESP32-H2-WROOM-02C board
-for one CR123A cell that sits BESIDE the board (docs/cr123a_variant.md).
+for one CR123A cell that sits BESIDE the board (docs/hardware.md).
 
 User, 2026-11-11 (second request, marked on the layout drawing): the PCB covers the electronics only, as small as
 possible; the SHT40 and the button stay on the bottom edge. The cell is therefore not on the board: BT1 is two

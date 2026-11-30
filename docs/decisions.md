@@ -1,6 +1,6 @@
-# Các quyết định thiết kế — TH-SENSOR-H2 Rev B
+# Các quyết định thiết kế
 
-Mỗi mục: quyết định, lý do, phương án đã cân nhắc, trạng thái bằng chứng. Rev B (một CR2450) thay đổi D2, D3, D8, D14, D16–D18; lý do ở D20. Các mục Rev A được giữ làm hồ sơ khi chúng giải thích vì sao Rev B như hiện tại.
+Mỗi mục: quyết định, lý do, phương án đã cân nhắc, trạng thái bằng chứng. **Từ 2026-11-30 repo chỉ còn bo TH-SENSOR-H2W-123 (một CR123A, D24–D28).** D1–D23 thuộc các bo trước (Rev A/B với ESP32-H2-MINI-1 và pin đồng xu, H2C, H2W) và được giữ làm hồ sơ vì nhiều quyết định của bo hiện tại kế thừa từ đó (mạch nguồn TPS63900 + TPS3839 + P-MOSFET, SHT40 trên lưỡi tách nhiệt, firmware ICD SIT, power guard). Các file mà những mục đó nhắc tới (`hardware/production/`, `hardware/chip/`, `hardware/wroom/`, `docs/chip_variant.md`, `docs/wroom_variant.md`, `docs/cr123a_variant.md`) không còn trong repo; xem lịch sử git, commit `18446f7` trở về trước. Tài liệu hiện tại của bo: `docs/hardware.md`.
 
 ## D1. Module ESP32-H2-MINI-1-H4S
 
@@ -190,7 +190,7 @@ Người dùng chọn sửa bốn lỗi trong bản đánh giá mã nguồn ("m�
 - **Via 0.6 / 0.3 mm** theo luật 2 lớp tiêu chuẩn đã dùng cho Rev B (`gen_project.py`: lỗ tối thiểu 0.3 mm, pad 0.6 mm), thay cho 0.45 / 0.2 mm của quy trình nhiều lớp. Hệ quả: via thoát chân trái của module dời vào trong 0.25 mm (lỗ via cách pad của chân 0.25 mm), via GND ở cầu nối lưỡi cảm biến dời lên 0.35 mm (giữ 0.3 mm tới mép bo); bộ đi dây tự tìm lại đường, không net nào hở.
 - **Túi đồng GND**: với hai lớp, đồng đổ chui vào hai khe giữa các đường dây và chỉ nối với phần còn lại bằng cổ rộng 0.07–0.1 mm (DRC connection_width). Script tìm các mảng như vậy sau khi đổ đồng và đặt một vùng cấm đổ đồng nhỏ lên mỗi mảng (`remove_fill_slivers`), nên bo sinh lại vẫn sạch nếu đường dây thay đổi.
 - **Không đổi**: firmware, BOM, CPL (chỉ file Gerber và luật thiết kế thay đổi).
-- **Đánh đổi**: mặt GND kém liền hơn (số đo ở `docs/cr123a_variant.md` mục 10), được đánh giá là chấp nhận được vì không có đường RF trên bo và dòng nhỏ; chưa đo.
+- **Đánh đổi**: mặt GND kém liền hơn (số đo ở `docs/hardware.md` mục 10), được đánh giá là chấp nhận được vì không có đường RF trên bo và dòng nhỏ; chưa đo.
 
 ## D27. H2W-123: L1 là Sunlord WPN201610U2R2MT (2026-11-27)
 
@@ -198,3 +198,12 @@ Người dùng chọn sửa bốn lỗi trong bản đánh giá mã nguồn ("m�
 - **Chọn** Sunlord WPN201610U2R2MT (C71386): cùng cỡ 2016 nên nằm trên footprint hiện tại; DCR (0.12 Ω max) gần bằng Murata DFE201612E (116 mΩ); Isat 1.8 A vượt mức tối thiểu 1 A mà TPS63900 yêu cầu ở giới hạn dòng 100 mA. Không chọn WPN201610M (DCR 0.16 Ω max) hay CKCSA201610 (185 mΩ). Không chọn các cuộn 2520 (WPN252010S2R2MT có Isat 3.0 A nhưng cần footprint lớn hơn và dời L1; JLC tồn kho 0 lúc tra).
 - **Chỉ bo CR123A**; Rev B, H2C, H2W giữ Murata DFE201612E (người dùng hỏi trong ngữ cảnh bo CR123A; có thể áp dụng cho các bo khác nếu được yêu cầu).
 - Footprint giữ tên `L_Murata_DFE201612E` để file board và Gerber không đổi; BOM/CPL và tồn kho được tra lại toàn bộ.
+
+## D28. Chỉ giữ bo CR123A (2026-11-30)
+
+- **Yêu cầu**: "Bỏ mọi biến thể khác. Chỉ giữ lại bản pin cr123a trên repo" (sau khi người dùng đã nói "tôi chỉ cần bản wroom dùng pin cr123" và bo H2W-123 đầu tiên đã chạy).
+- **Xoá khỏi repo**: file KiCad, file sản xuất, báo cáo và ảnh render của Rev B (`hardware/kicad`, `hardware/production`, `hardware/reports`, `hardware/renders`), H2C (`hardware/chip`) và H2W (`hardware/wroom`); `gen_pcb_chip.py`, `gen_pcb_wroom.py`; kết quả mô hình CR2450 (`power_model_results.json`, `power_model_traces.png`, `power_model_summary.md`); `docs/chip_variant.md`, `docs/wroom_variant.md`; lớp cấu hình `firmware/sdkconfig.defaults.cr123a`. `docs/cr123a_variant.md` đổi tên thành `docs/hardware.md`.
+- **Firmware 0.5.0**: bỏ hỗ trợ CR2450 (lựa chọn `APP_CELL_TYPE`, bảng phần trăm pin đồng xu); các giá trị của lớp `cr123a` thành mặc định. Hành vi giống 0.4.0 build với lớp `cr123a`. `board_pins.h` ghi chân module WROOM-02C; `tools/check_pinmap.py` kiểm theo module này.
+- **Giữ lại**: `gen_pcb.py` (thư viện hàm mà `gen_pcb_wroom123.py` dùng), `power_model.py` (`cr123a_study.py` import mô hình bộ chuyển đổi và tải từ đó) và các nhánh mã của bo cũ trong `design.py` (`design.py` từ chối mọi `TH_VARIANT` khác `wroom123`). Lý do: máy làm việc không có KiCad nên không chạy lại được chuỗi sinh file để kiểm việc xoá các nhánh đó; `design.py` vẫn import được và sinh netlist khớp `board_pins.h`.
+- **Không đổi**: schematic, board, Gerber, BOM, CPL của H2W-123.
+- **Khôi phục**: mọi file đã xoá vẫn nằm trong lịch sử git, commit `18446f7` trở về trước.

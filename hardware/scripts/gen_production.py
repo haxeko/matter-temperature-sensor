@@ -2,13 +2,13 @@
 """
 Fabrication and assembly outputs for TH-SENSOR-H2 (revision from design.py, JLCPCB conventions).
 
-  hardware/production/gerbers/          Gerber X2 + Excellon (drill/place origin = board bottom-left)
-  hardware/production/th_sensor_h2_rev<REV>_gerbers.zip
-  hardware/production/bom_jlc.csv       Comment, Designator, Footprint, LCSC Part #, ... (fitted parts only)
-  hardware/production/cpl_jlc.csv       Designator, Mid X, Mid Y, Layer, Rotation (KiCad rotation, see below)
-  hardware/production/assembly_top.pdf  fab layer drawing for hand assembly and for checking the CPL
-  hardware/production/orientation_check.md  pin-1 / polarity of every polarised part, for the JLC preview
-  hardware/production/manufacturing_blockers.md
+  hardware/wroom123/production/gerbers/          Gerber X2 + Excellon (drill/place origin = board bottom-left)
+  hardware/wroom123/production/th_sensor_h2w123_rev<REV>_gerbers.zip
+  hardware/wroom123/production/bom_jlc.csv       Comment, Designator, Footprint, LCSC Part #, ... (fitted parts only)
+  hardware/wroom123/production/cpl_jlc.csv       Designator, Mid X, Mid Y, Layer, Rotation (KiCad rotation, see below)
+  hardware/wroom123/production/assembly_top.pdf  fab layer drawing for hand assembly and for checking the CPL
+  hardware/wroom123/production/orientation_check.md  pin-1 / polarity of every polarised part, for the JLC preview
+  hardware/wroom123/production/manufacturing_blockers.md
 
 Sourcing data comes from jlc_parts_snapshot.jsonl (tools/jlc_lookup.py --json, re-run before ordering).
 Rotations in the CPL are KiCad's. JLCPCB's part models do not always use the same zero orientation, so
@@ -207,7 +207,7 @@ def blockers(rows, snap):
                              "holder, electrolytic, "),
               ("- The cell is NOT on this board. BT1 is two plated 1.0 mm holes on the left edge for the wires "
                "from a CR123A holder mounted beside the board: square pad = + (marked '+' on both sides), round "
-               "pad = -. No holder is in the BOM/CPL; the user chooses and wires it (docs/cr123a_variant.md)."
+               "pad = -. No holder is in the BOM/CPL; the user chooses and wires it (docs/hardware.md)."
                if D.CR123 else
                "- Holder BT1 (MYOUNG BS-24-B4AA016): its + terminal must sit on pad 1, at the silkscreen '+' "
                "(%s). The footprint is drawn from the LCSC datasheet; compare it with a real part first "
@@ -240,24 +240,25 @@ def blockers(rows, snap):
               *(["- U4 (QFN32, 0.4 mm pitch) has 9 GND vias in its exposed pad (HDG minimum): ask for via "
                  "filling/plugging or accept some solder wicking.",
                  "- RF parts C51/L4/C52/R41 are 0201 and only start values; L5 is not fitted. The PCB antenna "
-                 "AE1 is copper only (no part) and has not been measured: see docs/chip_variant.md.",
+                 "AE1 is copper only (no part) and has not been measured: see the retired H2C board docs in git history.",
                  "- Y2 (32 MHz): pin 1 must match orientation_check.md (a 90-degree error puts a crystal "
                  "terminal on a ground pad); load caps C49/C50 are start values."] if D.VARIANT == "chip" else []),
               *(["- U4 (ESP32-H2-WROOM-02C-H4S) is NOT in this BOM/CPL: the user buys it and solders it by hand "
                  "(castellated pads with an iron; the thermal pad from the back through the 0.8 mm hole, "
-                 "docs/wroom_variant.md). Its PCB antenna must overhang the top edge.",
+                 "docs/hardware.md). Its PCB antenna must overhang the top edge.",
                  "- Two-sided assembly: BT1 (holder) is on the BOTTOM side (CPL layer Bottom), everything else on "
                  "top. Either order assembly on both sides, or order top-side assembly only and hand-solder BT1 "
                  "(two large pads). Its + terminal is on the LEFT seen from the top (pad 1, '+' on the back "
                  "silkscreen)."] if D.VARIANT == "wroom" else []),
               *(["- U4 (ESP32-H2-WROOM-02C-H4S) is NOT in this BOM/CPL: the user buys it and solders it by hand "
                  "(castellated pads with an iron; the thermal pad from the back through the 0.8 mm hole, "
-                 "docs/wroom_variant.md). Its PCB antenna must overhang the top edge.",
+                 "docs/hardware.md). Its PCB antenna must overhang the top edge.",
                  "- One-sided assembly: every part is on the top side; the back carries only bare pads (J1, "
                  "TP1..TP6) and the two wire holes.",
-                 "- Firmware for this board: build with the sdkconfig.defaults.cr123a overlay "
-                 "(docs/cr123a_variant.md)."] if D.CR123 else []),
-              "- Nothing here proves the design works: see docs/test_plan.md (no prototype has been built)."]
+                 "- Firmware for this board: `firmware/` builds for it by default (0.5.0 and later; README)."]
+                if D.CR123 else []),
+              "- Nothing here proves the design works: see docs/test_plan.md (one prototype runs; nothing "
+              "has been measured)."]
     with open(os.path.join(OUT, "manufacturing_blockers.md"), "w") as f:
         f.write("\n".join(lines) + "\n")
 

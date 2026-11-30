@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """
-Generate the KiCad 9 project for TH-SENSOR-H2 Rev A from design.py:
+Generate the KiCad 9 project for TH-SENSOR-H2W-123 Rev A from design.py:
 
-  hardware/kicad/th_sensor_h2.kicad_sch     schematic (one A3 sheet)
-  hardware/kicad/lib/th_sensor.kicad_sym    project symbols (ESP32-H2-MINI-1, AO3401A, 2N7002)
-  hardware/kicad/lib/th_sensor.pretty/      project footprints (module, Murata DFE201612E)
-  hardware/kicad/lib/3dmodels/              module STEP (Espressif library, CC-BY-SA 4.0 + design exception)
-  hardware/kicad/sym-lib-table, fp-lib-table
+  hardware/wroom123/kicad/th_sensor_h2w123.kicad_sch     schematic (one A3 sheet)
+  hardware/wroom123/kicad/lib/th_sensor.kicad_sym    project symbols (ESP32-H2-WROOM-02C, AO3401A, 2N7002)
+  hardware/wroom123/kicad/lib/th_sensor.pretty/      project footprints (module, test pads, battery wire pads, Murata DFE201612E)
+  hardware/wroom123/kicad/sym-lib-table, fp-lib-table
 
 After writing, it asks kicad-cli for the netlist and compares every pin's net
 with design.py (exit code 1 on any difference).
@@ -1026,7 +1025,7 @@ def misc_block():
     S.power("GND", (50.8, 182.88), 0)
     for k, ref in enumerate(["FID1", "FID2"]):
         S.place(ref, 71.12 + k * 15.24, 180.34, 0, ref_off=(-2.54, -5.08), val_off=(-2.54, 5.08))
-    S.text("CR2450 ONLY - NOT RECHARGEABLE. No other supply can reach the rail: the cell is the only energy source.\n"
+    S.text(("CR123A" if D.CR123 else "CR2450") + " ONLY - NOT RECHARGEABLE. No other supply can reach the rail: the cell is the only energy source.\n"
            "Power-path decision and its limits: docs/decisions.md, docs/power_budget.md (ESTIMATE until measured).\n"
            "Current measurement: remove R1 (cell) or R21 (load) and insert the ammeter.\n"
            "U3 TPS3839K33: 2.93 V typ (2.857-2.974 V), push-pull ~RESET, 200 ms delay; R22 keeps it from fighting %s."

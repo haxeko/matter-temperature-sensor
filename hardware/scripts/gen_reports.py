@@ -2,12 +2,12 @@
 """
 Check reports and pictures for TH-SENSOR-H2, all produced by KiCad's own command line tool:
 
-  hardware/reports/erc_report.txt      ERC, all severities
-  hardware/reports/drc_report.txt      DRC with schematic parity, all severities
-  hardware/reports/summary.md          counts, tool version, date
-  hardware/renders/schematic.pdf
-  hardware/renders/pcb_top.svg, pcb_bottom.svg       copper + silkscreen
-  hardware/renders/pcb_3d_top.png, pcb_3d_bottom.png, pcb_3d_iso.png
+  hardware/wroom123/reports/erc_report.txt      ERC, all severities
+  hardware/wroom123/reports/drc_report.txt      DRC with schematic parity, all severities
+  hardware/wroom123/reports/summary.md          counts, tool version, date
+  hardware/wroom123/renders/schematic.pdf
+  hardware/wroom123/renders/pcb_top.svg, pcb_bottom.svg       copper + silkscreen
+  hardware/wroom123/renders/pcb_3d_top.png, pcb_3d_bottom.png, pcb_3d_iso.png
 
 Only the module has a 3D model in this repository (Espressif library); the other parts render as bare
 footprints because the KiCad 3D model package is not installed here.

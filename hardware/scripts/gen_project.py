@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write hardware/kicad/th_sensor_h2.kicad_pro: JLCPCB 2-layer standard-process design rules,
+"""Write hardware/wroom123/kicad/th_sensor_h2w123.kicad_pro: JLCPCB 2-layer standard-process design rules,
 net classes and ERC settings. Values: JLCPCB capabilities page (checked 2026-10-29):
 min trace/space 0.127/0.127 mm, min via 0.3 mm hole / 0.6 mm pad (2-layer standard),
 board edge to copper 0.3 mm, silkscreen line >= 0.15 mm, text height >= 1.0 mm."""
@@ -70,7 +70,7 @@ pro = {
 }
 
 if D.VARIANT == "chip":
-    # 4-layer board (docs/chip_variant.md): 0.1 mm track/space for the HDG stub at the first RF capacitor and the
+    # 4-layer board (retired H2C board, git history): 0.1 mm track/space for the HDG stub at the first RF capacitor and the
     # 0.4 mm QFN escapes; the RF nets get a 50-ohm class (0.35 mm on L1 over the L2 ground, JLC04161H-7628).
     # 0.45 mm / 0.2 mm vias near the chip (JLC multilayer: 0.15 mm hole / 0.25 mm pad minimum, no surcharge from
     # 0.45 mm pad with a 0.2 mm hole); power and ground keep 0.15 mm clearance here, which the 0201 RF parts
@@ -84,7 +84,7 @@ if D.VARIANT == "chip":
     pro["net_settings"]["netclass_patterns"] += [{"netclass": "RF", "pattern": n} for n in ("LNA_IN", "RF_M", "RF_ANT")]
 
 if D.VARIANT == "wroom":       # (the CR123A board, wroom123, is 2-layer: Rev B rules)
-    # 4-layer board (docs/wroom_variant.md), JLC multilayer process: 0.45 mm / 0.2 mm vias (no surcharge from a
+    # 4-layer board (docs/hardware.md), JLC multilayer process: 0.45 mm / 0.2 mm vias (no surcharge from a
     # 0.45 mm pad with a 0.2 mm hole), otherwise the Rev B rules (all parts 0603 or larger)
     pro["board"]["design_settings"]["rules"].update(min_via_diameter=0.45, min_through_hole_diameter=0.2,
                                                     min_via_annular_width=0.125, min_hole_clearance=0.2)

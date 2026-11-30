@@ -116,17 +116,10 @@ private:
 
 constexpr uint16_t kTempToleranceCenti = 20;    /* SHT40 typ. accuracy 0.2 degC (DS v7.3 table 2) */
 constexpr uint16_t kRhToleranceCenti = 180;     /* SHT40 typ. accuracy 1.8 %RH (DS v7.3 table 1) */
-#if CONFIG_APP_CELL_CR123A
 constexpr uint32_t kBatCapacityMah = 1550;      /* CR123A nominal (Panasonic datasheet, July 2024) */
 constexpr char kBatIec[] = "CR17345";           /* IEC designation of the CR123A (Energizer 123 datasheet) */
 constexpr char kBatDescription[] = "1x CR123A, buck-boost 3.3 V";
 constexpr char kBatReplacement[] = "Replace with a new CR123A (primary lithium, never recharge)";
-#else
-constexpr uint32_t kBatCapacityMah = 620;       /* CR2450 nominal (Panasonic datasheet, Feb 2026) */
-constexpr char kBatIec[] = "CR2450";
-constexpr char kBatDescription[] = "1x CR2450, buck-boost 3.3 V";
-constexpr char kBatReplacement[] = "Replace with a new CR2450 (primary lithium, never recharge)";
-#endif
 
 void notify(mb_event_t ev)
 {

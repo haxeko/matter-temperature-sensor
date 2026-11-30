@@ -1,20 +1,5 @@
 menu "TH sensor application"
 
-    choice APP_CELL_TYPE
-        prompt "Cell fitted on the board"
-        default APP_CELL_CR2450
-        help
-            Selects the voltage-to-charge table, the Power Source cluster
-            texts (designation, capacity) and the defaults of the battery
-            thresholds below. The pin map is the same for every board.
-
-        config APP_CELL_CR2450
-            bool "CR2450 coin cell (Rev B, H2C, H2W)"
-
-        config APP_CELL_CR123A
-            bool "CR123A / CR17345 (H2W-123)"
-    endchoice
-
     config APP_MEASURE_INTERVAL_S
         int "Default measurement interval (s)"
         range 10 3600
@@ -91,28 +76,23 @@ menu "TH sensor application"
         range 500 2500
         default 1500
         help
-            An empty holder reads ~0 V through the switched divider. Rev B has
+            No cell reads ~0 V through the switched divider. The board has
             no other supply, so a reading below this while running points to a
             sense-path fault (R31/R32, Q3, GPIO5) and reports Critical.
 
     config APP_BAT_WARN_PCT
         int "Pack charge below which BatChargeLevel = Warning (%)"
         range 5 80
-        default 20 if APP_CELL_CR123A
-        default 40
+        default 20
         help
-            ESTIMATE. CR2450: the power model (docs/power_budget.md) predicts
-            that reports start to fail once about half of the nominal capacity
-            is used (internal resistance, not voltage, ends the cell's life),
-            i.e. well before the capacity is used up, hence 40 %. CR123A: the
-            cell supplies the radio until it is nearly empty, and its voltage
-            only starts to fall in the last third, hence 20 %.
+            ESTIMATE. The CR123A supplies the radio until it is nearly empty
+            (power model), and its voltage only starts to fall in the last
+            third, hence 20 %.
 
     config APP_BAT_CRIT_PCT
         int "Pack charge below which BatChargeLevel = Critical (%)"
         range 1 60
-        default 8 if APP_CELL_CR123A
-        default 20
+        default 8
 
     config APP_BAT_PCT_STEP
         int "BatPercentRemaining step (%)"
@@ -126,13 +106,12 @@ menu "TH sensor application"
     config APP_BAT_NEW_CELL_MV
         int "Battery reading from which a cell counts as new (mV)"
         range 2500 3300
-        default 2950 if APP_CELL_CR123A
-        default 3000
+        default 2950
         help
             The percentage goes up again only when a reading is at least this
             high and APP_BAT_NEW_CELL_RISE_MV above the voltage stored with the
             current estimate. ESTIMATE: 2950 mV is about 95 % on the CR123A
-            table, 3000 mV about 90 % on the coin-cell table.
+            table.
 
     config APP_BAT_NEW_CELL_RISE_MV
         int "Voltage rise that counts as a new cell (mV)"
@@ -163,8 +142,7 @@ menu "TH sensor application"
         int "Minimum cell voltage to start the radio (mV)"
         depends on APP_POWER_GUARD_ENABLE
         range 1700 3000
-        default 2200 if APP_CELL_CR123A
-        default 2400
+        default 2200
         help
             ESTIMATE. A CR123A at 2.2 V under the boot load has about 1 % left
             (Panasonic 20 mA curve); the converter runs down to 1.8 V.
@@ -173,14 +151,13 @@ menu "TH sensor application"
         int "Boots that may fail to reach 'stable' before the guard backs off"
         depends on APP_POWER_GUARD_ENABLE
         range 1 5
-        default 5 if APP_CELL_CR123A
-        default 2
+        default 5
         help
             A supervisor (brown-out) reset cannot be told from re-seating the
-            cell, a reset button or a programmer reset. With 2, one such reset
-            shortly after boot runs normally and the next one starts the deep
-            sleep backoff. 1 backs off after the first early reset. CR123A: 5,
-            see APP_STABLE_AFTER_S.
+            cell, a reset button or a programmer reset. With N, N early resets
+            in a row run normally and the next one starts the deep sleep
+            backoff. 5 (firmware 0.3.0, was 2 for the coin cell): see
+            APP_STABLE_AFTER_S.
 
     config APP_GUARD_FRESH_CELL_MV
         int "Cell voltage at boot from which a cell counts as new (mV)"
@@ -219,14 +196,12 @@ menu "TH sensor application"
     config APP_STABLE_AFTER_S
         int "Uptime after which a boot counts as stable (s)"
         range 60 86400
-        default 120 if APP_CELL_CR123A
-        default 600
+        default 120
         help
             The power guard clears its count of early resets once a boot has run
-            this long. CR123A: 120 s. The power model finds no supply-related
-            reset with that cell (hardware/analysis/results/cr123a_summary.md),
-            so the guard mostly saw cells being re-seated during assembly and
-            tests; CR2450: 600 s.
+            this long. The power model finds no supply-related reset with the
+            CR123A (hardware/analysis/results/cr123a_summary.md), so the guard
+            mostly saw cells being re-seated during assembly and tests.
 
     config APP_CONSOLE_ENABLE
         bool "Maintenance console"

@@ -101,14 +101,9 @@ static bool s_have_boot_batt;
 #define MAX_WAIT_MS 3600000
 _Static_assert((uint64_t)MAX_WAIT_MS * configTICK_RATE_HZ <= UINT32_MAX, "MAX_WAIT_MS overflows pdMS_TO_TICKS");
 
-_Static_assert(BAT_CELL_COUNT == 1, "logging and status print one cell (Rev B)");
-#if CONFIG_APP_CELL_CR123A
-static const bat_policy_t k_bat_policy =
-    BAT_POLICY_INIT_CR123A(CONFIG_APP_BAT_CELL_PRESENT_MV, CONFIG_APP_BAT_WARN_PCT, CONFIG_APP_BAT_CRIT_PCT);
-#else
+_Static_assert(BAT_CELL_COUNT == 1, "logging and status print one cell");
 static const bat_policy_t k_bat_policy =
     BAT_POLICY_INIT(CONFIG_APP_BAT_CELL_PRESENT_MV, CONFIG_APP_BAT_WARN_PCT, CONFIG_APP_BAT_CRIT_PCT);
-#endif
 
 static const bat_pct_policy_t k_pct_policy = {
     .new_cell_mv = CONFIG_APP_BAT_NEW_CELL_MV,
@@ -299,7 +294,7 @@ static void apply_battery(const battery_reading_t *reading, esp_err_t err)
     s_batt.last_err = err;
     if (err == ESP_OK) {
         bat_pack_t pack;
-        bat_pack_from_cells_for(&pack, r.cell_mv, &k_bat_policy);
+        bat_pack_from_cells(&pack, r.cell_mv, &k_bat_policy);
         const int64_t t = now_us();
         if (pack.cells_present > 0) {
             /* The last SHT40 sample counts if it is recent (two intervals). */

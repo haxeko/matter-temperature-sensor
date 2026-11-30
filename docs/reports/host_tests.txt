@@ -28,10 +28,9 @@ button: long release without ticks               ok
 button: medium press / glitch                    ok
 button: click then long press                    ok
 button: ms counter wrap-around                   ok
-battery: percent table monotonic                 ok
+battery: CR123A percent table                    ok
 battery: one-cell pack / missing reading         ok
 battery: pack charge level hysteresis            ok
-battery: CR123A table and levels                 ok
 battery %: first reading, never rises            ok
 battery %: two low readings to lower             ok
 battery %: cold readings                         ok
@@ -47,4 +46,4 @@ guard: new cell / rebound / restart              ok
 guard: low battery backoff                       ok
 guard: no cell reading                           ok
 
-308 checks, 0 failures
+294 checks, 0 failures

@@ -180,16 +180,19 @@ static void test_counter_wraparound(void)
 
 static void test_percent_table(void)
 {
-    CHECK_EQ_INT(bat_half_percent_from_cell_mv(3300), 200);
-    CHECK_EQ_INT(bat_half_percent_from_cell_mv(3050), 200);
-    CHECK_EQ_INT(bat_half_percent_from_cell_mv(2900), 100);
-    CHECK_EQ_INT(bat_half_percent_from_cell_mv(2300), 0);
-    CHECK_EQ_INT(bat_half_percent_from_cell_mv(1800), 0);
-    CHECK_EQ_INT(bat_half_percent_from_cell_mv(2925), 120);   /* midway 50..70 % */
+    /* CR123A table (battery_model.c): 3000 100 %, 2950 95 %, 2925 70 %, 2900 36 %, ... 2000 0 %. */
+    CHECK_EQ_INT(bat_half_percent(3300), 200);
+    CHECK_EQ_INT(bat_half_percent(3000), 200);
+    CHECK_EQ_INT(bat_half_percent(2950), 190);
+    CHECK_EQ_INT(bat_half_percent(2925), 140);
+    CHECK_EQ_INT(bat_half_percent(2900), 72);      /* 36 %: end of the plateau */
+    CHECK_EQ_INT(bat_half_percent(2650), 20);      /* 10 % */
+    CHECK_EQ_INT(bat_half_percent(2000), 0);
+    CHECK_EQ_INT(bat_half_percent(1700), 0);
     uint8_t prev = 255;
     int monotonic = 1;
-    for (uint32_t mv = 2200; mv <= 3200; mv += 5) {
-        uint8_t p = bat_half_percent_from_cell_mv(mv);
+    for (uint32_t mv = 1900; mv <= 3300; mv += 5) {
+        uint8_t p = bat_half_percent(mv);
         if (prev != 255 && p < prev) {
             monotonic = 0;
         }
@@ -198,23 +201,25 @@ static void test_percent_table(void)
     CHECK(monotonic);
 }
 
+static const bat_policy_t k_pol = BAT_POLICY_INIT(1500, 20, 8);
+
 static bat_pack_t pack_of(uint32_t mv)
 {
     const uint32_t cells[BAT_CELL_COUNT] = {mv};
     bat_pack_t p;
-    bat_pack_from_cells(&p, cells, 1500);
+    bat_pack_from_cells(&p, cells, &k_pol);
     return p;
 }
 
 static void test_pack_aggregate(void)
 {
-    CHECK_EQ_INT(BAT_CELL_COUNT, 1);             /* Rev B: one CR2450 */
-    bat_pack_t p = pack_of(2900);                /* 50 % */
+    CHECK_EQ_INT(BAT_CELL_COUNT, 1);             /* one CR123A */
+    bat_pack_t p = pack_of(2900);                /* 36 % */
     CHECK_EQ_INT(p.cells_present, 1);
     CHECK(p.present[0]);
     CHECK_EQ_INT(p.best_mv, 2900);
-    CHECK_EQ_INT(p.cell_half_pct[0], 100);
-    CHECK_EQ_INT(p.pack_half_pct, 100);          /* one cell: the pack is that cell */
+    CHECK_EQ_INT(p.cell_half_pct[0], 72);
+    CHECK_EQ_INT(p.pack_half_pct, 72);           /* one cell: the pack is that cell */
     p = pack_of(3050);
     CHECK_EQ_INT(p.pack_half_pct, 200);
     p = pack_of(1499);                           /* below the present threshold */
@@ -230,84 +235,37 @@ static void test_pack_aggregate(void)
 
 static void test_pack_level(void)
 {
-    const bat_policy_t pol = BAT_POLICY_INIT(1500, 40, 20);
+    /* Warning < 20 % (exit 25 %), Critical < 8 % (exit 13 %) or < 2500 mV (exit 2550 mV). */
     bat_state_t st = {0};
     bat_pack_t p = pack_of(3050);
-    CHECK_EQ_INT(bat_pack_update(&st, &pol, &p), BAT_LEVEL_OK);
-    p = pack_of(2850);                           /* 35 % < 40 % */
-    CHECK_EQ_INT(bat_pack_update(&st, &pol, &p), BAT_LEVEL_WARNING);
-    p = pack_of(2875);                           /* 42.5 %: inside hysteresis */
-    CHECK_EQ_INT(bat_pack_update(&st, &pol, &p), BAT_LEVEL_WARNING);
-    p = pack_of(2900);                           /* 50 % >= 45 % exit */
-    CHECK_EQ_INT(bat_pack_update(&st, &pol, &p), BAT_LEVEL_OK);
-    p = pack_of(2700);                           /* 12 % < 20 % */
-    CHECK_EQ_INT(bat_pack_update(&st, &pol, &p), BAT_LEVEL_CRITICAL);
-    p = pack_of(2800);                           /* 25 % >= 25 % exit, cell >= 2650 mV: WARNING */
-    CHECK_EQ_INT(bat_pack_update(&st, &pol, &p), BAT_LEVEL_WARNING);
-    p = pack_of(2590);                           /* cell below 2600 mV */
-    CHECK_EQ_INT(bat_pack_update(&st, &pol, &p), BAT_LEVEL_CRITICAL);
+    CHECK_EQ_INT(bat_pack_update(&st, &k_pol, &p), BAT_LEVEL_OK);
+    p = pack_of(2780);                           /* 19.5 % < 20 % */
+    CHECK_EQ_INT(p.pack_half_pct, 39);
+    CHECK_EQ_INT(bat_pack_update(&st, &k_pol, &p), BAT_LEVEL_WARNING);
+    p = pack_of(2800);                           /* 21.5 %: inside the hysteresis */
+    CHECK_EQ_INT(bat_pack_update(&st, &k_pol, &p), BAT_LEVEL_WARNING);
+    p = pack_of(2870);                           /* 29 % >= 25 % exit */
+    CHECK_EQ_INT(bat_pack_update(&st, &k_pol, &p), BAT_LEVEL_OK);
+    p = pack_of(2600);                           /* 8.5 %: Warning, not yet Critical */
+    CHECK_EQ_INT(bat_pack_update(&st, &k_pol, &p), BAT_LEVEL_WARNING);
+    p = pack_of(2560);                           /* 7 % < 8 % */
+    CHECK_EQ_INT(bat_pack_update(&st, &k_pol, &p), BAT_LEVEL_CRITICAL);
+    p = pack_of(2700);                           /* 13.5 % >= 13 % exit, cell >= 2550 mV: WARNING */
+    CHECK_EQ_INT(bat_pack_update(&st, &k_pol, &p), BAT_LEVEL_WARNING);
+    p = pack_of(2490);                           /* cell below 2500 mV */
+    CHECK_EQ_INT(bat_pack_update(&st, &k_pol, &p), BAT_LEVEL_CRITICAL);
     p = pack_of(3100);                           /* new cell */
-    CHECK_EQ_INT(bat_pack_update(&st, &pol, &p), BAT_LEVEL_OK);
+    CHECK_EQ_INT(bat_pack_update(&st, &k_pol, &p), BAT_LEVEL_OK);
     p = pack_of(0);                              /* reading fault while running */
-    CHECK_EQ_INT(bat_pack_update(&st, &pol, &p), BAT_LEVEL_CRITICAL);
+    CHECK_EQ_INT(bat_pack_update(&st, &k_pol, &p), BAT_LEVEL_CRITICAL);
     p = pack_of(3100);
-    CHECK_EQ_INT(bat_pack_update(&st, &pol, &p), BAT_LEVEL_OK);
+    CHECK_EQ_INT(bat_pack_update(&st, &k_pol, &p), BAT_LEVEL_OK);
     bat_state_t st2 = {0};
     p = pack_of(2400);                           /* first reading on a worn cell */
-    CHECK_EQ_INT(bat_pack_update(&st2, &pol, &p), BAT_LEVEL_CRITICAL);
+    CHECK_EQ_INT(bat_pack_update(&st2, &k_pol, &p), BAT_LEVEL_CRITICAL);
     bat_state_t st3 = {0};
-    p = pack_of(2875);                           /* first reading inside the hysteresis band */
-    CHECK_EQ_INT(bat_pack_update(&st3, &pol, &p), BAT_LEVEL_OK);
-}
-
-/* CR123A: its own table and thresholds (the H2W-123 board). */
-static void test_cr123a_table_and_level(void)
-{
-    CHECK_EQ_INT(bat_half_percent(BAT_CELL_CR123A, 3200), 200);
-    CHECK_EQ_INT(bat_half_percent(BAT_CELL_CR123A, 3000), 200);
-    CHECK_EQ_INT(bat_half_percent(BAT_CELL_CR123A, 2900), 72);     /* 36 %: end of the plateau */
-    CHECK_EQ_INT(bat_half_percent(BAT_CELL_CR123A, 2650), 20);     /* 10 % */
-    CHECK_EQ_INT(bat_half_percent(BAT_CELL_CR123A, 2000), 0);
-    CHECK_EQ_INT(bat_half_percent(BAT_CELL_CR123A, 1700), 0);
-    CHECK_EQ_INT(bat_half_percent(BAT_CELL_CR2450, 2900), 100);    /* the coin table is untouched */
-    uint8_t prev = 255;
-    int monotonic = 1;
-    for (uint32_t mv = 1900; mv <= 3300; mv += 5) {
-        uint8_t p = bat_half_percent(BAT_CELL_CR123A, mv);
-        if (prev != 255 && p < prev) {
-            monotonic = 0;
-        }
-        prev = p;
-    }
-    CHECK(monotonic);
-
-    const bat_policy_t pol = BAT_POLICY_INIT_CR123A(1500, 20, 8);
-    CHECK_EQ_INT(pol.cell, BAT_CELL_CR123A);
-    const bat_policy_t coin = BAT_POLICY_INIT(1500, 40, 20);
-    CHECK_EQ_INT(coin.cell, BAT_CELL_CR2450);
-    const uint32_t plateau[BAT_CELL_COUNT] = {2920};
-    bat_pack_t p;
-    bat_pack_from_cells_for(&p, plateau, &pol);
-    CHECK_EQ_INT(p.cells_present, 1);
-    CHECK(p.pack_half_pct > 72 && p.pack_half_pct < 140);            /* somewhere on the plateau */
-    bat_state_t st = {0};
-    CHECK_EQ_INT(bat_pack_update(&st, &pol, &p), BAT_LEVEL_OK);
-    const uint32_t knee[BAT_CELL_COUNT] = {2780};                   /* ~19.6 % < 20 % */
-    bat_pack_from_cells_for(&p, knee, &pol);
-    CHECK_EQ_INT(bat_pack_update(&st, &pol, &p), BAT_LEVEL_WARNING);
-    const uint32_t low[BAT_CELL_COUNT] = {2600};                    /* ~8.3 %: still Warning */
-    bat_pack_from_cells_for(&p, low, &pol);
-    CHECK_EQ_INT(bat_pack_update(&st, &pol, &p), BAT_LEVEL_WARNING);
-    const uint32_t empty[BAT_CELL_COUNT] = {2490};                  /* below 2500 mV */
-    bat_pack_from_cells_for(&p, empty, &pol);
-    CHECK_EQ_INT(bat_pack_update(&st, &pol, &p), BAT_LEVEL_CRITICAL);
-    const uint32_t fresh[BAT_CELL_COUNT] = {3100};
-    bat_pack_from_cells_for(&p, fresh, &pol);
-    CHECK_EQ_INT(bat_pack_update(&st, &pol, &p), BAT_LEVEL_OK);
-    /* the policy-based call with a coin policy equals the plain one */
-    const uint32_t c[BAT_CELL_COUNT] = {2900};
-    bat_pack_from_cells_for(&p, c, &coin);
-    CHECK_EQ_INT(p.pack_half_pct, 100);
+    p = pack_of(2800);                           /* first reading inside the hysteresis band */
+    CHECK_EQ_INT(bat_pack_update(&st3, &k_pol, &p), BAT_LEVEL_OK);
 }
 
 /* ---- reported percentage (battery_pct.h) -------------------------------- */
@@ -436,10 +394,9 @@ void test_gesture_all(void)
 
 void test_battery_all(void)
 {
-    run_test("battery: percent table monotonic", test_percent_table);
+    run_test("battery: CR123A percent table", test_percent_table);
     run_test("battery: one-cell pack / missing reading", test_pack_aggregate);
     run_test("battery: pack charge level hysteresis", test_pack_level);
-    run_test("battery: CR123A table and levels", test_cr123a_table_and_level);
     run_test("battery %: first reading, never rises", test_pct_first_and_monotonic);
     run_test("battery %: two low readings to lower", test_pct_needs_two_low_readings);
     run_test("battery %: cold readings", test_pct_cold_readings);

@@ -1,40 +1,29 @@
 """
-TH-SENSOR-H2 Rev B - single source of truth for the electrical design.
+TH-SENSOR-H2W-123 Rev A - single source of truth for the electrical design.
 
-Rev B runs from ONE CR2450 (Rev A: two CR2032 with one converter each). The power
-path keeps the Rev A principles: P-MOSFET reverse-polarity protection, one TPS63900
-with a 100 mA input current limit, current-measurement links; the output Schottky is
-gone because there is nothing to OR any more (docs/decisions.md D20).
+ESP32-H2-WROOM-02C-H4S module (bought and hand-soldered by the user, not in the JLC BOM), ONE CR123A
+(IEC CR17345) beside the board, wired to two pads, a resettable fuse at the + pad, P-MOSFET reverse-polarity
+protection, one TPS63900 (3.3 V, 100 mA input current limit), SHT40 on a thermally separated tongue,
+current-measurement links. Outputs: hardware/wroom123/ (docs/hardware.md).
 
-Every part: reference, symbol, footprint, value, sourcing fields and the net of
-every pin. gen_schematic.py draws the schematic from this table and then
-checks the netlist exported by KiCad against it (parity); gen_pcb.py loads the
-nets from the KiCad netlist.
+Every part: reference, symbol, footprint, value, sourcing fields and the net of every pin.
+gen_schematic.py draws the schematic from this table and then checks the netlist exported by KiCad
+against it (parity); gen_pcb_wroom123.py loads the nets from the KiCad netlist.
 
-Sourcing fields were looked up on the JLCPCB parts API on 2026-10-29 / 2026-10-30
-(tools/jlc_lookup.py); stock and Basic/Extended status change daily and must be
-re-checked before ordering (docs/assembly.md).
+Sourcing fields were looked up on the JLCPCB parts API (tools/jlc_lookup.py); stock and Basic/Extended
+status change daily and must be re-checked before ordering (docs/assembly.md).
 
-Four board variants share everything except the radio part and, for the last one, the cell
-(environment variable TH_VARIANT, default "module"):
-  module  TH-SENSOR-H2 Rev B: ESP32-H2-MINI-1-H4S module -> hardware/kicad, production, ...
-  chip    TH-SENSOR-H2C Rev A: bare ESP32-H2FH4S chip (QFN32, 4 MB in-package flash), 32 MHz
-          crystal, RF matching network and a TI DN007 PCB antenna on a 4-layer board
-          -> hardware/chip/kicad, hardware/chip/production, ... (docs/chip_variant.md)
-  wroom   TH-SENSOR-H2W Rev A: ESP32-H2-WROOM-02C-H4S module (bought and hand-soldered by the user, not in
-          the JLC BOM) on a square 4-layer board, the module antenna overhanging the top edge
-          -> hardware/wroom/kicad, hardware/wroom/production, ... (docs/wroom_variant.md)
-  wroom123  TH-SENSOR-H2W-123 Rev A: the wroom circuit for ONE CR123A (IEC CR17345) that sits beside the board and
-          is wired to two pads; no 470 uF bulk capacitor (the cell carries the radio bursts itself), a
-          resettable fuse at the + pad -> hardware/wroom123/... (docs/cr123a_variant.md)
-The firmware is the same for all four (every GPIO keeps its function); the CR123A board is built with the
-sdkconfig.defaults.cr123a overlay (battery table and Power Source texts).
+History: this table once described four boards (Rev B with an ESP32-H2-MINI-1 and a CR2450, a bare-chip
+board, a CR2450 WROOM board and this one). Only the CR123A board is kept (2026-11-30, docs/decisions.md
+D28); the branches for the other boards below are no longer reachable (TH_VARIANT must be "wroom123")
+and are left in place unchanged because the CR123A netlist is built through the same code and could not
+be regenerated and re-checked without KiCad when they were retired.
 """
 import os as _os
 
-VARIANT = _os.environ.get("TH_VARIANT", "module")
-if VARIANT not in ("module", "chip", "wroom", "wroom123"):
-    raise SystemExit("TH_VARIANT must be 'module', 'chip', 'wroom' or 'wroom123', not %r" % VARIANT)
+VARIANT = _os.environ.get("TH_VARIANT", "wroom123")
+if VARIANT != "wroom123":
+    raise SystemExit("only the CR123A board (TH_VARIANT=wroom123) is kept, not %r (docs/decisions.md D28)" % VARIANT)
 WROOM = VARIANT in ("wroom", "wroom123")            # boards with the ESP32-H2-WROOM-02C module
 CR123 = VARIANT == "wroom123"                       # the board with the CR123A cell
 _HW = _os.path.normpath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), ".."))
@@ -69,7 +58,7 @@ else:
 
 KSYM = "/usr/share/kicad/symbols/"
 # Espressif KiCad libraries (github.com/espressif/kicad-libraries, git dd76561812ab300351234ba6e0ec1295641796f0).
-# Only needed to refresh the vendored copies in hardware/kicad/lib; without it the generators use those copies.
+# Only needed to refresh the vendored copies in hardware/wroom123/kicad/lib; without it the generators use those copies.
 ESPRESSIF_LIB = _os.environ.get("ESPRESSIF_KICAD_LIB", "/tmp/claude-0/ext/espressif-kicad-libraries")
 
 # symbol sources: lib_id -> (library file, symbol name in that file, nick)
@@ -94,7 +83,7 @@ SYMBOLS = {
     "power:GND": (KSYM + "power.kicad_sym", "GND"),
     "power:+3V3": (KSYM + "power.kicad_sym", "+3V3"),
     "power:PWR_FLAG": (KSYM + "power.kicad_sym", "PWR_FLAG"),
-    # project library (hardware/kicad/lib/th_sensor.kicad_sym), written by gen_schematic.py
+    # project library (hardware/wroom123/kicad/lib/th_sensor.kicad_sym), written by gen_schematic.py
     "th_sensor:ESP32-H2-MINI-1": (ESPRESSIF_LIB + "/symbols/Espressif.kicad_sym", "ESP32-H2-MINI-1"),
     "th_sensor:ESP32-H2": (ESPRESSIF_LIB + "/symbols/Espressif.kicad_sym", "ESP32-H2"),
     "Device:Crystal_GND24": (KSYM + "Device.kicad_sym", "Crystal_GND24"),
@@ -213,10 +202,10 @@ part("C2", "Device:C", "100uF", FP_C1206, {"1": "VIN", "2": "GND"}, src="100u_12
 part("C3", "Device:C", "100uF", FP_C1206, {"1": "VIN", "2": "GND"}, src="100u_1206",
      spec="6.3V X5R 1206", desc="Input buffer (coin cell pulse support)")
 if CR123:
-    pass    # no C5: the CR123A carries the radio bursts itself (power model, docs/cr123a_variant.md)
+    pass    # no C5: the CR123A carries the radio bursts itself (power model, docs/hardware.md)
 elif VARIANT == "wroom":
     # Same 470 uF in a 7.3 x 4.3 mm tantalum (MnO2) case instead of the 7.7 mm tall aluminium can, so that the
-    # front stays as low as the module (docs/wroom_variant.md). MnO2, not polymer: polymer tantalums specify
+    # front stays as low as the module (docs/hardware.md). MnO2, not polymer: polymer tantalums specify
     # ~10x the leakage. The cell (3 V nominal) uses about half of the 6.3 V rating.
     part("C5", "Device:C_Polarized", "470uF", "Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D", {"1": "VIN", "2": "GND"},
          src="470u_tant", spec="6.3V 10% tantalum MnO2 case D 7343-31",
@@ -336,7 +325,7 @@ else:
     # RF: ANT -> C51 (shunt) -> L4 (series) -> C52 (shunt) -> R41 (series) -> L5 (shunt, not fitted) -> antenna.
     # HDG "CLCCL" network; positions C12/L2/C11/C3/L1 in the HDG figure. Start values from the HDG
     # recommended ranges (C 1.2-1.8 pF, L 2.0-3.0 nH), 0201 as the HDG asks; they must be tuned with a
-    # network analyser (docs/chip_variant.md). R41 0R: Espressif's MINI-1 feeds its PCB antenna without a
+    # network analyser (retired H2C board, git history). R41 0R: Espressif's MINI-1 feeds its PCB antenna without a
     # DC block, so the antenna-side series position starts as a link.
     part("C51", "Device:C", "1.5pF", "Capacitor_SMD:C_0201_0603Metric", {"1": "LNA_IN", "2": "GND"}, src="1p5_0201",
          spec="50V C0G 0201 +-0.1pF", desc="RF match, shunt at the chip (HDG C12), start value: TUNE")
