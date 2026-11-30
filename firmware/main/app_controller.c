@@ -95,6 +95,11 @@ static bool s_have_boot_batt;
 /* The SDK factory reset restarts the device within a few seconds; if it has
  * not by then, the nvs partition is erased directly. */
 #define FACTORY_RESET_FALLBACK_MS 15000
+/* Longest single wait of the controller loop. pdMS_TO_TICKS() multiplies in
+ * 32 bits, so at 1 kHz anything above 4 294 967 ms would wrap; one hour is
+ * also the longest measurement interval (APP_MEASURE_INTERVAL_S). */
+#define MAX_WAIT_MS 3600000
+_Static_assert((uint64_t)MAX_WAIT_MS * configTICK_RATE_HZ <= UINT32_MAX, "MAX_WAIT_MS overflows pdMS_TO_TICKS");
 
 _Static_assert(BAT_CELL_COUNT == 1, "logging and status print one cell (Rev B)");
 #if CONFIG_APP_CELL_CR123A
@@ -486,6 +491,25 @@ static void handle_heater(sht40_heater_t heater)
     }
 }
 
+/* A shorter measurement or battery interval set from the console applies now,
+ * not only after the deadline computed with the old interval (up to 1 h for
+ * measurements, 24 h for the battery). A longer one applies from the next
+ * measurement on. */
+static void reschedule(void)
+{
+    LOCK();
+    const int64_t meas_us = (int64_t)s_cfg.meas_interval_s * 1000000;
+    const int64_t bat_us = (int64_t)s_cfg.bat_interval_s * 1000000;
+    UNLOCK();
+    const int64_t t = now_us();
+    if (s_next_meas_us > t + meas_us) {
+        s_next_meas_us = t + meas_us;
+    }
+    if (s_next_bat_us > t + bat_us) {
+        s_next_bat_us = t + bat_us;
+    }
+}
+
 static void controller_task(void *arg)
 {
     (void)arg;
@@ -501,7 +525,7 @@ static void controller_task(void *arg)
         TickType_t wait = 0;
         if (next > t) {
             int64_t ms = (next - t + 999) / 1000;
-            wait = pdMS_TO_TICKS(ms > 86400000 ? 86400000 : ms);
+            wait = pdMS_TO_TICKS(ms > MAX_WAIT_MS ? MAX_WAIT_MS : ms);
             if (wait == 0) {
                 wait = 1;
             }
@@ -532,6 +556,7 @@ static void controller_task(void *arg)
                 factory_reset();
                 break;
             case EV_RESCHEDULE:
+                reschedule();
                 break;
             }
         }
