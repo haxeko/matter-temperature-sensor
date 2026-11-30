@@ -3,8 +3,13 @@
 # ESP_MATTER_PATH checkout is needed to build.
 cmake_minimum_required(VERSION 3.16)
 
-set(PROJECT_VER "0.1.0")
-set(PROJECT_VER_NUMBER 1)
+# Firmware version: the only place to change it (see CHANGELOG.md). Bump it for
+# every build that leaves the developer's machine. PROJECT_VER is the Matter
+# Basic Information SoftwareVersionString (Apple Home: "Firmware") and the
+# esp_app_desc version printed by `status`; PROJECT_VER_NUMBER is the Matter
+# SoftwareVersion and must always increase: major * 10000 + minor * 100 + patch.
+set(PROJECT_VER "0.2.0")
+set(PROJECT_VER_NUMBER 200)
 
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 

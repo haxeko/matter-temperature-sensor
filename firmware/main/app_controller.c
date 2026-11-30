@@ -12,6 +12,7 @@
 #include "battery_model.h"
 #include "battery_pct.h"
 #include "board.h"
+#include "esp_app_desc.h"
 #include "esp_log.h"
 #include "esp_system.h"
 #include "esp_timer.h"
@@ -614,6 +615,9 @@ static void print_status(void)
     power_guard_get_info(&pg);
     int64_t t = now_us();
 
+    const esp_app_desc_t *app = esp_app_get_description();
+    printf("firmware          : %s %s (%s %s, ESP-IDF %s)\n", app->project_name, app->version, app->date, app->time,
+           app->idf_ver);
     printf("uptime            : %lld s\n", (long long)(t / 1000000));
     if (m.have_sample) {
         printf("last valid sample : T %.3f C, RH %.3f %% (raw RH %.3f %%), %lld s ago\n",

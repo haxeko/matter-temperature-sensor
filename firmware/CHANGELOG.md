@@ -1,0 +1,26 @@
+# Firmware changelog
+
+The version lives in `firmware/CMakeLists.txt` (`PROJECT_VER`, `PROJECT_VER_NUMBER`) and nowhere else.
+It is shown as "Firmware" in Apple Home (Matter SoftwareVersionString), by the console command `status`,
+and in the names of the delivered files (`th_sensor_<board>_<profile>_v<version>_merged.bin`).
+Bump it for every build handed out, and add a section here.
+
+## 0.2.0 (2026-11-30)
+
+First numbered build. Same code as commit `afa92e5`, plus:
+
+- Version numbering: `PROJECT_VER` 0.2.0 / `PROJECT_VER_NUMBER` 200; `status` prints the firmware version.
+
+Contents since the hardware commit `8d6251a` (builds handed out before 0.2.0 all reported 0.1.0):
+
+- `afa92e5` Temperature and humidity are written to the Matter cluster objects; before, controllers
+  read null (Apple Home showed 0). The next sample after the server starts or a fabric is added is
+  always published.
+- `62bcc52` Battery percentage only falls, needs two (cold: four) lower readings, 10 % steps,
+  persisted in NVS; new cell detected from the voltage.
+- `4510894` Basic Information: VendorName "Haxeko", ProductName "Matter Temperature Sensor",
+  SerialNumber = base MAC.
+
+## 0.1.0
+
+Rev B firmware as built in `docs/reports/firmware_build.md`.
