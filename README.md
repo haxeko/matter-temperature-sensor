@@ -112,7 +112,7 @@ docs/                        tài liệu thiết kế (danh sách bên dưới),
 
 ### Phiên bản firmware
 
-Số phiên bản nằm ở một chỗ duy nhất: `PROJECT_VER` / `PROJECT_VER_NUMBER` trong `firmware/CMakeLists.txt` (hiện 0.2.0 / 200). Nó hiện trong app Home ở mục "Firmware" (Matter SoftwareVersionString), trong lệnh console `status`, và trong tên file giao cho người dùng (`th_sensor_<bo>_<profile>_v<phiên bản>_merged.bin`). Tăng số cho mỗi bản build đưa ra ngoài (`PROJECT_VER_NUMBER` = major × 10000 + minor × 100 + patch, luôn tăng) và ghi vào `firmware/CHANGELOG.md`.
+Số phiên bản nằm ở một chỗ duy nhất: `PROJECT_VER` / `PROJECT_VER_NUMBER` trong `firmware/CMakeLists.txt` (hiện 0.3.0 / 300). Nó hiện trong app Home ở mục "Firmware" (Matter SoftwareVersionString), trong lệnh console `status`, và trong tên file giao cho người dùng (`th_sensor_<bo>_<profile>_v<phiên bản>_merged.bin`). Tăng số cho mỗi bản build đưa ra ngoài (`PROJECT_VER_NUMBER` = major × 10000 + minor × 100 + patch, luôn tăng) và ghi vào `firmware/CHANGELOG.md`.
 
 ### Khóa phiên bản
 

@@ -5,6 +5,13 @@ It is shown as "Firmware" in Apple Home (Matter SoftwareVersionString), by the c
 and in the names of the delivered files (`th_sensor_<board>_<profile>_v<version>_merged.bin`).
 Bump it for every build handed out, and add a section here.
 
+## 0.3.0 (2026-11-30)
+
+- CR123A profile: the power guard allows 5 early resets (was 2) and a boot counts as stable after
+  120 s (was 600 s). Re-seating the cell or re-plugging the programmer during assembly no longer
+  sends the board to deep sleep (LED 3 slow blinks). The low-battery rule (no radio below
+  2.2 V at boot) is unchanged. CR2450 boards keep 2 / 600 s.
+
 ## 0.2.0 (2026-11-30)
 
 First numbered build. Same code as commit `afa92e5`, plus:

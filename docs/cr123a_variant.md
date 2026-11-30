@@ -119,6 +119,9 @@ Build: `-D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.battery;sdk
 | Ngưỡng Warning / Critical | 40 % / 20 % | 20 % / 8 % |
 | Ngưỡng Critical theo điện áp | 2600 mV | 2500 mV |
 | Điện áp tối thiểu để bật radio | 2400 mV | 2200 mV |
+| Power guard: số lần reset sớm được bỏ qua / thời gian chạy coi là ổn định | 2 / 600 s | 5 / 120 s (từ firmware 0.3.0) |
+
+Power guard được nới cho CR123A vì mô hình không thấy reset nào do nguồn với pin này; trên bo thật đầu tiên (2026-11-30), guard chỉ phản ứng với việc tháo lắp pin và cắm rút mạch nạp khi lắp ráp, cho máy ngủ sâu (LED nháy chậm 3 lần) và làm mất kết nối HomeKit.
 
 Pin map không đổi (`tools/check_pinmap.py --variant wroom123`). Giới hạn +8 dBm của công suất phát giữ nguyên vì nó đến từ giới hạn dòng vào 100 mA của TPS63900, không chỉ từ pin.
 

@@ -173,12 +173,14 @@ menu "TH sensor application"
         int "Boots that may fail to reach 'stable' before the guard backs off"
         depends on APP_POWER_GUARD_ENABLE
         range 1 5
+        default 5 if APP_CELL_CR123A
         default 2
         help
             A supervisor (brown-out) reset cannot be told from re-seating the
             cell, a reset button or a programmer reset. With 2, one such reset
             shortly after boot runs normally and the next one starts the deep
-            sleep backoff. 1 backs off after the first early reset.
+            sleep backoff. 1 backs off after the first early reset. CR123A: 5,
+            see APP_STABLE_AFTER_S.
 
     config APP_GUARD_FRESH_CELL_MV
         int "Cell voltage at boot from which a cell counts as new (mV)"
@@ -217,7 +219,14 @@ menu "TH sensor application"
     config APP_STABLE_AFTER_S
         int "Uptime after which a boot counts as stable (s)"
         range 60 86400
+        default 120 if APP_CELL_CR123A
         default 600
+        help
+            The power guard clears its count of early resets once a boot has run
+            this long. CR123A: 120 s. The power model finds no supply-related
+            reset with that cell (hardware/analysis/results/cr123a_summary.md),
+            so the guard mostly saw cells being re-seated during assembly and
+            tests; CR2450: 600 s.
 
     config APP_CONSOLE_ENABLE
         bool "Maintenance console"
