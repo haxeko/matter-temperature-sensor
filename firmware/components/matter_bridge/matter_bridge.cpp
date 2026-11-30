@@ -21,7 +21,11 @@
 #include <esp_system.h>
 #include <nvs_flash.h>
 
+#include <app/ConcreteClusterPath.h>
 #include <app/clusters/power-source-server/power-source-server.h>
+#include <app/clusters/relative-humidity-measurement-server/RelativeHumidityMeasurementCluster.h>
+#include <app/clusters/temperature-measurement-server/TemperatureMeasurementCluster.h>
+#include <data_model_provider/esp_matter_data_model_provider.h>
 #include <app/server/CommissioningWindowManager.h>
 #include <app/server/Server.h>
 #include <platform/CHIPDeviceLayer.h>
@@ -363,23 +367,58 @@ extern "C" esp_err_t mb_start(void)
     return err;
 }
 
+/* esp_matter 1.6 serves Temperature Measurement and Relative Humidity
+ * Measurement from code-driven ServerCluster objects (data_model_provider/
+ * clusters/.../integration.cpp) that keep their own MeasuredValue. Reads go to
+ * those objects first, so attribute::update(), which only writes esp_matter's
+ * attribute store, never reaches a controller: it kept reading the initial
+ * null, shown as 0 by Apple Home. The value has to be set on the cluster object
+ * itself, on the Matter thread. nullptr until the server has registered it. */
+template <typename T>
+static T *find_server_cluster(chip::EndpointId endpoint, chip::ClusterId cluster)
+{
+    chip::app::ServerClusterInterface *c =
+        esp_matter::data_model::provider::get_instance().registry().Get(chip::app::ConcreteClusterPath(endpoint, cluster));
+    return static_cast<T *>(c);   /* the registry holds exactly this type for this path */
+}
+
 extern "C" void mb_publish_temperature(bool is_null, int16_t centi_c)
 {
     chip::DeviceLayer::SystemLayer().ScheduleLambda([is_null, centi_c]() {
-        esp_matter_attr_val_t val = is_null ? esp_matter_nullable_int16(nullable<int16_t>())
-                                            : esp_matter_nullable_int16(nullable<int16_t>(centi_c));
-        attribute::update(MB_ENDPOINT_TEMPERATURE, TemperatureMeasurement::Id,
-                          TemperatureMeasurement::Attributes::MeasuredValue::Id, &val);
+        auto *c = find_server_cluster<chip::app::Clusters::TemperatureMeasurementCluster>(MB_ENDPOINT_TEMPERATURE,
+                                                                                         TemperatureMeasurement::Id);
+        if (!c) {
+            ESP_LOGW(TAG, "temperature cluster not registered yet, value dropped");
+            return;
+        }
+        chip::app::DataModel::Nullable<int16_t> v;
+        if (!is_null) {
+            v.SetNonNull(centi_c);
+        }
+        CHIP_ERROR err = c->SetMeasuredValue(v);
+        if (err != CHIP_NO_ERROR) {
+            ESP_LOGE(TAG, "temperature MeasuredValue %d: %" CHIP_ERROR_FORMAT, centi_c, err.Format());
+        }
     });
 }
 
 extern "C" void mb_publish_humidity(bool is_null, uint16_t centi_pct)
 {
     chip::DeviceLayer::SystemLayer().ScheduleLambda([is_null, centi_pct]() {
-        esp_matter_attr_val_t val = is_null ? esp_matter_nullable_uint16(nullable<uint16_t>())
-                                            : esp_matter_nullable_uint16(nullable<uint16_t>(centi_pct));
-        attribute::update(MB_ENDPOINT_HUMIDITY, RelativeHumidityMeasurement::Id,
-                          RelativeHumidityMeasurement::Attributes::MeasuredValue::Id, &val);
+        auto *c = find_server_cluster<chip::app::Clusters::RelativeHumidityMeasurementCluster>(
+            MB_ENDPOINT_HUMIDITY, RelativeHumidityMeasurement::Id);
+        if (!c) {
+            ESP_LOGW(TAG, "humidity cluster not registered yet, value dropped");
+            return;
+        }
+        chip::app::DataModel::Nullable<uint16_t> v;
+        if (!is_null) {
+            v.SetNonNull(centi_pct);
+        }
+        CHIP_ERROR err = c->SetMeasuredValue(v);
+        if (err != CHIP_NO_ERROR) {
+            ESP_LOGE(TAG, "humidity MeasuredValue %u: %" CHIP_ERROR_FORMAT, centi_pct, err.Format());
+        }
     });
 }
 

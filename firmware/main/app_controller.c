@@ -79,6 +79,10 @@ static int64_t s_next_meas_us;
 static int64_t s_next_bat_us;
 static int64_t s_heater_holdoff_until_us;
 static int64_t s_last_manual_us = INT64_MIN / 2;
+/* Publish the next valid sample even inside the deadband: set when the Matter
+ * server becomes ready or a fabric is added, because a value published before
+ * the server registered its clusters was dropped (matter_bridge.cpp). */
+static bool s_force_publish;
 static int64_t s_stable_at_us;
 static bool s_stable_marked;
 static battery_reading_t s_boot_batt;       /* taken in app_main before any radio activity */
@@ -159,8 +163,12 @@ static void do_measure(bool manual)
     s_ch_rh.deadband = cfg.rh_deadband_centi;
     mx_nullable_i16_t vt = mx_temperature(valid, smp.temp_milli_c, cfg.temp_offset_centi);
     mx_nullable_u16_t vh = mx_humidity(valid, smp.rh_milli_pct, cfg.rh_offset_centi);
-    rp_action_t at = rp_on_sample(&s_ch_t, valid, vt.value, manual);
-    rp_action_t ah = rp_on_sample(&s_ch_rh, valid, vh.value, manual);
+    const bool force = manual || s_force_publish;
+    if (valid) {
+        s_force_publish = false;
+    }
+    rp_action_t at = rp_on_sample(&s_ch_t, valid, vt.value, force);
+    rp_action_t ah = rp_on_sample(&s_ch_rh, valid, vh.value, force);
 
     s_meas.last_err = err;
     s_meas.last_diag = diag;
@@ -410,12 +418,18 @@ static void handle_matter(mb_event_t ev)
     switch (ev) {
     case MB_EVT_SERVER_READY:
         /* Publish fresh values as soon as the data model is live. */
+        LOCK();
+        s_force_publish = true;
+        UNLOCK();
         s_next_meas_us = now_us();
         break;
     case MB_EVT_COMMISSIONED:
         /* The battery attributes already hold the last reading; no new sample
          * here, the radio is busy and the cell sags. */
         board_led_show(BOARD_LED_COMMISSIONED);
+        LOCK();
+        s_force_publish = true;
+        UNLOCK();
         s_next_meas_us = now_us();
         break;
     case MB_EVT_WINDOW_OPENED:
