@@ -89,7 +89,7 @@ esp_err_t user_button_init(user_button_cb_t cb, void *ctx)
         .gpio_num = BOARD_GPIO_USER_BUTTON,
         .active_level = BOARD_USER_BUTTON_ACTIVE,
         .enable_power_save = true,   /* GPIO wake-up from light sleep */
-        .disable_pull = true,        /* external 10k pull-up (R4) */
+        .disable_pull = true,        /* external 10k pull-up (R23) */
     };
     button_handle_t btn = NULL;
     ESP_RETURN_ON_ERROR(iot_button_new_gpio_device(&btn_cfg, &gpio_cfg, &btn), TAG, "button");
