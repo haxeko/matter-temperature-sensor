@@ -153,6 +153,8 @@ idf.py -B build_$P -D SDKCONFIG=build_$P/sdkconfig \
 | `prod` (lớp phủ thêm sau `battery`) | sản xuất, cần dữ liệu factory riêng từng máy | build được; chạy CHƯA KIỂM THỬ — `docs/commissioning.md` mục 5 |
 | `cr123a` (lớp phủ thêm sau `battery` hoặc `debug`) | bo H2W-123 chạy pin CR123A | bảng phần trăm, chuỗi IEC/dung lượng và ngưỡng pin của CR123A — `docs/cr123a_variant.md` mục 7 |
 
+Build không chọn profile (`idf.py build`, chỉ `sdkconfig.defaults`) cho ra cấu hình giống `battery` của bo CR2450: mức log thực địa nằm sẵn trong `sdkconfig.defaults`, profile `debug` nâng lên.
+
 Nạp firmware qua USB-Serial/JTAG trên J1 (D+, D−, GND; 1×6 pad không lắp sẵn). J1 không có chân nguồn: bo phải chạy bằng pin, hoặc **tháo pin** rồi cấp 3.0 V (giới hạn ~150 mA) vào TP1 (VBAT, +) và TP5 (GND). Vào chế độ download bằng tay: giữ USER (SW1, GPIO9) trong khi nhấn và thả RST (SW2). Trên thiết bị đã có dữ liệu factory, **không** chạy `idf.py erase-flash` (xóa luôn phân vùng `fctry` và `esp_secure_cert`).
 
 ### Nút và LED
