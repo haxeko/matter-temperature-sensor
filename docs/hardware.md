@@ -12,7 +12,7 @@ Nhiệt ẩm kế Matter over Thread dùng **module ESP32-H2-WROOM-02C-H4S** (ng
 | Kích thước bo 24.8 × 37.3 mm, ăng-ten nhô 6.0 mm ⇒ 24.8 × 43.3 mm | ĐÃ XÁC MINH trên file board | mục 4 |
 | Gerber 2 lớp, drill, BOM (25 dòng), CPL (38 linh kiện, tất cả mặt trên) | ĐÃ XÁC MINH là sinh được; **chưa gửi nhà máy** | `hardware/wroom123/production/` |
 | Tái tạo giống từng byte (schematic, board, project) | ĐÃ XÁC MINH (chạy hai lần) | mục 10 |
-| Firmware: build | ĐÃ XÁC MINH (mọi profile, firmware 0.4.0) | `docs/reports/firmware_review.md` mục 6 |
+| Firmware: build | ĐÃ XÁC MINH (battery, debug, prod; firmware 0.5.0) | `docs/reports/firmware_review.md` mục 6.1 |
 | Firmware chạy trên bo thật | một bo, 2026-11-30, firmware 0.2.0/0.3.0: ghép Apple Home, nhiệt độ/độ ẩm, nút, LED, phần trăm pin đúng; **chưa đo dòng** | `docs/reports/firmware_review.md` mục 0 |
 | Khả năng cấp xung của CR123A, tuổi thọ 2.3–2.6 năm | **ƯỚC TÍNH** (mô hình khớp theo đồ thị datasheet) | mục 2, `hardware/analysis/results/cr123a_summary.md` |
 | Khung vuông 43.3 × 43.3 mm khi đặt cạnh một đế pin 18.2 × 43.3 mm | **ƯỚC TÍNH** từ bản vẽ một loại đế; đế và vỏ do người dùng chọn | mục 4, mục 6 |

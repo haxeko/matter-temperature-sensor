@@ -95,7 +95,19 @@ Build sạch (`sdkconfig` của từng thư mục build được tạo lại t�
 |---|---|---|---|---|
 | `battery` + `cr123a` | exit 0 | 0 | WDT panic 10 s, log WARN, OpenThread CRIT, bootloader WARN, guard 5 lần | 0x188FC0 (trống 18 %) |
 | `debug` + `cr123a` | exit 0 | 0 | WDT panic 10 s, log INFO, OpenThread NOTE, bootloader INFO, guard tắt | 0x195850 (trống 16 %) |
-| `battery` + `prod` | exit 0 | 0 (1 cảnh báo đã biết trong connectedhomeip, `BLEManagerImpl.cpp:1949`) | WDT panic 10 s, guard 2 lần (CR2450) | 0x18C6A0 (trống 17 %) |
+| `battery` + `prod` | exit 0 | 0 (1 cảnh báo đã biết trong connectedhomeip, `BLEManagerImpl.cpp:1949`) | WDT panic 10 s, guard 2 lần (mặc định CR2450 của 0.4.0) | 0x18C6A0 (trống 17 %) |
 | không profile (`sdkconfig.defaults`) | exit 0 | 0 | log WARN, OpenThread CRIT, bootloader WARN (trước sửa: INFO / INFO / INFO) | 0x188FC0 (trống 18 %) |
 
 Cả bốn: 2 cảnh báo Kconfig của esp_matter (`SEC_CERT_DAC_PROVIDER`) như trước; chuỗi phiên bản "0.4.0" có trong ảnh. Unit test trên host: 48 test, 308 kiểm tra, 0 lỗi. Chạy trên bo thật: **CHƯA KIỂM THỬ** cho 0.4.0.
+
+### 6.1. Firmware 0.5.0 (2026-11-30, chỉ bo CR123A)
+
+Sau khi bỏ các bo khác (`docs/decisions.md` D28): không còn lớp `cr123a`, các giá trị của nó là mặc định. Build sạch (xoá thư mục build, `sdkconfig` tạo lại từ defaults), ESP-IDF v5.5.5. ĐÃ XÁC MINH:
+
+| Cấu hình | Kết quả | Cảnh báo trong mã dự án | Kiểm cấu hình | Ảnh app (slot 0x1E0000) |
+|---|---|---|---|---|
+| `battery` | exit 0 | 0 | Warning 20 %, Critical 8 %, pin mới ≥ 2950 mV, radio ≥ 2200 mV, guard 5 lần / 120 s, WDT panic, log WARN, OpenThread CRIT, bootloader WARN | 0x188F70 (trống 18 %) |
+| `debug` | exit 0 | 0 | cùng ngưỡng pin; guard tắt, log INFO, OpenThread NOTE, bootloader INFO | 0x195800 (trống 16 %) |
+| `battery` + `prod` | exit 0 | 0 (1 cảnh báo đã biết trong connectedhomeip, `BLEManagerImpl.cpp:1949`) | guard 5 lần, WDT panic, factory data provider bật | 0x18C640 (trống 17 %) |
+
+Ngoài ra chỉ có 2 cảnh báo Kconfig của esp_matter (`SEC_CERT_DAC_PROVIDER`) như trước. Chuỗi "0.5.0" và "CR17345" có trong ảnh. Unit test trên host: 47 test, 294 kiểm tra, 0 lỗi. Chạy 0.5.0 trên bo thật: **CHƯA KIỂM THỬ** (hành vi giống 0.4.0 build với lớp `cr123a`).
