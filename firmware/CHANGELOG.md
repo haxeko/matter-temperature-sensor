@@ -5,6 +5,20 @@ It is shown as "Firmware" in Apple Home (Matter SoftwareVersionString), by the c
 and in the names of the delivered files (`th_sensor_<board>_<profile>_v<version>_merged.bin`).
 Bump it for every build handed out, and add a section here.
 
+## 0.4.0 (2026-11-30)
+
+Fixes from the firmware review (`docs/reports/firmware_review.md`), branch `review/fixes`:
+
+- M1: the task watchdog restarts a hung device (`CONFIG_ESP_TASK_WDT_PANIC`, 10 s) instead of only
+  logging; the power guard bounds any restart loop.
+- M2: field log levels (WARN, OpenThread CRIT, bootloader WARN) live in `sdkconfig.defaults`, so a
+  plain `idf.py build` is no longer a verbose build; the debug profile raises them.
+- L1: a shorter `meas_interval` / `bat_interval` set from the console applies at once.
+- L2: the controller's longest wait is clamped to 1 h (`pdMS_TO_TICKS()` wraps above ~71 min).
+- L5: two comments named the wrong resistors.
+
+Battery and debug profiles otherwise behave as in 0.3.0.
+
 ## 0.3.0 (2026-11-30)
 
 - CR123A profile: the power guard allows 5 early resets (was 2) and a boot counts as stable after
