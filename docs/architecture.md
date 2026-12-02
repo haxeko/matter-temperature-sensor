@@ -48,7 +48,7 @@ Chống sạc ngược pin: trên bo không có nguồn nào khác ngoài pin (J
 - **Module**: ESP32-H2-WROOM-02C-H4S (4 MB flash, ăng-ten PCB) ở góc trên phải, ăng-ten nhô 6 mm khỏi mép trên (vị trí ✓ của ESP32-H2 Hardware Design Guidelines cho feed bên phải); tự mua và hàn tay, EPAD hàn qua lỗ 0.8 mm từ mặt sau (`docs/hardware.md` mục 3). Pin đặt sát bo cách ăng-ten khoảng 7 mm: tầm phủ CHƯA KIỂM THỬ.
 - **Cảm biến**: SHT40-AD1B trên một "lưỡi" 6.6 × 5.4 mm ở góc dưới trái, tách bằng rãnh 1 mm hình chữ L, chỉ nối qua cầu 2.6 mm ở mép dưới; không đổ đồng, không via trên lưỡi; điện trở kéo lên R26/R27 phía bo chính. Footprint không có pad giữa (datasheet SHT4x). Hiệu quả cách nhiệt CHƯA KIỂM THỬ (K-08).
 - **Đo điện áp pin**: cầu chia 470k/470k từ VBAT (sau F1, trước R1), đóng bằng 2N7002 phía thấp (GPIO12), tụ giữ 22 nF tại chân ADC, τ = 5.2 ms; firmware chờ 30 ms. Số đo là điện áp pin khi chip đang thức (có tải), không phải điện áp nghỉ.
-- **Thạch anh 32.768 kHz** (Epson FC-135, CL 12.5 pF) cho RTC/BLE LP clock; tụ tải 18 pF là giá trị **ƯỚC TÍNH**, chỉnh ở bring-up (T-09).
+- **Thạch anh 32.768 kHz** (Epson FC-135, CL 12.5 pF) có trên bo nhưng **firmware từ 0.6.1 không dùng**: RTC slow clock là RC trong chip, BLE LP clock lấy từ thạch anh chính, như ví dụ icd_app (`docs/decisions.md` D31). Tụ tải 18 pF là giá trị **ƯỚC TÍNH**, chưa chỉnh (T-09).
 - **Debug**: J1 (2 × 3 pad trần ở mặt sau, không lắp): TX, RX, D+, D−, BOOT, GND; D+/D− nối thẳng từ module. **Không có chân nguồn** (`docs/pinmap.md`).
 - **Nút**: SW1 USER/BOOT (GPIO9, strap), loại bấm cạnh ở mép dưới. Không có nút RST: reset = chập TP6 (EN) xuống GND.
 - **Điểm đo** (pad trần ở mặt sau, tên net in cạnh): TP1 VBAT, TP2 VIN, TP3 VOUT, TP4 +3V3 (in "3V3"), TP5 GND, TP6 EN.

@@ -25,7 +25,7 @@ Dụng cụ cần: nguồn bench có giới hạn dòng, đồng hồ vạn năn
 
 | ID | Kiểm tra | Cách làm | Tiêu chí đạt |
 |---|---|---|---|
-| T-09 | Thạch anh 32.768 kHz | Build debug, log nguồn RTC slow clock khi khởi động; đo tần số gián tiếp (so RTC với thời gian thực trong 24 h) | khởi động với `RTC_CLK_SRC_EXT_CRYS`; sai số < 20 ppm sau khi chỉnh tụ C27/C28 (bắt đầu từ 18 pF; mỗi pF ký sinh sai lệch ~ vài ppm) |
+| T-09 | Thạch anh 32.768 kHz (chỉ khi bật lại `CONFIG_RTC_CLK_SRC_EXT_CRYS`; firmware 0.6.1 dùng RC trong chip) | Build debug, log nguồn RTC slow clock khi khởi động; đo tần số gián tiếp (so RTC với thời gian thực trong 24 h) | khởi động với `RTC_CLK_SRC_EXT_CRYS`; sai số < 20 ppm sau khi chỉnh tụ C27/C28 (bắt đầu từ 18 pF; mỗi pF ký sinh sai lệch ~ vài ppm) |
 | T-10 | Nạp firmware | USB-Serial/JTAG qua J1 (D+/D−/GND); hoặc UART0 qua TTL (J1 chân 1/2/6, giữ BOOT khi reset); bo chạy bằng nguồn bench 3.0 V vào TP1 (đã tháo pin) hoặc bằng pin | `idf.py flash monitor` chạy; `status` trên console |
 | T-11 | Đo SHT40 | Lệnh `measure`, `status`; so với cảm biến tham chiếu trong hộp kín 30 min | đề xuất: lệch ≤ 0.4 °C và ≤ 3 %RH trước hiệu chỉnh (SHT40 điển hình ±0.2 °C, ±1.8 %RH); CRC lỗi = 0 trong 1000 lần đo |
 | T-12 | Tự sưởi / cách nhiệt lưỡi cảm biến | So nhiệt độ báo cáo khi radio nghỉ và trong 10 min commissioning/poll dày | chênh < 0.2 °C |

@@ -45,11 +45,15 @@ static void configure_power_management(void)
         ESP_LOGE(TAG, "esp_pm_configure: %s", esp_err_to_name(err));
     }
 #endif
+#if CONFIG_RTC_CLK_SRC_EXT_CRYS
     if (rtc_clk_slow_src_get() == SOC_RTC_SLOW_CLK_SRC_XTAL32K) {
         ESP_LOGI(TAG, "RTC slow clock: external 32.768 kHz crystal");
     } else {
         ESP_LOGW(TAG, "RTC slow clock: internal RC (32 kHz crystal not running?)");
     }
+#else
+    ESP_LOGI(TAG, "RTC slow clock: internal RC (as in icd_app)");
+#endif
 }
 
 extern "C" void app_main(void)

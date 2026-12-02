@@ -5,6 +5,17 @@ It is shown as "Firmware" in Apple Home (Matter SoftwareVersionString), by the c
 and in the names of the delivered files (`th_sensor_<board>_<profile>_v<version>_merged.bin`).
 Bump it for every build handed out, and add a section here.
 
+## 0.6.1 (2026-12-02)
+
+- USER button: wake-up from light sleep re-armed after every press. With the peripheral power domain
+  off in light sleep, IDF only supports ext1 (LP IO) wake-up; espressif/button 4.2.1 disarms ext1 in
+  `exit_power_save()` and never re-arms it, so after the first press the button could no longer wake
+  the chip. `user_button.c` re-arms ext1 from the driver's power-save callback.
+- RTC slow clock from the internal RC instead of the 32.768 kHz crystal, BLE LP clock from the main
+  crystal, as in the esp-matter icd_app example. ESP32-H2 has no XTAL32K watchdog, so a crystal that
+  stops in light sleep would leave the chip asleep for ever (suspected cause of "connected, then dead",
+  not proven). Y1 is no longer used.
+
 ## 0.6.0 (2026-12-02)
 
 - Battery percentage: the whole voltage plateau of the CR123A (>= 2900 mV) now reads 100 %. Below that
