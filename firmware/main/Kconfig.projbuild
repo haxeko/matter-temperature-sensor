@@ -85,14 +85,18 @@ menu "TH sensor application"
         range 5 80
         default 20
         help
-            ESTIMATE. The CR123A supplies the radio until it is nearly empty
-            (power model), and its voltage only starts to fall in the last
-            third, hence 20 %.
+            ESTIMATE. Percent of the 0.6.0 table, where the plateau reads 100 %
+            and only the part below the 2900 mV knee (about the last third of
+            the cell on the Panasonic 20 mA curve) counts down. 20 % is about
+            2560 mV, roughly 7 % of the real capacity.
 
     config APP_BAT_CRIT_PCT
         int "Pack charge below which BatChargeLevel = Critical (%)"
         range 1 60
         default 8
+        help
+            ESTIMATE. 8 % on the 0.6.0 table is about 2380 mV; the absolute
+            2500 mV rule (battery_model.h) usually reports Critical first.
 
     config APP_BAT_PCT_STEP
         int "BatPercentRemaining step (%)"
@@ -110,8 +114,8 @@ menu "TH sensor application"
         help
             The percentage goes up again only when a reading is at least this
             high and APP_BAT_NEW_CELL_RISE_MV above the voltage stored with the
-            current estimate. ESTIMATE: 2950 mV is about 95 % on the CR123A
-            table.
+            current estimate. ESTIMATE: 2950 mV lies on the plateau of a
+            fresh CR123A (100 % on the table).
 
     config APP_BAT_NEW_CELL_RISE_MV
         int "Voltage rise that counts as a new cell (mV)"

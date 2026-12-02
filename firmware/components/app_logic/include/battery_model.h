@@ -12,9 +12,9 @@
  * The CR123A carries the radio bursts down to nearly empty (power model,
  * hardware/analysis/results/cr123a_summary.md), but its voltage is very flat:
  * about 2.92 V from a few percent used to more than half used (Panasonic,
- * 20 mA, 20 degC). The percentage is therefore coarse in the upper half and
- * only becomes meaningful in the last third; battery_pct.h keeps the published
- * value from jumping.
+ * 20 mA, 20 degC). The table therefore reads 100 % on the whole plateau and
+ * counts down only below the 2900 mV knee (battery_model.c, firmware 0.6.0);
+ * battery_pct.h keeps the published value from jumping.
  *
  * The logic keeps per-position arrays (BAT_CELL_COUNT; an early design had two cells).
  * With one cell the pack is that cell.
@@ -48,7 +48,8 @@ typedef struct {
 } bat_policy_t;
 
 /* warn/crit in percent; exit thresholds add 5 % / 50 mV of hysteresis. The
- * absolute Critical voltage, 2.5 V, is about 5 % left on the 20 mA curve. */
+ * absolute Critical voltage, 2.5 V, is about 5 % left on the 20 mA curve
+ * (14 % on the rescaled 0.6.0 table). */
 #define BAT_POLICY_INIT(present, warn_pct, crit_pct)                                         \
     { .present_mv = (present), .warn_enter_half = (uint8_t)((warn_pct) * 2),               \
       .warn_exit_half = (uint8_t)((warn_pct) * 2 + 10), .crit_enter_half = (uint8_t)((crit_pct) * 2), \

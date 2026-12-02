@@ -216,3 +216,11 @@ Người dùng chọn sửa bốn lỗi trong bản đánh giá mã nguồn ("m�
 - **Đánh đổi**: một lỗi phần cứng gây reset liên tục sẽ không bị chặn và làm cạn pin (`docs/limitations.md` mục 7).
 - **Chưa xác minh**: chưa đọc được log của bo. Khi nhấn nút đánh thức, quy tắc bộ đếm không áp dụng (mọi bản firmware), nên 3 nháy chậm ngay sau khi nhấn nút chỉ có thể do số đo pin < 2.2 V, hoặc do máy chạy rồi reset lại trước 120 s; cũng có thể đó là 3 nháy nhanh (cửa sổ ghép mở) chứ không phải nháy chậm. Nếu 0.5.1 vẫn nháy chậm 3 lần thì nguyên nhân là số đo pin.
 
+## D30. Phần trăm pin: đoạn phẳng hiện 100 % (firmware 0.6.0, 2026-12-02)
+
+- **Báo cáo của người dùng**: "Để qua đêm pin báo còn 90% rồi dừng. Kiểm tra lại cơ chế báo pin". Một đêm chỉ dùng khoảng 0.6 mAh của 1550 mAh; 90 % tương ứng số đo 2936–2949 mV, nằm trên đoạn phẳng của đồ thị 20 mA (2950 mV 95 %, 2925 mV 70 %, 2900 mV 36 %), nơi 10 mV đổi một bậc 10 %.
+- **Ba cách đã đưa ra**: giữ nguyên; đoạn phẳng hiện 100 %; tính theo thời gian dùng với dòng ước tính 63 µA. Người dùng chọn: "Theo cách 2".
+- **Quyết định**: mọi số đo ≥ 2900 mV là 100 %; dưới 2900 mV phần còn lại của đồ thị (36 % dung lượng thật) co giãn thành 100…0 % (2870 mV 81 %, 2820 64 %, 2750 47 %, 2650 28 %, 2500 14 %, 2250 3 %, 2000 0 %), để số giảm dần thay vì rơi từ 100 % xuống 40 %. Ngưỡng Warning 20 % giữ nguyên, giờ ứng với khoảng 2560 mV (khoảng 7 % dung lượng thật); Critical vẫn < 8 % hoặc < 2500 mV.
+- **Lưu NVS**: thêm số phiên bản bảng (`tbl` = 2); ước tính lưu theo bảng cũ bị bỏ khi khởi động, nếu không nó sẽ kẹt ở 90 % vì ước tính chỉ được giảm.
+- **Đánh đổi**: số hiện 100 % suốt khoảng hai phần ba đời pin; sau đó phần trăm hiển thị cao hơn phần trăm thật. Chưa kiểm trên bo.
+

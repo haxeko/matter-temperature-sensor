@@ -7,16 +7,23 @@ typedef struct {
     uint8_t pct;
 } curve_point_t;
 
-/* CR123A: points read off the Panasonic CR123A datasheet graph (July 2024),
- * continuous discharge at 20 mA, 20 degC, 1.8 V cut-off: voltage against the
- * fraction of the ~78 h discharge still to come. 20 mA is about what the cell
- * supplies while the chip is awake for the measurement. ESTIMATE: the graph is
- * small, and between ~2.93 V and ~2.90 V (95 % .. 36 %) the curve is nearly
- * flat, so a few millivolts of ADC error move the result by tens of percent
- * there. Colder cells read lower. Indicative only. */
+/* CR123A, firmware 0.6.0: "plateau = 100 %".
+ *
+ * Source: the Panasonic CR123A datasheet graph (July 2024), continuous
+ * discharge at 20 mA, 20 degC (about what the cell supplies while the chip is
+ * awake for the measurement): 3000 mV 100 %, 2950 95 %, 2925 70 %, 2900 36 %,
+ * 2870 29 %, 2820 23 %, 2750 17 %, 2650 10 %, 2500 5 %, 2250 1 %, 2000 0 %.
+ * Between ~2.95 V and 2.90 V that curve is nearly flat (95 % .. 36 % in
+ * 50 mV), so ADC error, temperature and load moved the published value by
+ * whole 10 % steps at random times (seen on the first board: 100 % -> 90 %
+ * overnight). Now everything at or above the knee (2900 mV) reads 100 %, and
+ * below it the remaining part of the curve is rescaled to 100 .. 0 %
+ * (percent of the 36 % left at the knee). This over-states the charge on the
+ * plateau, as most commercial battery sensors do, but it only falls once the
+ * voltage means something. ESTIMATE; colder cells read lower. */
 static const curve_point_t k_curve_cr123a[] = {
-    {3000, 100}, {2950, 95}, {2925, 70}, {2900, 36}, {2870, 29}, {2820, 23},
-    {2750, 17},  {2650, 10}, {2500, 5},  {2250, 1},  {2000, 0},
+    {2900, 100}, {2870, 81}, {2820, 64}, {2750, 47}, {2650, 28},
+    {2500, 14},  {2250, 3},  {2000, 0},
 };
 
 static uint8_t curve_lookup(const curve_point_t *c, size_t n, uint32_t cell_mv)

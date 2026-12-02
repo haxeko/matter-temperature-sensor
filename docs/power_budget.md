@@ -76,7 +76,7 @@ Thêm 470 µF không đổi kết quả (bảng 555 µF trong `cr123a_summary.md
 | Chập mạch trên bo | dòng lớn từ pin | F1 ngắt, tự phục hồi; không bảo vệ đoạn dây từ pin tới bo | CHƯA KIỂM THỬ (K-02) |
 | Lắp ngược pin | — | P-MOSFET chặn | CHƯA KIỂM THỬ (T-03) |
 | Nguồn ngoài và pin cùng lúc | nguồn ngoài nạp ngược vào pin | quy trình: luôn tháo pin trước; J1 không có chân nguồn | quy trình, không có rào cản phần cứng |
-| Phần trăm pin | điện áp phẳng ở nửa trên ⇒ số thô | ước tính chỉ giảm, cần xác nhận, bậc 10 %; Warning < 20 %, Critical < 8 % hoặc < 2.5 V | ƯỚC TÍNH (K-05) |
+| Phần trăm pin | điện áp phẳng ở nửa trên ⇒ số thô | từ 0.6.0 đoạn phẳng (≥ 2900 mV) hiện 100 %, dưới đó co giãn 100…0 %; ước tính chỉ giảm, cần xác nhận, bậc 10 %; Warning < 20 % (≈ 2560 mV), Critical < 8 % hoặc < 2.5 V | ƯỚC TÍNH (K-05) |
 
 ## 6. Tiết kiệm thêm (chưa áp dụng, cần quyết định)
 

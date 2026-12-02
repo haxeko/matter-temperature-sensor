@@ -180,13 +180,16 @@ static void test_counter_wraparound(void)
 
 static void test_percent_table(void)
 {
-    /* CR123A table (battery_model.c): 3000 100 %, 2950 95 %, 2925 70 %, 2900 36 %, ... 2000 0 %. */
+    /* CR123A table (battery_model.c, 0.6.0): the plateau down to 2900 mV is 100 %; below the knee
+     * the rest of the Panasonic 20 mA curve is rescaled: 2870 81 %, 2650 28 %, 2500 14 %, 2000 0 %. */
     CHECK_EQ_INT(bat_half_percent(3300), 200);
     CHECK_EQ_INT(bat_half_percent(3000), 200);
-    CHECK_EQ_INT(bat_half_percent(2950), 190);
-    CHECK_EQ_INT(bat_half_percent(2925), 140);
-    CHECK_EQ_INT(bat_half_percent(2900), 72);      /* 36 %: end of the plateau */
-    CHECK_EQ_INT(bat_half_percent(2650), 20);      /* 10 % */
+    CHECK_EQ_INT(bat_half_percent(2940), 200);     /* reported 90 % on 0.5.x (100 % -> 90 % overnight) */
+    CHECK_EQ_INT(bat_half_percent(2900), 200);     /* knee */
+    CHECK_EQ_INT(bat_half_percent(2899), 199);
+    CHECK_EQ_INT(bat_half_percent(2870), 162);
+    CHECK_EQ_INT(bat_half_percent(2650), 56);
+    CHECK_EQ_INT(bat_half_percent(2500), 28);
     CHECK_EQ_INT(bat_half_percent(2000), 0);
     CHECK_EQ_INT(bat_half_percent(1700), 0);
     uint8_t prev = 255;
@@ -214,12 +217,12 @@ static bat_pack_t pack_of(uint32_t mv)
 static void test_pack_aggregate(void)
 {
     CHECK_EQ_INT(BAT_CELL_COUNT, 1);             /* one CR123A */
-    bat_pack_t p = pack_of(2900);                /* 36 % */
+    bat_pack_t p = pack_of(2870);                /* 81 % */
     CHECK_EQ_INT(p.cells_present, 1);
     CHECK(p.present[0]);
-    CHECK_EQ_INT(p.best_mv, 2900);
-    CHECK_EQ_INT(p.cell_half_pct[0], 72);
-    CHECK_EQ_INT(p.pack_half_pct, 72);           /* one cell: the pack is that cell */
+    CHECK_EQ_INT(p.best_mv, 2870);
+    CHECK_EQ_INT(p.cell_half_pct[0], 162);
+    CHECK_EQ_INT(p.pack_half_pct, 162);          /* one cell: the pack is that cell */
     p = pack_of(3050);
     CHECK_EQ_INT(p.pack_half_pct, 200);
     p = pack_of(1499);                           /* below the present threshold */
@@ -235,24 +238,29 @@ static void test_pack_aggregate(void)
 
 static void test_pack_level(void)
 {
-    /* Warning < 20 % (exit 25 %), Critical < 8 % (exit 13 %) or < 2500 mV (exit 2550 mV). */
+    /* Warning < 20 % (exit 25 %), Critical < 8 % (exit 13 %) or < 2500 mV (exit 2550 mV).
+     * With the 0.6.0 table Warning starts near 2560 mV and the 2500 mV rule makes Critical. */
     bat_state_t st = {0};
     bat_pack_t p = pack_of(3050);
     CHECK_EQ_INT(bat_pack_update(&st, &k_pol, &p), BAT_LEVEL_OK);
-    p = pack_of(2780);                           /* 19.5 % < 20 % */
+    p = pack_of(2560);                           /* 19.5 % < 20 % */
     CHECK_EQ_INT(p.pack_half_pct, 39);
     CHECK_EQ_INT(bat_pack_update(&st, &k_pol, &p), BAT_LEVEL_WARNING);
-    p = pack_of(2800);                           /* 21.5 %: inside the hysteresis */
+    p = pack_of(2580);                           /* 21.5 %: inside the hysteresis */
+    CHECK_EQ_INT(p.pack_half_pct, 43);
     CHECK_EQ_INT(bat_pack_update(&st, &k_pol, &p), BAT_LEVEL_WARNING);
-    p = pack_of(2870);                           /* 29 % >= 25 % exit */
+    p = pack_of(2650);                           /* 28 % >= 25 % exit */
     CHECK_EQ_INT(bat_pack_update(&st, &k_pol, &p), BAT_LEVEL_OK);
-    p = pack_of(2600);                           /* 8.5 %: Warning, not yet Critical */
+    p = pack_of(2520);                           /* 16 %: Warning, not yet Critical */
     CHECK_EQ_INT(bat_pack_update(&st, &k_pol, &p), BAT_LEVEL_WARNING);
-    p = pack_of(2560);                           /* 7 % < 8 % */
+    p = pack_of(2600);
+    p.pack_half_pct = 14;                        /* 7 % < 8 % (the published estimate) */
     CHECK_EQ_INT(bat_pack_update(&st, &k_pol, &p), BAT_LEVEL_CRITICAL);
-    p = pack_of(2700);                           /* 13.5 % >= 13 % exit, cell >= 2550 mV: WARNING */
+    p = pack_of(2600);                           /* 23.5 % >= 13 % exit, cell >= 2550 mV: WARNING */
     CHECK_EQ_INT(bat_pack_update(&st, &k_pol, &p), BAT_LEVEL_WARNING);
     p = pack_of(2490);                           /* cell below 2500 mV */
+    CHECK_EQ_INT(bat_pack_update(&st, &k_pol, &p), BAT_LEVEL_CRITICAL);
+    p = pack_of(2540);                           /* 18 %, cell < 2550 mV exit: stays Critical */
     CHECK_EQ_INT(bat_pack_update(&st, &k_pol, &p), BAT_LEVEL_CRITICAL);
     p = pack_of(3100);                           /* new cell */
     CHECK_EQ_INT(bat_pack_update(&st, &k_pol, &p), BAT_LEVEL_OK);
@@ -264,7 +272,7 @@ static void test_pack_level(void)
     p = pack_of(2400);                           /* first reading on a worn cell */
     CHECK_EQ_INT(bat_pack_update(&st2, &k_pol, &p), BAT_LEVEL_CRITICAL);
     bat_state_t st3 = {0};
-    p = pack_of(2800);                           /* first reading inside the hysteresis band */
+    p = pack_of(2580);                           /* first reading inside the hysteresis band */
     CHECK_EQ_INT(bat_pack_update(&st3, &k_pol, &p), BAT_LEVEL_OK);
 }
 

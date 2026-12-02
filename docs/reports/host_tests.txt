@@ -47,4 +47,4 @@ guard: reset-loop rule off (0.5.1)               ok
 guard: low battery backoff                       ok
 guard: no cell reading                           ok
 
-303 checks, 0 failures
+307 checks, 0 failures

@@ -18,7 +18,7 @@ Nhãn dùng trong toàn bộ repo: **ĐÃ XÁC MINH** (kiểm bằng công cụ 
 | Hạng mục | Trạng thái | Bằng chứng |
 |---|---|---|
 | Firmware build: `battery`, `debug`, `battery` + `prod` | ĐÃ XÁC MINH (ESP-IDF v5.5.5, 0 cảnh báo trong mã dự án) | `docs/reports/firmware_review.md` mục 6, `firmware/CHANGELOG.md` |
-| Unit test logic thuần trên host | ĐÃ XÁC MINH: 47 test, 294 kiểm tra, 0 lỗi | `docs/reports/host_tests.txt` |
+| Unit test logic thuần trên host | ĐÃ XÁC MINH: 48 test, 307 kiểm tra, 0 lỗi | `docs/reports/host_tests.txt` |
 | Firmware trên bo thật | một bo (2026-11-30, firmware 0.2.0/0.3.0): ghép Apple Home, nhiệt độ/độ ẩm, nút, LED, phần trăm pin đúng | `docs/reports/firmware_review.md` mục 0 |
 | ERC schematic; DRC + parity | ĐÃ XÁC MINH: 0 lỗi, 0 cảnh báo; 0 vi phạm, 0 pad chưa nối, 0 lỗi parity | `hardware/wroom123/reports/` |
 | Pin map firmware ↔ schematic | ĐÃ XÁC MINH | `tools/check_pinmap.py`, `docs/pinmap.md` |
@@ -74,7 +74,7 @@ docs/                        tài liệu thiết kế (danh sách bên dưới),
 
 ### Phiên bản firmware
 
-Số phiên bản nằm ở một chỗ duy nhất: `PROJECT_VER` / `PROJECT_VER_NUMBER` trong `firmware/CMakeLists.txt` (hiện 0.5.0 / 500). Nó hiện trong app Home ở mục "Firmware" (Matter SoftwareVersionString), trong lệnh console `status`, và trong tên file giao cho người dùng (`th_sensor_h2w123_<profile>_v<phiên bản>_merged.bin`). Tăng số cho mỗi bản build đưa ra ngoài (`PROJECT_VER_NUMBER` = major × 10000 + minor × 100 + patch, luôn tăng) và ghi vào `firmware/CHANGELOG.md`.
+Số phiên bản nằm ở một chỗ duy nhất: `PROJECT_VER` / `PROJECT_VER_NUMBER` trong `firmware/CMakeLists.txt` (hiện 0.6.0 / 600). Nó hiện trong app Home ở mục "Firmware" (Matter SoftwareVersionString), trong lệnh console `status`, và trong tên file giao cho người dùng (`th_sensor_h2w123_<profile>_v<phiên bản>_merged.bin`). Tăng số cho mỗi bản build đưa ra ngoài (`PROJECT_VER_NUMBER` = major × 10000 + minor × 100 + patch, luôn tăng) và ghi vào `firmware/CHANGELOG.md`.
 
 ### Khóa phiên bản
 

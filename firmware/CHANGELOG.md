@@ -5,6 +5,17 @@ It is shown as "Firmware" in Apple Home (Matter SoftwareVersionString), by the c
 and in the names of the delivered files (`th_sensor_<board>_<profile>_v<version>_merged.bin`).
 Bump it for every build handed out, and add a section here.
 
+## 0.6.0 (2026-12-02)
+
+- Battery percentage: the whole voltage plateau of the CR123A (>= 2900 mV) now reads 100 %. Below that
+  knee the rest of the Panasonic 20 mA curve is rescaled to 100 .. 0 % (2870 mV 81 %, 2820 64 %,
+  2750 47 %, 2650 28 %, 2500 14 %, 2250 3 %, 2000 0 %). On 0.5.x a fresh cell fell from 100 % to 90 %
+  in one night because 10 mV moved the value by a whole 10 % step on the plateau.
+- The stored estimate carries a table version (NVS `bat_pct/tbl` = 2); an estimate made with the old
+  table is dropped at boot, otherwise it could never rise to the new value.
+- Warning (< 20 %) now corresponds to about 2560 mV; Critical stays < 8 % or < 2500 mV.
+- Host tests: 48 tests, 307 checks.
+
 ## 0.5.1 (2026-12-02)
 
 - Power guard: the reset-loop rule is off by default (`APP_GUARD_RESET_LOOP=n`). Re-seating the cell,

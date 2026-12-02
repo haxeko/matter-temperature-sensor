@@ -7,7 +7,7 @@
 Một bo do người dùng lắp đã chạy (2026-11-30, firmware 0.2.0/0.3.0): ghép Apple Home, báo nhiệt độ, độ ẩm và phần trăm pin; nút, LED, power guard phản ứng đúng (`docs/reports/firmware_review.md` mục 0). Những gì đã được kiểm (ĐÃ XÁC MINH):
 - firmware build sạch cho ESP32-H2: profile battery, debug và battery + lớp phủ prod (`docs/reports/firmware_review.md` mục 6);
 - chuỗi script phần cứng tái tạo schematic và board giống từng byte;
-- 47 unit test / 294 kiểm tra logic thuần trên máy host, 0 lỗi (`docs/reports/host_tests.txt`);
+- 48 unit test / 307 kiểm tra logic thuần trên máy host, 0 lỗi (`docs/reports/host_tests.txt`);
 - ERC 0 lỗi 0 cảnh báo; DRC 0 vi phạm, 0 pad chưa nối, schematic parity 0 lỗi (`hardware/wroom123/reports/`);
 - pin map firmware ↔ schematic khớp (`tools/check_pinmap.py`).
 
@@ -55,7 +55,7 @@ Panasonic khuyến nghị diode chặn ngược **và** điện trở bảo vệ
 
 ## 7. Đo pin
 
-- **Phần trăm pin gần như không dùng được ở nửa trên**: đường xả CR123A phẳng (khoảng 2.92 V từ vài phần trăm tới quá nửa dung lượng), bảng điện áp → phần trăm đọc từ một đồ thị 20 mA. Chỉ mức Warning/Critical ở cuối đời pin có ý nghĩa; các ngưỡng 20 % / 8 % / 2500 mV / 2200 mV là ƯỚC TÍNH (K-05). Pin lạnh đọc thấp hơn.
+- **Phần trăm pin không cho biết dung lượng ở đoạn phẳng**: đường xả CR123A phẳng (khoảng 2.92 V từ vài phần trăm tới quá nửa dung lượng), bảng điện áp → phần trăm đọc từ một đồ thị 20 mA. Từ firmware 0.6.0 cả đoạn phẳng (≥ 2900 mV) hiện 100 %, nên một pin đã dùng gần hai phần ba vẫn hiện 100 %; dưới 2900 mV số giảm theo phần còn lại của đồ thị, co giãn thành 100…0 %. Chỉ mức Warning/Critical ở cuối đời pin có ý nghĩa; các ngưỡng 20 % (khoảng 2560 mV) / 8 % / 2500 mV / 2200 mV là ƯỚC TÍNH (K-05). Pin lạnh đọc thấp hơn.
 - Từ firmware 0.5.1 power guard không còn chặn vòng reset (`APP_GUARD_RESET_LOOP=n`): nếu bo có lỗi phần cứng làm nó reset liên tục khi pin còn tốt (mối hàn, bộ chuyển đổi, supervisor), thiết bị sẽ khởi động lại mãi và làm cạn pin thay vì ngủ. Dấu hiệu: mất kết nối, số "unstable boots" trong `status` tăng dần. Mô hình không thấy vòng reset nào do pin CR123A gây ra (ƯỚC TÍNH).
 - Sai số ADC và dòng rò đầu vào trên cầu chia chưa được đo (T-13).
 - Mỗi lần đo lấy hai mẫu cách nhau 1.5 s và giữ mẫu cao hơn. Cách này lọc được một xung phát đơn lẻ, không lọc được tải kéo dài hơn 1.5 s (commissioning, tìm lại mạng); chưa kiểm trên phần cứng (T-16e).

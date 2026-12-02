@@ -120,6 +120,11 @@ static const bat_pct_policy_t k_pct_policy = {
 #define BAT_NVS_NS       "bat_pct"
 #define BAT_NVS_KEY_HALF "half"
 #define BAT_NVS_KEY_MV   "mv"
+#define BAT_NVS_KEY_TBL  "tbl"
+/* Version of the voltage table the stored estimate was made with. An estimate
+ * from another table (0.6.0 changed it) is dropped, else it could never rise
+ * to the new value. */
+#define BAT_TABLE_VERSION 2
 
 #define LOCK()   xSemaphoreTake(s_lock, portMAX_DELAY)
 #define UNLOCK() xSemaphoreGive(s_lock)
@@ -256,8 +261,13 @@ static void bat_pct_load(bat_pct_state_t *st)
     }
     uint8_t half = 0;
     uint16_t mv = 0;
-    if (nvs_get_u8(h, BAT_NVS_KEY_HALF, &half) == ESP_OK && nvs_get_u16(h, BAT_NVS_KEY_MV, &mv) == ESP_OK) {
+    uint8_t tbl = 0;
+    const bool same_table = nvs_get_u8(h, BAT_NVS_KEY_TBL, &tbl) == ESP_OK && tbl == BAT_TABLE_VERSION;
+    if (same_table && nvs_get_u8(h, BAT_NVS_KEY_HALF, &half) == ESP_OK &&
+        nvs_get_u16(h, BAT_NVS_KEY_MV, &mv) == ESP_OK) {
         bat_pct_restore(st, half, mv);
+    } else if (!same_table) {
+        ESP_LOGI(TAG, "battery estimate from an older voltage table dropped");
     }
     nvs_close(h);
 }
@@ -269,6 +279,9 @@ static void bat_pct_save(uint8_t half, uint16_t mv)
     esp_err_t err = nvs_open(BAT_NVS_NS, NVS_READWRITE, &h);
     if (err == ESP_OK) {
         err = nvs_set_u8(h, BAT_NVS_KEY_HALF, half);
+        if (err == ESP_OK) {
+            err = nvs_set_u8(h, BAT_NVS_KEY_TBL, BAT_TABLE_VERSION);
+        }
         if (err == ESP_OK) {
             err = nvs_set_u16(h, BAT_NVS_KEY_MV, mv);
         }

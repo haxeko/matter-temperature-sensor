@@ -17,7 +17,7 @@ Nhiệt ẩm kế Matter over Thread dùng **module ESP32-H2-WROOM-02C-H4S** (ng
 | Khả năng cấp xung của CR123A, tuổi thọ 2.3–2.6 năm | **ƯỚC TÍNH** (mô hình khớp theo đồ thị datasheet) | mục 2, `hardware/analysis/results/cr123a_summary.md` |
 | Khung vuông 43.3 × 43.3 mm khi đặt cạnh một đế pin 18.2 × 43.3 mm | **ƯỚC TÍNH** từ bản vẽ một loại đế; đế và vỏ do người dùng chọn | mục 4, mục 6 |
 | Ăng-ten khi pin chỉ cách module khoảng 7 mm | **CHƯA KIỂM THỬ**; trái khuyến nghị ≥ 15 mm của Espressif | mục 5, K-04 |
-| Bảng phần trăm pin của CR123A | **ƯỚC TÍNH** (đọc từ đồ thị 20 mA); thô ở nửa trên | mục 7 |
+| Bảng phần trăm pin của CR123A | **ƯỚC TÍNH** (đọc từ đồ thị 20 mA); từ 0.6.0 đoạn phẳng hiện 100 % | mục 7 |
 | Điện (ngoài các điểm trên), dòng ngủ, tầm phủ, độ chính xác cảm biến | **CHƯA KIỂM THỬ** | mục 9, `docs/test_plan.md` |
 
 Chưa có phép đo dòng hay RF nào. Không tuyên bố chứng nhận nào.
@@ -90,9 +90,9 @@ Firmware chỉ còn cho bo này (`firmware/`, README). Các tham số theo pin C
 
 | | Giá trị |
 |---|---|
-| Bảng điện áp → phần trăm | đọc từ đồ thị xả 20 mA của Panasonic CR123A (`battery_model.c`) |
+| Bảng điện áp → phần trăm | đọc từ đồ thị xả 20 mA của Panasonic CR123A; từ firmware 0.6.0: ≥ 2900 mV = 100 %, 2870 mV 81 %, 2820 64 %, 2750 47 %, 2650 28 %, 2500 14 %, 2250 3 %, 2000 0 % (`battery_model.c`) |
 | Power Source: BatIECDesignation / BatCapacity | CR17345 / 1550 mAh |
-| Ngưỡng Warning / Critical | 20 % / 8 % |
+| Ngưỡng Warning / Critical | 20 % (khoảng 2560 mV) / 8 % |
 | Ngưỡng Critical theo điện áp | 2500 mV |
 | Điện áp tối thiểu để bật radio | 2200 mV |
 | Power guard | chỉ ngủ khi pin < 2200 mV lúc khởi động (từ firmware 0.5.1; 0.3.0–0.5.0: thêm quy tắc 5 lần reset sớm / 120 s) |
@@ -100,7 +100,7 @@ Firmware chỉ còn cho bo này (`firmware/`, README). Các tham số theo pin C
 
 Power guard nới cho CR123A vì mô hình không thấy reset nào do nguồn với pin này; trên bo thật đầu tiên (2026-11-30), guard chỉ phản ứng với việc tháo lắp pin và cắm rút mạch nạp khi lắp ráp, cho máy ngủ sâu (LED nháy chậm 3 lần) và làm mất kết nối HomeKit. Ngày 2026-12-02, sau khi đã lắp đủ 4 tụ 100 µF (C2, C3, C21, C22), tháo lắp pin vẫn làm máy ngủ: firmware 0.5.1 bỏ hẳn quy tắc reset sớm, chỉ giữ quy tắc pin < 2.2 V. Giới hạn +8 dBm của công suất phát đến từ giới hạn dòng vào 100 mA của TPS63900.
 
-**Phần trăm pin chỉ mang tính chỉ báo**: điện áp gần như phẳng (khoảng 2.92 V từ vài phần trăm tới quá nửa dung lượng), nên vài mV sai số ADC làm con số lệch hàng chục phần trăm ở nửa trên; nó chỉ có ý nghĩa ở một phần ba cuối. Pin lạnh đọc thấp hơn. Để con số hiển thị không nhảy lên xuống, firmware chỉ cho nó giảm, cần nhiều lần đo xác nhận (nhiều hơn khi lạnh) và gửi theo bậc 10 % (`docs/architecture.md` mục 4.2).
+**Phần trăm pin chỉ mang tính chỉ báo**: điện áp gần như phẳng (khoảng 2.92 V từ vài phần trăm tới quá nửa dung lượng), nên vài mV sai số ADC làm con số lệch hàng chục phần trăm trên đoạn phẳng; nó chỉ có ý nghĩa ở một phần ba cuối. Firmware 0.5.x vẫn dùng nguyên đồ thị và trên bo thật số tụt từ 100 % xuống 90 % chỉ sau một đêm (2026-12-02). Từ 0.6.0, mọi số đo từ 2900 mV trở lên là 100 %; dưới đó phần còn lại của đồ thị (36 % dung lượng thật) được co giãn thành 100…0 %. Nghĩa là số hiện 100 % rất lâu rồi mới giảm, và khi đã giảm thì phần trăm hiển thị cao hơn phần trăm thật (khoảng ba lần). Pin lạnh đọc thấp hơn. Để con số hiển thị không nhảy lên xuống, firmware chỉ cho nó giảm, cần nhiều lần đo xác nhận (nhiều hơn khi lạnh) và gửi theo bậc 10 % (`docs/architecture.md` mục 4.2).
 
 ## 8. Sản xuất và lắp ráp
 

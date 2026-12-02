@@ -70,7 +70,7 @@ firmware/
     app_config/         cấu hình người dùng trong NVS (chỉ ghi khi giá trị đổi)
     maint_console/      console bảo trì qua USB-Serial/JTAG
     app_logic/          logic thuần C, có unit test trên máy host
-  test/host/            47 test, 294 kiểm tra (ĐÃ XÁC MINH: chạy trên host, 0 lỗi)
+  test/host/            48 test, 307 kiểm tra (ĐÃ XÁC MINH: chạy trên host, 0 lỗi)
 ```
 
 ### 4.1 Luồng chạy
@@ -92,7 +92,7 @@ firmware/
 - Lỗi cảm biến (CRC sai, NACK, timeout): sau `APP_SENSOR_FAIL_THRESHOLD` (3) lần liên tiếp, MeasuredValue được đặt **null**; không bao giờ phát giá trị cũ như giá trị mới.
 - Deadband phát giá trị: 0.10 °C, 1.00 %RH (cấu hình được). Báo cáo tới controller do subscription và ICD quyết định.
 - Offset hiệu chỉnh nhiệt/ẩm lưu NVS, **chỉ ghi khi giá trị thay đổi**.
-- Power Source: BatVoltage = điện áp cell khi chip thức (có tải), BatPercentRemaining suy từ điện áp theo bảng (`battery_model.c`) rồi qua `battery_pct.c`: ước tính **chỉ giảm** (chỉ tăng ở lần đo đầu tiên hoặc khi phát hiện pin mới: số đo ≥ `APP_BAT_NEW_CELL_MV` và cao hơn điện áp lưu kèm ước tính ≥ `APP_BAT_NEW_CELL_RISE_MV`); muốn giảm phải có 2 lần đo liên tiếp đều thấp hơn, và chỉ giảm tới lần cao hơn trong số đó; nếu có lần đo khi SHT40 báo dưới `APP_BAT_COLD_C` (10 °C) thì cần `APP_BAT_COLD_READINGS` (4) lần, tức một ngày với chu kỳ 6 h; giá trị gửi đi làm tròn **lên** bậc `APP_BAT_PCT_STEP` (10 %). Ước tính và điện áp kèm theo lưu trong NVS (namespace `bat_pct`, chỉ ghi khi đổi; factory reset không xóa) nên reset không làm số tăng lên. BatChargeLevel dùng ước tính chưa làm tròn; BatChargeLevel Warning khi < 20 %, Critical khi < 8 %, pin < 2.5 V hoặc số đo dưới ngưỡng "có pin" (với một pin và không có nguồn khác, đó là lỗi mạch đo). Phần trăm chỉ là chỉ báo: điện áp CR123A gần như phẳng ở nửa trên (`docs/hardware.md` mục 7).
+- Power Source: BatVoltage = điện áp cell khi chip thức (có tải), BatPercentRemaining suy từ điện áp theo bảng (`battery_model.c`; từ firmware 0.6.0 cả đoạn phẳng từ 2900 mV trở lên là 100 %, dưới đó phần còn lại của đường xả được co giãn thành 100…0 %) rồi qua `battery_pct.c`: ước tính **chỉ giảm** (chỉ tăng ở lần đo đầu tiên hoặc khi phát hiện pin mới: số đo ≥ `APP_BAT_NEW_CELL_MV` và cao hơn điện áp lưu kèm ước tính ≥ `APP_BAT_NEW_CELL_RISE_MV`); muốn giảm phải có 2 lần đo liên tiếp đều thấp hơn, và chỉ giảm tới lần cao hơn trong số đó; nếu có lần đo khi SHT40 báo dưới `APP_BAT_COLD_C` (10 °C) thì cần `APP_BAT_COLD_READINGS` (4) lần, tức một ngày với chu kỳ 6 h; giá trị gửi đi làm tròn **lên** bậc `APP_BAT_PCT_STEP` (10 %). Ước tính và điện áp kèm theo lưu trong NVS (namespace `bat_pct`, chỉ ghi khi đổi; factory reset không xóa) nên reset không làm số tăng lên; kèm số phiên bản bảng (`tbl`), ước tính làm theo bảng khác bị bỏ khi khởi động. BatChargeLevel dùng ước tính chưa làm tròn; BatChargeLevel Warning khi < 20 %, Critical khi < 8 %, pin < 2.5 V hoặc số đo dưới ngưỡng "có pin" (với một pin và không có nguồn khác, đó là lỗi mạch đo). Phần trăm chỉ là chỉ báo: điện áp CR123A gần như phẳng, nên số đứng ở 100 % suốt phần lớn đời pin rồi mới giảm (`docs/hardware.md` mục 7).
 
 ### 4.3 ICD (Intermittently Connected Device)
 
