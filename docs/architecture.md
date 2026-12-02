@@ -70,7 +70,7 @@ firmware/
     app_config/         cấu hình người dùng trong NVS (chỉ ghi khi giá trị đổi)
     maint_console/      console bảo trì qua USB-Serial/JTAG
     app_logic/          logic thuần C, có unit test trên máy host
-  test/host/            48 test, 307 kiểm tra (ĐÃ XÁC MINH: chạy trên host, 0 lỗi)
+  test/host/            49 test, 314 kiểm tra (ĐÃ XÁC MINH: chạy trên host, 0 lỗi)
 ```
 
 ### 4.1 Luồng chạy

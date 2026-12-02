@@ -41,6 +41,18 @@ gp_decision_t gp_decide(gp_state_t *st, const gp_config_t *cfg, gp_reset_t reset
     return d;
 }
 
+uint32_t gp_radio_delay_ms(uint32_t base_ms, uint32_t max_ms, uint8_t unstable_boots)
+{
+    if (base_ms == 0) {
+        return 0;
+    }
+    uint64_t d = base_ms;
+    for (uint8_t i = 1; i < unstable_boots && d < max_ms; i++) {
+        d *= 3u;
+    }
+    return d > max_ms ? max_ms : (uint32_t)d;
+}
+
 bool gp_mark_stable(gp_state_t *st)
 {
     if (!st->unstable_boots) {

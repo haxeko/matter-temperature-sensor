@@ -336,6 +336,17 @@ static void test_guard_loop_check_off(void)
     CHECK_EQ_INT(gp_decide(&st, &cfg, GP_RESET_POWER_ON, true, 3050).action, GP_RUN);  /* new cell */
 }
 
+static void test_radio_delay(void)
+{
+    CHECK_EQ_INT(gp_radio_delay_ms(3000, 60000, 0), 3000);     /* guard off: count stays 0 */
+    CHECK_EQ_INT(gp_radio_delay_ms(3000, 60000, 1), 3000);     /* last run was stable */
+    CHECK_EQ_INT(gp_radio_delay_ms(3000, 60000, 2), 9000);
+    CHECK_EQ_INT(gp_radio_delay_ms(3000, 60000, 3), 27000);
+    CHECK_EQ_INT(gp_radio_delay_ms(3000, 60000, 4), 60000);    /* capped */
+    CHECK_EQ_INT(gp_radio_delay_ms(3000, 60000, 255), 60000);  /* saturated count, no overflow */
+    CHECK_EQ_INT(gp_radio_delay_ms(0, 60000, 5), 0);           /* disabled */
+}
+
 static void test_guard_low_battery(void)
 {
     gp_state_t st = {0};
@@ -417,6 +428,7 @@ void test_backoff_all(void)
     run_test("guard: brown-out loop backs off", test_guard_brownout_loop_backs_off);
     run_test("guard: new cell / rebound / restart", test_guard_new_cells_clear);
     run_test("guard: reset-loop rule off (0.5.1)", test_guard_loop_check_off);
+    run_test("guard: radio start delay (0.6.4)", test_radio_delay);
     run_test("guard: low battery backoff", test_guard_low_battery);
     run_test("guard: no cell reading", test_guard_without_reading);
 }

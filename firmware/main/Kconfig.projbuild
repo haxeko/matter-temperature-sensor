@@ -138,6 +138,25 @@ menu "TH sensor application"
         help
             4 with the default 6 h battery interval: one day.
 
+    config APP_RADIO_START_DELAY_MS
+        int "Wait after boot before Matter/Thread starts (ms)"
+        range 0 30000
+        default 3000
+        help
+            Firmware 0.6.4. On the first H2W-123 board a commissioned device
+            started on the CR123A never came up: Thread attach began about a
+            second after power-up and the chip reset in a loop, while the
+            same board booted on a 3.3 V supply and then moved to the cell
+            ran normally. The wait lets the converter and bulk capacitors
+            settle first. Each early reset since the last stable run (power
+            guard count) triples it, up to APP_RADIO_START_DELAY_MAX_MS, and
+            the LED shows the error pattern. 0 disables it.
+
+    config APP_RADIO_START_DELAY_MAX_MS
+        int "Longest radio start delay after repeated early resets (ms)"
+        range 1000 600000
+        default 60000
+
     config APP_BOOT_BLINK
         bool "Blink the LED once at every boot (diagnostics)"
         default n

@@ -5,6 +5,16 @@ It is shown as "Firmware" in Apple Home (Matter SoftwareVersionString), by the c
 and in the names of the delivered files (`th_sensor_<board>_<profile>_v<version>_merged.bin`).
 Bump it for every build handed out, and add a section here.
 
+## 0.6.4 (2026-12-02)
+
+- Radio start delay: Matter/Thread start `APP_RADIO_START_DELAY_MS` (3 s) after boot. On the first
+  board a commissioned device started on the CR123A reset in a loop (Thread attach about one second
+  after power-up), while the same board booted on a 3.3 V supply and then moved to the cell kept
+  running. Each early reset since the last stable run (power guard count) triples the wait, up to
+  60 s, and the LED shows the error pattern (2 long blinks) at that boot. The button works during the
+  wait; the chip light-sleeps.
+- Host tests: 49 tests, 314 checks.
+
 ## 0.6.3 (2026-12-02)
 
 - Diagnostic overlay `sdkconfig.defaults.uartlog` (on top of `battery`): console and all logs (ROM,

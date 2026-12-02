@@ -12,6 +12,8 @@
  *   7. controller task, maintenance console
  */
 #include <esp_err.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
 #include <esp_log.h>
 #include <esp_pm.h>
 #include <nvs_flash.h>
@@ -24,6 +26,7 @@
 #include "maint_console.h"
 #include "esp_app_desc.h"
 #include "matter_bridge.h"
+#include "guard_policy.h"
 #include "power_guard.h"
 #include "sht40.h"
 #include "user_button.h"
@@ -98,6 +101,23 @@ extern "C" void app_main(void)
     err = user_button_init(app_controller_on_button, nullptr);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "button init: %s", esp_err_to_name(err));
+    }
+
+    /* Radio start delay (0.6.4): see APP_RADIO_START_DELAY_MS. The button and
+     * LED already work; the chip light-sleeps while it waits. */
+    power_guard_info_t pg = {};
+    power_guard_get_info(&pg);
+    const uint32_t radio_delay = gp_radio_delay_ms(CONFIG_APP_RADIO_START_DELAY_MS,
+                                                   CONFIG_APP_RADIO_START_DELAY_MAX_MS, pg.unstable_boots);
+    if (pg.unstable_boots >= 2) {
+        ESP_LOGW(TAG, "%u early resets in a row (supply too weak at start?): radio starts in %lu ms",
+                 pg.unstable_boots, (unsigned long)radio_delay);
+        board_led_show(BOARD_LED_ERROR);
+    } else if (radio_delay) {
+        ESP_LOGI(TAG, "radio starts in %lu ms", (unsigned long)radio_delay);
+    }
+    if (radio_delay) {
+        vTaskDelay(pdMS_TO_TICKS(radio_delay));
     }
 
     mb_config_t mcfg = {};

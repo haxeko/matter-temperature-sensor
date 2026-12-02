@@ -7,7 +7,7 @@
 Một bo do người dùng lắp đã chạy (2026-11-30, firmware 0.2.0/0.3.0): ghép Apple Home, báo nhiệt độ, độ ẩm và phần trăm pin; nút, LED, power guard phản ứng đúng (`docs/reports/firmware_review.md` mục 0). Những gì đã được kiểm (ĐÃ XÁC MINH):
 - firmware build sạch cho ESP32-H2: profile battery, debug và battery + lớp phủ prod (`docs/reports/firmware_review.md` mục 6);
 - chuỗi script phần cứng tái tạo schematic và board giống từng byte;
-- 48 unit test / 307 kiểm tra logic thuần trên máy host, 0 lỗi (`docs/reports/host_tests.txt`);
+- 49 unit test / 314 kiểm tra logic thuần trên máy host, 0 lỗi (`docs/reports/host_tests.txt`);
 - ERC 0 lỗi 0 cảnh báo; DRC 0 vi phạm, 0 pad chưa nối, schematic parity 0 lỗi (`hardware/wroom123/reports/`);
 - pin map firmware ↔ schematic khớp (`tools/check_pinmap.py`).
 

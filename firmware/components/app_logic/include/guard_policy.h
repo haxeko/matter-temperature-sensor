@@ -78,6 +78,14 @@ gp_decision_t gp_decide(gp_state_t *st, const gp_config_t *cfg, gp_reset_t reset
 /* Call once the device has run for the stable period. Returns true if *st changed. */
 bool gp_mark_stable(gp_state_t *st);
 
+/* Delay before the radio (Matter/Thread) is started at boot (firmware 0.6.4).
+ * unstable_boots is the count after gp_decide() for this boot (1 = the last run
+ * reached "stable"). Each further early reset multiplies the wait by 3, up to
+ * max_ms: a cold start on the cell that cannot carry the first Thread attach
+ * (seen on the first H2W-123 board) gets more time to settle every round
+ * instead of looping at full speed. base_ms = 0 disables the delay. */
+uint32_t gp_radio_delay_ms(uint32_t base_ms, uint32_t max_ms, uint8_t unstable_boots);
+
 #ifdef __cplusplus
 }
 #endif
