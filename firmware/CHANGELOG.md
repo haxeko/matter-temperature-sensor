@@ -7,10 +7,10 @@ Bump it for every build handed out, and add a section here.
 
 ## 0.6.1 (2026-12-02)
 
-- USER button: wake-up from light sleep re-armed after every press. With the peripheral power domain
-  off in light sleep, IDF only supports ext1 (LP IO) wake-up; espressif/button 4.2.1 disarms ext1 in
-  `exit_power_save()` and never re-arms it, so after the first press the button could no longer wake
-  the chip. `user_button.c` re-arms ext1 from the driver's power-save callback.
+- USER button: ext1 wake-up re-armed after every press. With the peripheral power domain off in light
+  sleep, IDF only supports ext1 (LP IO) wake-up; espressif/button 4.2.1 disarms ext1 in
+  `exit_power_save()` and never re-arms it. On the real board the button still worked on 0.5.x with
+  the same code, so this is a safety net, not the cause of the 0.6.0 failure (the whole chip stopped).
 - RTC slow clock from the internal RC instead of the 32.768 kHz crystal, BLE LP clock from the main
   crystal, as in the esp-matter icd_app example. ESP32-H2 has no XTAL32K watchdog, so a crystal that
   stops in light sleep would leave the chip asleep for ever (suspected cause of "connected, then dead",
