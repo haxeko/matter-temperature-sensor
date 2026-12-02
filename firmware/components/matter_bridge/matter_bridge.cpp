@@ -443,9 +443,17 @@ extern "C" void mb_open_commissioning_window(void)
         auto &server = chip::Server::GetInstance();
         auto &mgr = server.GetCommissioningWindowManager();
         if (mgr.IsCommissioningWindowOpen()) {
-            ESP_LOGI(TAG, "commissioning window already open");
-            notify(MB_EVT_WINDOW_OPENED);
-            return;
+            /* 0.6.6: a triple press while the window is open restarts its full
+             * duration (it used to do nothing, and a window opened at boot could
+             * close in the middle of a pairing started late). Not while a
+             * commissioner holds the fail-safe: that pairing is in progress. */
+            if (server.GetFailSafeContext().IsFailSafeArmed()) {
+                ESP_LOGI(TAG, "commissioning in progress: window left as it is");
+                notify(MB_EVT_WINDOW_OPENED);
+                return;
+            }
+            ESP_LOGI(TAG, "commissioning window open: restarting it for %u s", s_cfg.commissioning_window_s);
+            mgr.CloseCommissioningWindow();
         }
         const bool has_fabric = server.GetFabricTable().FabricCount() > 0;
         if (!has_fabric && s_ble_released) {
@@ -518,7 +526,7 @@ extern "C" void mb_get_status(mb_status_t *out)
     out->server_ready = s_server_ready;
 }
 
-#if CHIP_DEVICE_CONFIG_ENABLE_THREAD
+#if CHIP_DEVICE_CONFIG_ENABLE_THREAD && CONFIG_APP_EARLY_TX_POWER
 /* ---- 802.15.4 TX power from the very first frame (firmware 0.6.5) ----------
  *
  * esp_ieee802154_enable() -> ieee802154_mac_init() -> ieee802154_pib_init()

@@ -13,6 +13,11 @@ Bump it for every build handed out, and add a section here.
   not why commissioning failed once with 0.6.5; that attempt also ran into the commissioning window
   closing (decisions D34).
 - 0.6.5 TX-power fix and 0.6.4 radio start delay kept.
+- Triple press while the commissioning window is open restarts its full 180 s (it did nothing; in the
+  failed 0.6.5 attempt the boot-time window closed while the phone was connected). Not while a
+  commissioner holds the fail-safe.
+- `APP_EARLY_TX_POWER` (default on) makes the 0.6.5 early TX power optional; overlay
+  `sdkconfig.defaults.nowrap` turns it off to check whether it is what broke commissioning on 0.6.5.
 
 ## 0.6.5 (2026-12-02)
 

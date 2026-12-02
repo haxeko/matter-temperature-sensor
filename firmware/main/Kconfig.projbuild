@@ -138,6 +138,18 @@ menu "TH sensor application"
         help
             4 with the default 6 h battery interval: one day.
 
+    config APP_EARLY_TX_POWER
+        bool "Set the 802.15.4 TX power when the radio is enabled (before the first frame)"
+        default y
+        help
+            Firmware 0.6.5: -Wl,--wrap=esp_ieee802154_enable applies the
+            configured Thread TX power right after the 802.15.4 driver is
+            enabled; the driver starts at the chip maximum (+20 dBm), which
+            reset a commissioned board on the CR123A at every start. Off: the
+            power is applied at kServerReady only (0.6.4 and earlier). Kept as
+            an option because commissioning failed once with 0.6.5 (cause not
+            known, decisions D34).
+
     config APP_RADIO_START_DELAY_MS
         int "Wait after boot before Matter/Thread starts (ms)"
         range 0 30000

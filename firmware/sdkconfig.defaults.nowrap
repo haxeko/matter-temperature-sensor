@@ -1,0 +1,6 @@
+# Diagnostic overlay "nowrap" (firmware 0.6.6): Thread TX power applied at
+# kServerReady only, as in 0.6.4 (no early TX power, APP_EARLY_TX_POWER).
+# Use after battery (+ uartlog) to check whether the early TX power is what
+# broke commissioning with 0.6.5. Expect the start-up reset loop of 0.6.4 on a
+# commissioned board started from the CR123A.
+CONFIG_APP_EARLY_TX_POWER=n
