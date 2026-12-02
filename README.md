@@ -75,7 +75,7 @@ docs/                        tài liệu thiết kế (danh sách bên dưới),
 
 ### Phiên bản firmware
 
-Số phiên bản nằm ở một chỗ duy nhất: `PROJECT_VER` / `PROJECT_VER_NUMBER` trong `firmware/CMakeLists.txt` (hiện 0.6.1 / 601). Nó hiện trong app Home ở mục "Firmware" (Matter SoftwareVersionString), trong lệnh console `status`, và trong tên file giao cho người dùng (`th_sensor_h2w123_<profile>_v<phiên bản>_merged.bin`). Tăng số cho mỗi bản build đưa ra ngoài (`PROJECT_VER_NUMBER` = major × 10000 + minor × 100 + patch, luôn tăng) và ghi vào `firmware/CHANGELOG.md`.
+Số phiên bản nằm ở một chỗ duy nhất: `PROJECT_VER` / `PROJECT_VER_NUMBER` trong `firmware/CMakeLists.txt` (hiện 0.6.2 / 602). Nó hiện trong app Home ở mục "Firmware" (Matter SoftwareVersionString), trong lệnh console `status`, và trong tên file giao cho người dùng (`th_sensor_h2w123_<profile>_v<phiên bản>_merged.bin`). Tăng số cho mỗi bản build đưa ra ngoài (`PROJECT_VER_NUMBER` = major × 10000 + minor × 100 + patch, luôn tăng) và ghi vào `firmware/CHANGELOG.md`.
 
 ### Khóa phiên bản
 
@@ -139,7 +139,7 @@ Chi tiết: `docs/architecture.md` mục 4.4–4.5.
 
 ### Console bảo trì (USB-Serial/JTAG)
 
-`status` (phiên bản firmware, cảm biến, pin, Matter/Thread, power guard, heap), `measure`, `battery`, `config` / `config set <key> <value>` (khoá: `temp_offset`, `rh_offset` (đơn vị 0.01), `meas_interval`, `bat_interval`, `temp_deadband`, `rh_deadband`, `led`, `tx_power`; chỉ ghi NVS khi giá trị đổi), `heater <20|110> <100|1000>` (xung heater để bảo trì; phép đo thường không bao giờ bật heater), `window`, `factory_reset confirm`, `reboot`. Khi USB đang nối, chip không vào light sleep (có chủ đích): rút USB khi đo dòng ngủ.
+`status` (phiên bản firmware, cảm biến, pin, Matter/Thread, power guard, heap), `measure`, `battery`, `config` / `config set <key> <value>` (khoá: `temp_offset`, `rh_offset` (đơn vị 0.01), `meas_interval`, `bat_interval`, `temp_deadband`, `rh_deadband`, `led`, `tx_power`; chỉ ghi NVS khi giá trị đổi), `xtal32k` / `xtal32k out <0-4>` (đo thạch anh 32 kHz Y1, T-09), `heater <20|110> <100|1000>` (xung heater để bảo trì; phép đo thường không bao giờ bật heater), `window`, `factory_reset confirm`, `reboot`. Khi USB đang nối, chip không vào light sleep (có chủ đích): rút USB khi đo dòng ngủ.
 
 ### Ghép Matter (tóm tắt)
 

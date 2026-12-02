@@ -5,6 +5,15 @@ It is shown as "Firmware" in Apple Home (Matter SoftwareVersionString), by the c
 and in the names of the delivered files (`th_sensor_<board>_<profile>_v<version>_merged.bin`).
 Bump it for every build handed out, and add a section here.
 
+## 0.6.2 (2026-12-02)
+
+- Console command `xtal32k` for bring-up of the 32.768 kHz crystal Y1 (docs/test_plan.md T-09): starts
+  Y1 if it is off, reports the start-up time, then 5 readings of its frequency and ppm measured by the
+  chip against the module's 32 MHz crystal (`rtc_clk_cal`, about 1 s each), and says whether C27/C28
+  should go up or down. `xtal32k out <0-4>` routes the buffered 32 kHz clock to an unused GPIO
+  (`esp_clock_output_start`), `xtal32k out off` stops it. Y1 is switched off again afterwards unless it
+  is the RTC slow clock. Run with USB connected. The RTC slow clock stays on the internal RC.
+
 ## 0.6.1 (2026-12-02)
 
 - USER button: ext1 wake-up re-armed after every press. With the peripheral power domain off in light
