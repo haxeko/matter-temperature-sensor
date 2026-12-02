@@ -240,3 +240,11 @@ Người dùng chọn sửa bốn lỗi trong bản đánh giá mã nguồn ("m�
 - **Quyết định**: chờ `APP_RADIO_START_DELAY_MS` (3 s) rồi mới khởi động Matter/Thread. Nếu các lần khởi động trước không chạy tới "ổn định" (bộ đếm của power guard), thời gian chờ nhân 3 mỗi lần, tối đa 60 s, và LED nháy mẫu lỗi. Máy không ngủ sâu như quy tắc cũ, nên không mất kết nối lâu.
 - **Chưa xác minh trên bo.** Nếu 0.6.4 vẫn không khởi động được bằng pin, cần log của bản uartlog để biết chip reset vì lý do gì.
 
+## D33. Công suất phát 802.15.4 ngay từ khung đầu tiên (firmware 0.6.5, 2026-12-02)
+
+- **Bằng chứng**: log UART của bản uartlog 0.6.4 trên bo thật, máy đã ghép, chạy bằng pin (2982 mV): sau `radio starts in 9000 ms`, OpenThread khởi động với dataset đã lưu (`Role disabled -> detached`, `OT_STATE: netif up`), rồi khoảng 50 ms sau chip khởi động lại với `rst:0x1 (POWERON)`; không có panic. Dòng `802.15.4 TX power set to 5 dBm` chưa kịp xuất hiện. Lần sau chờ 27 s, kết quả giống hệt.
+- **Nguyên nhân**: trong ESP-IDF v5.5.5, `esp_ieee802154_enable()` gọi `ieee802154_pib_init()`, hàm này đặt bảng công suất của mọi kênh ở mức tối đa của chip (+20 dBm trên ESP32-H2); radio port của OpenThread không dùng công suất theo từng khung. Firmware chỉ đặt 5 dBm ở `kServerReady`. Máy chưa ghép chưa phát gì trước lúc đó; máy đã ghép thì vào mạng ngay và phát các khung MLE đầu tiên ở +20 dBm. Dòng phát ở mức đó vượt giới hạn dòng vào 100 mA của TPS63900 khi nguồn khoảng 3.0 V, nên rail sụt và TPS3839 reset chip. Khởi động bằng 3.3 V thì qua được, rồi chạy tiếp bằng pin ở 5 dBm. Điểm "công suất phát của khung đầu tiên" đã có trong danh sách điểm còn mở từ bản đánh giá 2026-11-10 nhưng chưa được sửa.
+- **Sửa**: tùy chọn liên kết `-Wl,--wrap=esp_ieee802154_enable` (matter_bridge); hàm bọc gọi hàm gốc rồi `esp_ieee802154_set_txpower()` với công suất cấu hình, trước khi OpenThread phát. Đã kiểm trong ELF: `esp_openthread_radio_init` gọi `__wrap_esp_ieee802154_enable`.
+- **Thay cho các giả thuyết trước**: thạch anh 32 kHz (D31), đế pin, F1, tụ C2 đều không phải nguyên nhân. Thời gian chờ ở D32 vẫn giữ.
+- **Chưa xác minh trên bo.**
+

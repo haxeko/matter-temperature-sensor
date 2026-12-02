@@ -82,5 +82,5 @@ Panasonic khuyến nghị diode chặn ngược **và** điện trở bảo vệ
 
 - GPIO9 vừa là nút USER vừa là chân strap BOOT: giữ nút khi cấp nguồn/reset ⇒ vào chế độ download, thiết bị đứng yên tới lần reset sau.
 - Datasheet WROOM-02C không nhất quán về mạch RC trên EN trong module: đo điện trở EN–3V3 trên module thật trước khi quyết định giữ hay bỏ R22/C25.
-- Firmware: kết quả publish không được đưa ngược về chính sách báo cáo; công suất phát của khung đầu tiên có thể được đặt sau khi radio đã phát; OTA và mã hoá flash chưa bật (mục 5). Các điểm khác của bản đánh giá firmware: `docs/reports/firmware_review.md` mục 3.
+- Firmware: kết quả publish không được đưa ngược về chính sách báo cáo; OTA và mã hoá flash chưa bật (mục 5). Các điểm khác của bản đánh giá firmware: `docs/reports/firmware_review.md` mục 3.
 - `gen_reports.py` không xóa báo cáo cũ khi một bước lỗi.

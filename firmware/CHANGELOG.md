@@ -5,6 +5,19 @@ It is shown as "Firmware" in Apple Home (Matter SoftwareVersionString), by the c
 and in the names of the delivered files (`th_sensor_<board>_<profile>_v<version>_merged.bin`).
 Bump it for every build handed out, and add a section here.
 
+## 0.6.5 (2026-12-02)
+
+- **Root cause of "commissioned device does not start on the cell"**: the 802.15.4 driver initialises
+  its power table to the chip maximum (+20 dBm on ESP32-H2, `ieee802154_pib_init()`), the ESP
+  OpenThread radio port ignores the per-frame power, and the configured 5 dBm was only applied at
+  `kServerReady`. A commissioned device starts attaching as soon as OpenThread runs, so its first MLE
+  frames went out at +20 dBm; on the CR123A (2.98 V) the rail collapsed and the TPS3839 reset the chip
+  about 50 ms after `OT_STATE: netif up`, in a loop (UART log from the first board). Booted on 3.3 V it
+  survived those frames and then ran at 5 dBm. Fix: `-Wl,--wrap=esp_ieee802154_enable` sets the
+  configured power right after the driver is enabled, before OpenThread can transmit. Verified in the
+  ELF: `esp_openthread_radio_init` calls `__wrap_esp_ieee802154_enable`. Not yet run on the board.
+- The 0.6.4 radio start delay stays (3 s, longer after early resets).
+
 ## 0.6.4 (2026-12-02)
 
 - Radio start delay: Matter/Thread start `APP_RADIO_START_DELAY_MS` (3 s) after boot. On the first

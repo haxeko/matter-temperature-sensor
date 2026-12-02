@@ -517,3 +517,36 @@ extern "C" void mb_get_status(mb_status_t *out)
     out->thread_attached = s_thread_attached;
     out->server_ready = s_server_ready;
 }
+
+#if CHIP_DEVICE_CONFIG_ENABLE_THREAD
+/* ---- 802.15.4 TX power from the very first frame (firmware 0.6.5) ----------
+ *
+ * esp_ieee802154_enable() -> ieee802154_mac_init() -> ieee802154_pib_init()
+ * sets every channel of the power table to the maximum of the chip's table
+ * (+20 dBm on ESP32-H2; ESP-IDF v5.5.5 components/ieee802154/driver/
+ * esp_ieee802154_pib.c), and the ESP OpenThread radio port ignores the
+ * per-frame TX power. apply_tx_power() only runs at kServerReady. A
+ * commissioned device attaches as soon as OpenThread starts, so its first
+ * MLE frames went out at +20 dBm: on the first H2W-123 board, booted from the
+ * CR123A, the rail dropped and the TPS3839 reset the chip about 50 ms after
+ * "OT_STATE: netif up", in a loop (UART log 2026-12-02). A device booted on a
+ * 3.3 V supply survived those frames and then ran on the cell at 5 dBm.
+ *
+ * The link option -Wl,--wrap=esp_ieee802154_enable (CMakeLists.txt) routes the
+ * call from the OpenThread radio port here, so the configured power is in the
+ * PIB before OpenThread can transmit. */
+#include <esp_ieee802154.h>
+
+extern "C" esp_err_t __real_esp_ieee802154_enable(void);
+
+extern "C" esp_err_t __wrap_esp_ieee802154_enable(void)
+{
+    esp_err_t err = __real_esp_ieee802154_enable();
+    if (err == ESP_OK) {
+        esp_err_t perr = esp_ieee802154_set_txpower(s_tx_power.load());
+        ESP_LOGI(TAG, "802.15.4 enabled, TX power %d dBm before the first frame (%s)", s_tx_power.load(),
+                 esp_err_to_name(perr));
+    }
+    return err;
+}
+#endif
