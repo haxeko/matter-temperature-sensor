@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """
 Wall-mount enclosure for TH-SENSOR-H2W-123 Rev A with one CR123A standing
-beside the board (CadQuery 2.x).
+beside the board (CadQuery 2.x). CELL_RIGHT selects the side of the cell
+(right since 2026-12-02, at the user's request; the board keeps its
+orientation: antenna up, SW1 and the SHT40 tongue down).
 
 Coordinates (mm), device as mounted on a wall, seen from the front:
-  X  left -> right      battery on the left, board on the right
+  X  left -> right      board and cell side by side (CELL_RIGHT)
   Y  bottom -> top      SW1 and the SHT40 tongue at the bottom, antenna at the top
   Z  wall -> room       back face on the wall at Z = 0
 
@@ -14,7 +16,7 @@ Two printed parts:
          no mounting holes, so it rests on rails and is held from the front by
          pads on the cover.
   cover  one shell: round over the battery, lowered to the board height on the
-         right, joined by a large concave curve; soft edges everywhere. It
+         other side, joined by a large concave curve; soft edges everywhere. It
          slides over the base and is fixed by two M2 x 6 self-tapping screws
          from below. Integrated flexure button for SW1, thin LED window over
          D3, vents next to the SHT40 tongue.
@@ -44,8 +46,10 @@ PCB_W, PCB_H, PCB_T = 24.8, 37.3, 1.6
 ANT = 6.0          # module antenna beyond the top board edge
 MODULE_H = 3.35    # ESP32-H2-WROOM-02C 3.2 mm + tolerance
 STANDOFF = 2.0     # gap behind the board (BT1 wire joints, bare pads)
-XB0 = 20.0         # board left edge
 YB0 = 6.5          # board bottom edge (room below for the screw bosses)
+CELL_RIGHT = True  # cell on the right of the board (seen from the front)
+GAP_CB = 0.4       # cell bore to board edge
+GAP_WALL = 1.9     # board edge to the inner wall on the other side
 
 # cell: CR123A, IEC CR17345: diameter 17.0, length 34.5 (Panasonic datasheet)
 CELL_D, CELL_L = 17.0, 34.5
@@ -55,7 +59,7 @@ CELL_BAY = 39.1    # contact face to contact face (cell + plate + compressed spr
 
 # shape
 RT = 10.0          # concave transition radius (battery -> board part)
-RR = 5.0           # front right edge radius
+RR = 5.0           # front edge radius on the board side
 RE = 2.5           # fillet on the edges of the top/bottom faces
 
 # derived
@@ -65,9 +69,17 @@ Z_IN = ZF + MODULE_H + 0.55     # inner ceiling over the board
 HF = Z_IN + T                   # outer height of the board part
 R_IN = CELL_D / 2 + CELL_GAP    # cell bore radius in the cover
 R1 = R_IN + T                   # outer radius of the round part
-XC = R1                         # cell axis X (outer left face at X = 0)
 ZC = SLAB + CELL_LIFT + CELL_D / 2
-W = XB0 + PCB_W + 1.9 + T       # overall width
+W = T + 2 * R_IN + GAP_CB + PCB_W + GAP_WALL + T    # overall width
+# The profile is drawn with the cell on the left ("canonical", XC_L) and mirrored
+# about X = W / 2 when CELL_RIGHT; every board-related position uses the final XB0.
+XC_L = R1
+if CELL_RIGHT:
+    XC = W - R1
+    XB0 = T + GAP_WALL
+else:
+    XC = R1
+    XB0 = T + 2 * R_IN + GAP_CB
 Y_TOP_IN = YB0 + PCB_H + ANT + 0.5
 H = Y_TOP_IN + TE               # overall height
 
@@ -85,9 +97,9 @@ def transition():
     """Tangent points of the concave fillet between the cell circle and the flat front."""
     zf_c = HF + RT
     dx = math.sqrt((R1 + RT) ** 2 - (zf_c - ZC) ** 2)
-    xf = XC + dx
-    ang = math.atan2(zf_c - ZC, xf - XC)
-    t = (XC + R1 * math.cos(ang), ZC + R1 * math.sin(ang))
+    xf = XC_L + dx
+    ang = math.atan2(zf_c - ZC, xf - XC_L)
+    t = (XC_L + R1 * math.cos(ang), ZC + R1 * math.sin(ang))
     return xf, zf_c, ang, t
 
 
@@ -95,7 +107,7 @@ XF, ZFC, ANG, TP = transition()
 
 
 def outer_profile():
-    """XZ profile as a closed wire on the XY workplane (x = X, y = Z)."""
+    """Canonical XZ profile (cell on the left) on the XY workplane (x = X, y = Z)."""
     def pol(cx, cy, r, a):
         return (cx + r * math.cos(a), cy + r * math.sin(a))
 
@@ -105,7 +117,7 @@ def outer_profile():
           .threePointArc(pol(W - RR, HF - RR, RR, math.pi / 4), (W - RR, HF))
           .lineTo(XF, HF)
           .threePointArc(pol(XF, ZFC, RT, (a_fil0 + a_fil1) / 2), TP)
-          .threePointArc(pol(XC, ZC, R1, (a_big0 + a_big1) / 2), (0, ZC))
+          .threePointArc(pol(XC_L, ZC, R1, (a_big0 + a_big1) / 2), (0, ZC))
           .close())
     return wp
 
@@ -115,7 +127,14 @@ def to_global(wp_solid, y0, y1):
     s = wp_solid.extrude(y1 - y0)
     # rotate +90 about X: (x, y, z) -> (x, -z, y); then shift so Y runs y0..y1
     s = s.rotate((0, 0, 0), (1, 0, 0), 90).translate((0, y1, 0))
+    if CELL_RIGHT:
+        s = s.mirror("YZ", basePointVector=(W / 2, 0, 0))
     return s
+
+
+def flip(x):
+    """X of a canonical (cell-left) profile position in the final part."""
+    return W - x if CELL_RIGHT else x
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -188,7 +207,7 @@ def make_cover():
 
 # ---------------------------------------------------------------------- base
 SCREW_Z = SLAB + 2.5
-SCREW_X = (17.8, kx(111.5))
+SCREW_X = (XC - 7.1 if CELL_RIGHT else XC + 7.1, kx(111.5))   # cell block, below the board
 BAY_Y0 = TE + FIT + 6.5                 # bottom contact face (+)
 BAY_Y1 = BAY_Y0 + CELL_BAY              # top contact face (-)
 
@@ -200,7 +219,7 @@ def make_base():
     parts = []
 
     # cell blocks with contact slots (plate at the bottom = +, spring at the top = -)
-    xl, xr = T + FIT, XC + R_IN - FIT
+    xl, xr = (XC - R_IN + FIT, W - T - FIT) if CELL_RIGHT else (T + FIT, XC + R_IN - FIT)
     blk_top = ZC + 6.0
     bottom_blk = box(xl, xr, TE + FIT, BAY_Y0, SLAB - 0.01, blk_top)
     top_blk = box(xl, xr, BAY_Y1, H - TE - FIT, SLAB - 0.01, blk_top)
@@ -227,10 +246,17 @@ def make_base():
         parts.append(box(x0, x1, y0, y1, SLAB - 0.01, ZB))
     # fences 1.2+ mm wide; the left ones sit in the gap between the cell (x <= 17.9 below
     # z = 7) and the board, the right one between the board and the cover wall
+    xr_b = XB0 + PCB_W
+    if CELL_RIGHT:
+        left_f = (T + FIT + 0.2, XB0 - 0.15)            # wall side
+        right_f = (xr_b + 0.15, xr_b + 1.4)             # cell side (cell x >= XC - 7.0 below z = 7)
+    else:
+        left_f = (XB0 - 1.4, XB0 - 0.15)
+        right_f = (xr_b + 0.15, W - T - FIT - 0.2)
     fences = [
-        (XB0 - 1.4, XB0 - 0.15, ky(90.0), ky(83.5)),
-        (XB0 - 1.4, XB0 - 0.15, ky(76.5), ky(64.0)),
-        (kx(124.8) + 0.15, W - T - FIT - 0.2, ky(94.0), ky(64.0)),
+        (left_f[0], left_f[1], ky(90.0), ky(83.5)),
+        (left_f[0], left_f[1], ky(76.5), ky(64.0)),
+        (right_f[0], right_f[1], ky(94.0), ky(64.0)),
     ]
     for x0, x1, y0, y1 in fences:
         parts.append(box(x0, x1, y0, y1, SLAB - 0.01, ZF + 0.7))
@@ -263,10 +289,11 @@ def make_base():
              .rotate(((x0 + x1) / 2, (y0 + y1) / 2, 0), ((x0 + x1) / 2, (y0 + y1) / 2, 1), ang))
         return g
     bt_plus, bt_minus = (kx(101.5), ky(81.0)), (kx(101.5), ky(78.46))
-    body = body.cut(groove((XC, BAY_Y0 - 1.05), (XC + 4, BAY_Y0 + 3)))
-    body = body.cut(groove((XC + 4, BAY_Y0 + 3), bt_plus))
-    body = body.cut(groove((XC, BAY_Y1 + 1.05), (XC + 4, BAY_Y1 - 3)))
-    body = body.cut(groove((XC + 4, BAY_Y1 - 3), bt_minus))
+    toward = -4 if CELL_RIGHT else 4                    # leave the bay toward the board
+    body = body.cut(groove((XC, BAY_Y0 - 1.05), (XC + toward, BAY_Y0 + 3)))
+    body = body.cut(groove((XC + toward, BAY_Y0 + 3), bt_plus))
+    body = body.cut(groove((XC, BAY_Y1 + 1.05), (XC + toward, BAY_Y1 - 3)))
+    body = body.cut(groove((XC + toward, BAY_Y1 - 3), bt_minus))
 
     # screw pilots (M2 self-tapping: 1.7 mm)
     for sx in SCREW_X:
@@ -311,7 +338,12 @@ def main():
     report = {
         "overall_mm": {"width_X": round(W, 2), "height_Y": round(H, 2), "depth_round_Z": round(ZC + R1, 2),
                        "depth_board_part_Z": round(HF, 2)},
-        "transition": {"concave_radius": RT, "flat_from_X": round(XF, 2), "tangent_on_round": [round(v, 2) for v in TP]},
+        "cell_side": "right" if CELL_RIGHT else "left",
+        "board_X": [round(XB0, 2), round(XB0 + PCB_W, 2)],
+        "cell_axis_X": round(XC, 2),
+        "transition": {"concave_radius": RT, "flat_ends_at_X": round(flip(XF), 2),
+                       "tangent_on_round": [round(flip(TP[0]), 2), round(TP[1], 2)]},
+        "cell_to_module_body_mm": round(abs(XC - kx(124.0 if CELL_RIGHT else 106.0)) - CELL_D / 2, 2),
         "cell_bay_mm": CELL_BAY,
         "interference_mm3": {
             "cover_base": round(volume(cover.intersect(base)), 3),

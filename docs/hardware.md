@@ -77,7 +77,7 @@ Nguồn: *ESP32-H2-WROOM-02C Datasheet* v1.2 — bảng 2 "Pin Definitions", hì
 
 **BT1** là hai lỗ mạ, khoan 1.0 mm, pad 2.0 mm, cách nhau 2.54 mm, sát mép trái: pad **vuông = +**, pad tròn = −, có dấu + / − ở cả hai mặt. Hàn được dây có lõi tới khoảng 0.8 mm, hoặc một hàng chân 2 × 1 bước 2.54 mm. Footprint do `gen_schematic.py` vẽ (`battery_wire_pads()`); BT1 không có trong BOM và CPL.
 
-- **Vỏ in 3D** `hardware/enclosure/` (2026-12-02, chưa in thử): pin đứng cạnh bo trong ổ tròn của vỏ, tiếp điểm là tấm phẳng + lò xo loại AA cắm vào khe của đế, dây đi trong rãnh sau bo tới BT1. Khi dùng vỏ này thì không cần đế pin rời.
+- **Vỏ in 3D** `hardware/enclosure/` (2026-12-02, chưa in thử): pin đứng bên phải bo trong ổ tròn của vỏ (chỉ cách module 1.6 mm, sát ăng-ten: rủi ro tầm phủ, K-04), tiếp điểm là tấm phẳng + lò xo loại AA cắm vào khe của đế, dây đi trong rãnh sau bo tới BT1. Khi dùng vỏ này thì không cần đế pin rời.
 - **Đế pin do người dùng chọn và tự lắp**; không có đế nào trong BOM. Một loại đã đọc bản vẽ là MYOUNG BH-123A-A1CJ002 (LCSC C5290177, bản vẽ MY-CP-0398: thân 43.3 × 18.2 × 14.2 mm, hai chân dẹt 0.8 × 0.3 mm cách nhau 37.5 mm, tiếp điểm thép không gỉ mạ nickel, −25…+85 °C): hàn dây vào hai chân của nó. Kích thước ở mục 4 lấy theo loại này. Chưa có đế thật nào được so với bản vẽ.
 - Dây nên ngắn và đi vòng phía dưới hoặc bên trái bo, tránh vùng ăng-ten ở trên. Bo không có chỗ kẹp dây: phải cố định dây trong vỏ.
 - Lắp ngược cực (đấu dây ngược hoặc đặt pin ngược): Q1 chặn, mạch không hỏng nhưng không chạy. Phải đo cực ở hai lỗ trước khi lắp pin lần đầu (K-01).

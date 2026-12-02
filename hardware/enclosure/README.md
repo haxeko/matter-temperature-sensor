@@ -1,4 +1,4 @@
-# Vỏ treo tường cho TH-SENSOR-H2W-123 (pin CR123A đứng cạnh mạch)
+# Vỏ treo tường cho TH-SENSOR-H2W-123 (pin CR123A đứng bên phải mạch)
 
 **Trạng thái: chưa in thử, chưa lắp thử.** Kích thước lấy từ file board (`hardware/wroom123/kicad/th_sensor_h2w123.kicad_pcb`) và datasheet. Mô hình giả của bo, module và pin không va chạm với vỏ (`enclosure_report.json`: 0 mm³ giao nhau). Cần in thử một bộ để chỉnh khe hở.
 
@@ -6,11 +6,12 @@
 
 ## Hình dạng
 
-- **Bên trái là phần pin tròn.** Pin CR123A đứng dọc, trục song song với cạnh dài của bo. Vỏ ôm pin bằng một mặt trụ bán kính 10.7 mm.
-- **Bên phải là phần mạch, thấp xuống theo chiều cao mạch.** Phần này dày 11.8 mm, đủ cho bo, module và 0.55 mm khe hở.
+- **Bên phải là phần pin tròn** (từ 2026-12-02, theo yêu cầu "cho pin sang bên phải"; bản trước pin ở bên trái, xem lịch sử git commit `87d7b33`). Pin CR123A đứng dọc, trục song song với cạnh dài của bo. Vỏ ôm pin bằng một mặt trụ bán kính 10.7 mm.
+- **Bên trái là phần mạch, thấp xuống theo chiều cao mạch.** Phần này dày 11.8 mm, đủ cho bo, module và 0.55 mm khe hở. Bo giữ nguyên hướng (ăng-ten lên trên, SW1 và lưỡi SHT40 ở dưới), vì linh kiện chỉ nằm ở một mặt nên không lật được.
+- Bên nào đặt pin do thông số `CELL_RIGHT` trong `gen_enclosure.py` quyết định.
 - **Chuyển tiếp giữa hai phần** là đường cong lõm bán kính 10 mm, tiếp tuyến với cả mặt trụ lẫn mặt phẳng nên không có gờ.
 - **Bo tròn cạnh:**
-  - cạnh trước bên phải: R5;
+  - cạnh trước phía mạch (bên trái): R5;
   - mọi cạnh của mặt trên và mặt dưới: R2.5;
   - hai cạnh dọc phía sau (áp vào tường): R0.6.
 
@@ -35,7 +36,7 @@
 
 **Đế** gồm:
 - **Ổ pin:** hai khối đầu, mỗi khối có khe cắm tấm tiếp điểm (rộng 10.6 × dày 0.9 mm, mở về phía trước) và cửa sổ chừa 1 mm gờ hai bên. Dấu "+" ở khối dưới, "−" ở khối trên. Hai yên đỡ thân pin.
-- **Rãnh dây** chìm trong tấm đế, chạy từ hai khe tiếp điểm tới hai lỗ BT1 ở mép trái bo, đi phía sau bo.
+- **Rãnh dây** chìm trong tấm đế, chạy từ hai khe tiếp điểm (bên phải) chéo qua phía sau bo tới hai lỗ BT1 ở mép trái bo.
 - **Đỡ bo:** gờ đỡ cao 2 mm dưới mép bo (bo không có lỗ vít), và gờ chặn hai bên.
 - **Lỗ vít:** hai trụ có lỗ mồi cho vít M2; hai lỗ bắt tường M3 đầu côn, nằm sau bo.
 
@@ -43,7 +44,7 @@
 - **Nút bấm SW1:** một lưỡi gà dẻo trên mặt dưới, có núm chạm vào cần bấm (nút bấm cạnh nhô 0.5 mm khỏi mép bo).
 - **Cửa sổ LED:** một điểm mỏng còn 0.5 mm, Ø3, ngay trên D3. Nhựa trắng hoặc trong mờ sẽ thấy đèn.
 - **Khe thông gió cho SHT40:** 3 khe ở mặt dưới và 3 khe ở mặt trước, sát lưỡi cảm biến.
-- **Ba đệm ép bo** từ phía trước: một trên vỏ module, một ở dải trống mép trái, một ở góc dưới phải. Mỗi đệm cách bề mặt bên dưới 0.2 mm.
+- **Ba đệm ép bo** từ phía trước: một trên vỏ module, một ở dải trống mép trái bo, một ở góc dưới phải bo. Mỗi đệm cách bề mặt bên dưới 0.2 mm.
 - Hai lỗ vít có hốc đầu vít ở mặt dưới.
 
 ![Mặt dưới: nút bấm, khe thông gió, vít](renders/cover_bottom.png)
@@ -55,7 +56,7 @@
 | Món | SL | Ghi chú |
 |---|---|---|
 | Tấm tiếp điểm pin phẳng + lò xo, loại cho pin AA (tấm khoảng 10 × 10–11 mm, dày ≤ 0.8 mm) | 1 bộ | khe 10.6 × 0.9 mm; khoảng giữa hai mặt tiếp điểm 39.1 mm = pin 34.5 + tấm 0.5 + lò xo nén khoảng 4 mm. **Đo bộ tiếp điểm thật trước khi in**, đổi `CELL_BAY` nếu lò xo khác |
-| Dây điện mềm AWG26–28 | 2 × ~60 mm | từ tai tiếp điểm, theo rãnh trong đế, hàn vào BT1 từ mặt sau bo |
+| Dây điện mềm AWG26–28 | 2 × ~80 mm | từ tai tiếp điểm, theo rãnh trong đế, hàn vào BT1 từ mặt sau bo |
 | Vít tự ren M2 × 6 | 2 | giữ vỏ vào đế, vặn từ mặt dưới |
 | Vít M3 đầu côn + tắc kê | 2 | bắt đế lên tường |
 | Pin CR123A 3 V | 1 | không dùng pin sạc 16340 |
@@ -82,7 +83,11 @@ Thay pin: tháo 2 vít M2 ở mặt dưới, kéo vỏ ra; đế vẫn trên tư
 - **Chiều cao module** lấy 3.35 mm (3.2 mm + dung sai). Nếu module thật cao hơn, đệm ép sẽ chạm: đo rồi sửa `MODULE_H`.
 - **Kích thước tấm tiếp điểm và lò xo** là loại AA phổ thông. Hãng khác có thể không vừa khe hoặc không đủ lực ép.
 - **Khe lắp 0.2 mm** tùy máy in; có thể phải chà nhám hoặc chỉnh `FIT`.
-- **Pin nằm cách module khoảng 7 mm** (như bố trí của bo). Ảnh hưởng tới tầm phủ vẫn **CHƯA KIỂM THỬ** (K-04). Vỏ không có kim loại nào gần ăng-ten.
+- **Pin nằm sát ăng-ten — rủi ro RF lớn nhất của bản này.** Module và ăng-ten ở góc trên bên phải của bo, nên khi pin ở bên phải:
+  - vỏ pin kim loại chỉ cách thân module **1.6 mm** (pin bên trái: khoảng 7 mm);
+  - lò xo tiếp điểm phía trên nằm ngay cạnh vùng ăng-ten, cách khoảng 1.4 mm.
+
+  Espressif khuyên chừa ≥ 15 mm quanh ăng-ten. Tầm phủ có thể giảm rõ rệt: **CHƯA KIỂM THỬ** (K-04). So RSSI/LQI với bo trần ở cùng vị trí trước khi dùng lâu dài. Nếu kém, có hai cách: quay lại pin bên trái (`CELL_RIGHT = False`), hoặc tăng khoảng cách pin–bo (`GAP_CB`, làm vỏ rộng ra).
 - **Nhiệt độ:** khe thông gió chỉ ở góc cảm biến, nên SHT40 đo khí qua khe. Độ trễ khi nhiệt độ phòng đổi và tự sưởi trong vỏ kín **chưa đo** (T-11, T-12, K-08).
 - **Mức bảo vệ:** chỉ dùng trong nhà. Không chống nước, chưa đánh giá cấp IP.
 
