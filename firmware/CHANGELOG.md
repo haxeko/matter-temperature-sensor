@@ -8,10 +8,10 @@ Bump it for every build handed out, and add a section here.
 ## 0.6.6 (2026-12-02)
 
 - Clocks back to the 0.1.0-0.6.0 configuration: RTC slow clock from the 32.768 kHz crystal Y1, BLE
-  low-power clock = system RTC slow clock. With the internal RC + main-crystal BLE LP clock of 0.6.1-0.6.5
-  no commissioning succeeded on the first board: the phone connected over BLE, then nothing (no CHIPoBLE
-  subscribe, no PASE) until it disconnected (reason 0x213). Not proven to be the cause; this is the
-  configuration that commissioned before. The crystal was not the cause of the start-up resets (0.6.5).
+  low-power clock = system RTC slow clock, at the user's request (the crystal was not the cause of the
+  start-up resets fixed in 0.6.5). Commissioning worked with 0.6.1-0.6.4 (user report), so the clock is
+  not why commissioning failed once with 0.6.5; that attempt also ran into the commissioning window
+  closing (decisions D34).
 - 0.6.5 TX-power fix and 0.6.4 radio start delay kept.
 
 ## 0.6.5 (2026-12-02)
