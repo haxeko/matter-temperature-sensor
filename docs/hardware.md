@@ -95,10 +95,10 @@ Firmware chỉ còn cho bo này (`firmware/`, README). Các tham số theo pin C
 | Ngưỡng Warning / Critical | 20 % / 8 % |
 | Ngưỡng Critical theo điện áp | 2500 mV |
 | Điện áp tối thiểu để bật radio | 2200 mV |
-| Power guard: số lần reset sớm được bỏ qua / thời gian chạy coi là ổn định | 5 / 120 s (từ firmware 0.3.0) |
+| Power guard | chỉ ngủ khi pin < 2200 mV lúc khởi động (từ firmware 0.5.1; 0.3.0–0.5.0: thêm quy tắc 5 lần reset sớm / 120 s) |
 | Nhận pin mới (phần trăm được tăng lại) | ≥ 2950 mV và cao hơn lần lưu trước ≥ 50 mV |
 
-Power guard nới cho CR123A vì mô hình không thấy reset nào do nguồn với pin này; trên bo thật đầu tiên (2026-11-30), guard chỉ phản ứng với việc tháo lắp pin và cắm rút mạch nạp khi lắp ráp, cho máy ngủ sâu (LED nháy chậm 3 lần) và làm mất kết nối HomeKit. Giới hạn +8 dBm của công suất phát đến từ giới hạn dòng vào 100 mA của TPS63900.
+Power guard nới cho CR123A vì mô hình không thấy reset nào do nguồn với pin này; trên bo thật đầu tiên (2026-11-30), guard chỉ phản ứng với việc tháo lắp pin và cắm rút mạch nạp khi lắp ráp, cho máy ngủ sâu (LED nháy chậm 3 lần) và làm mất kết nối HomeKit. Ngày 2026-12-02, sau khi đã lắp đủ 4 tụ 100 µF (C2, C3, C21, C22), tháo lắp pin vẫn làm máy ngủ: firmware 0.5.1 bỏ hẳn quy tắc reset sớm, chỉ giữ quy tắc pin < 2.2 V. Giới hạn +8 dBm của công suất phát đến từ giới hạn dòng vào 100 mA của TPS63900.
 
 **Phần trăm pin chỉ mang tính chỉ báo**: điện áp gần như phẳng (khoảng 2.92 V từ vài phần trăm tới quá nửa dung lượng), nên vài mV sai số ADC làm con số lệch hàng chục phần trăm ở nửa trên; nó chỉ có ý nghĩa ở một phần ba cuối. Pin lạnh đọc thấp hơn. Để con số hiển thị không nhảy lên xuống, firmware chỉ cho nó giảm, cần nhiều lần đo xác nhận (nhiều hơn khi lạnh) và gửi theo bậc 10 % (`docs/architecture.md` mục 4.2).
 

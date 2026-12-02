@@ -5,6 +5,17 @@ It is shown as "Firmware" in Apple Home (Matter SoftwareVersionString), by the c
 and in the names of the delivered files (`th_sensor_<board>_<profile>_v<version>_merged.bin`).
 Bump it for every build handed out, and add a section here.
 
+## 0.5.1 (2026-12-02)
+
+- Power guard: the reset-loop rule is off by default (`APP_GUARD_RESET_LOOP=n`). Re-seating the cell,
+  however often, no longer puts the device to deep sleep. On the first board, even with all four
+  100 µF capacitors fitted, re-seating the CR123A still ended in 3 slow blinks and deep sleep: the
+  guard cannot tell a re-seated cell from a brown-out reset, and the power model finds no brown-out
+  with this cell. The guard now sleeps only when the cell reads below 2.2 V at boot
+  (`APP_BOOT_MIN_CELL_MV`); 3 slow blinks therefore mean "battery too low". Early resets are still
+  counted and shown by `status`. `APP_GUARD_RESET_LOOP=y` restores the 0.3.0–0.5.0 rule.
+- Host tests: 48 tests, 303 checks.
+
 ## 0.5.0 (2026-11-30)
 
 The repository keeps only the CR123A board (TH-SENSOR-H2W-123); the firmware no longer supports the

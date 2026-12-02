@@ -56,7 +56,7 @@ Panasonic khuyến nghị diode chặn ngược **và** điện trở bảo vệ
 ## 7. Đo pin
 
 - **Phần trăm pin gần như không dùng được ở nửa trên**: đường xả CR123A phẳng (khoảng 2.92 V từ vài phần trăm tới quá nửa dung lượng), bảng điện áp → phần trăm đọc từ một đồ thị 20 mA. Chỉ mức Warning/Critical ở cuối đời pin có ý nghĩa; các ngưỡng 20 % / 8 % / 2500 mV / 2200 mV là ƯỚC TÍNH (K-05). Pin lạnh đọc thấp hơn.
-- Ngưỡng nhận ra pin mới của power guard (`APP_GUARD_FRESH_CELL_MV` 3000 mV) chưa kiểm với CR123A: nếu pin mới đọc thấp hơn, bộ đếm không tự xóa và phải bấm nút để đánh thức sau khi thay pin.
+- Từ firmware 0.5.1 power guard không còn chặn vòng reset (`APP_GUARD_RESET_LOOP=n`): nếu bo có lỗi phần cứng làm nó reset liên tục khi pin còn tốt (mối hàn, bộ chuyển đổi, supervisor), thiết bị sẽ khởi động lại mãi và làm cạn pin thay vì ngủ. Dấu hiệu: mất kết nối, số "unstable boots" trong `status` tăng dần. Mô hình không thấy vòng reset nào do pin CR123A gây ra (ƯỚC TÍNH).
 - Sai số ADC và dòng rò đầu vào trên cầu chia chưa được đo (T-13).
 - Mỗi lần đo lấy hai mẫu cách nhau 1.5 s và giữ mẫu cao hơn. Cách này lọc được một xung phát đơn lẻ, không lọc được tải kéo dài hơn 1.5 s (commissioning, tìm lại mạng); chưa kiểm trên phần cứng (T-16e).
 

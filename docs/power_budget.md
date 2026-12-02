@@ -70,9 +70,9 @@ Thêm 470 µF không đổi kết quả (bảng 555 µF trong `cr123a_summary.md
 
 | Tình huống | Hệ quả dự kiến | Xử lý trong thiết kế | Trạng thái |
 |---|---|---|---|
-| Pin gần hết, xung TX kéo rail < 2.93 V | supervisor reset, vòng lặp reset | power guard đếm reset trong NVS, sau 5 lần ngủ sâu backoff 5 phút…4 giờ, nút USER đánh thức | logic có unit test; trên bo: guard đã phản ứng đúng khi tháo lắp pin |
+| Pin gần hết, xung TX kéo rail < 2.93 V | supervisor reset, vòng lặp reset | mô hình không thấy trường hợp này với CR123A; từ firmware 0.5.1 guard chỉ đếm (`status`), không ngủ; khi pin xuống < 2.2 V thì quy tắc dưới đây tác động. Bật lại quy tắc cũ: `APP_GUARD_RESET_LOOP=y` | ƯỚC TÍNH |
 | Pin < 2.2 V khi khởi động | radio không chạy được | power guard ngủ sâu, không bật radio | logic có unit test |
-| Tháo lắp pin / cắm rút mạch nạp nhiều lần | guard tưởng là sụt áp | 5 lần được bỏ qua, ổn định sau 120 s (firmware 0.3.0) | đã thấy trên bo thật với 0.2.0, sửa ở 0.3.0 |
+| Tháo lắp pin / cắm rút mạch nạp nhiều lần | guard tưởng là sụt áp | 0.3.0: bỏ qua 5 lần; 0.5.1: không còn ngủ vì reset sớm | 0.2.0 và 0.3.0+ (kể cả khi đã đủ 4 tụ 100 µF) vẫn ngủ trên bo thật; sửa ở 0.5.1, chưa thử trên bo |
 | Chập mạch trên bo | dòng lớn từ pin | F1 ngắt, tự phục hồi; không bảo vệ đoạn dây từ pin tới bo | CHƯA KIỂM THỬ (K-02) |
 | Lắp ngược pin | — | P-MOSFET chặn | CHƯA KIỂM THỬ (T-03) |
 | Nguồn ngoài và pin cùng lúc | nguồn ngoài nạp ngược vào pin | quy trình: luôn tháo pin trước; J1 không có chân nguồn | quy trình, không có rào cản phần cứng |

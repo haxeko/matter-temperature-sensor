@@ -20,8 +20,8 @@
  *      alone is what a worn cell shows after resting, and a high reading alone
  *      is what a new but cold cell shows on every boot of a brown-out loop.
  *   3. Cell below boot_min_mv: count an attempt and sleep (backoff).
- *   4. free_boots or more attempts did not reach "stable" and this is not the
- *      wake from a guard sleep: sleep (backoff). The first free_boots - 1
+ *   4. Only with loop_check: free_boots or more attempts did not reach
+ *      "stable" and this is not the wake from a guard sleep: sleep (backoff). The first free_boots - 1
  *      early resets run normally: re-seating the cell, a reset button or a
  *      programmer reset look exactly like a supervisor reset.
  *   5. Otherwise run, counting this boot as an attempt until marked stable.
@@ -53,6 +53,7 @@ typedef struct {
     uint16_t boot_min_mv;
     uint16_t fresh_mv;     /* readings at or above this are in the new-cell range */
     uint16_t recovery_mv;  /* ... and must exceed the last attempt by this much */
+    bool loop_check;       /* rule 4 on; off: early resets are only counted */
     uint8_t free_boots;    /* attempts allowed before rule 4 backs off (>= 1) */
     uint32_t backoff_min_s;
     uint32_t backoff_max_s;

@@ -5,7 +5,7 @@
  * A cell near end of life, or a cold one, could power the idle chip but
  * collapse during radio bursts (the reason this guard was written: the coin
  * cell of the earlier boards; with the CR123A the power model finds no such
- * case, so the guard is relaxed, APP_GUARD_FREE_BOOTS). The TPS3839 supervisor then resets the module
+ * case, so from 0.5.1 the guard only acts on a low reading, APP_GUARD_RESET_LOOP). The TPS3839 supervisor then resets the module
  * through EN, which is a full power-on reset (RTC memory is lost, the reset
  * reason reads "power-on"), so the guard keeps its state in NVS. Unstable or
  * low-battery boots back off with exponentially growing deep sleep (timer, or

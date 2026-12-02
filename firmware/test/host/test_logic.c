@@ -203,7 +203,7 @@ static void test_backoff_for_attempt(void)
 
 /* ----------------------------------------------------------------- boot guard */
 
-static const gp_config_t k_gp = {.boot_min_mv = 2400, .fresh_mv = 3000, .recovery_mv = 50, .free_boots = 2,
+static const gp_config_t k_gp = {.boot_min_mv = 2400, .fresh_mv = 3000, .recovery_mv = 50, .loop_check = true, .free_boots = 2,
                                  .backoff_min_s = 300, .backoff_max_s = 14400};
 
 static void test_guard_normal_boots(void)
@@ -312,6 +312,30 @@ static void test_guard_new_cells_clear(void)
     CHECK_EQ_INT(d.action, GP_RUN);
 }
 
+/* Firmware 0.5.1 default (APP_GUARD_RESET_LOOP off): re-seating the cell any
+ * number of times never sleeps; only a low reading does. */
+static void test_guard_loop_check_off(void)
+{
+    gp_config_t cfg = k_gp;
+    cfg.loop_check = false;
+    gp_state_t st = {.unstable_boots = 9, .last_best_mv = 2950};   /* count left by 0.3.0-0.5.0 */
+    int slept = 0;
+    for (int i = 0; i < 300; i++) {
+        slept += gp_decide(&st, &cfg, GP_RESET_POWER_ON, true, 2950).action != GP_RUN;
+    }
+    CHECK_EQ_INT(slept, 0);
+    CHECK_EQ_INT(st.unstable_boots, 255);        /* still counted (saturating), shown by status */
+    CHECK_EQ_INT(gp_decide(&st, &cfg, GP_RESET_FAULT, true, 2950).action, GP_RUN);
+    CHECK_EQ_INT(gp_decide(&st, &cfg, GP_RESET_POWER_ON, false, 0).action, GP_RUN);
+    CHECK(gp_mark_stable(&st));
+    gp_decision_t d = gp_decide(&st, &cfg, GP_RESET_POWER_ON, true, 2100);     /* below 2400 */
+    CHECK_EQ_INT(d.action, GP_SLEEP_LOW_BATTERY);
+    CHECK_EQ_INT(d.sleep_s, 300);
+    d = gp_decide(&st, &cfg, GP_RESET_SLEEP_WAKE, true, 2100);                 /* USER button, still low */
+    CHECK_EQ_INT(d.action, GP_SLEEP_LOW_BATTERY);
+    CHECK_EQ_INT(gp_decide(&st, &cfg, GP_RESET_POWER_ON, true, 3050).action, GP_RUN);  /* new cell */
+}
+
 static void test_guard_low_battery(void)
 {
     gp_state_t st = {0};
@@ -392,6 +416,7 @@ void test_backoff_all(void)
     run_test("guard: one early reset is free", test_guard_one_early_reset_is_free);
     run_test("guard: brown-out loop backs off", test_guard_brownout_loop_backs_off);
     run_test("guard: new cell / rebound / restart", test_guard_new_cells_clear);
+    run_test("guard: reset-loop rule off (0.5.1)", test_guard_loop_check_off);
     run_test("guard: low battery backoff", test_guard_low_battery);
     run_test("guard: no cell reading", test_guard_without_reading);
 }

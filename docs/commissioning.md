@@ -69,7 +69,7 @@ Thêm lớp phủ `firmware/sdkconfig.defaults.prod` khi build (sau `sdkconfig.d
 | Điện thoại không thấy thiết bị qua BLE | cửa sổ đã đóng sau 180 s → nhấn 3 lần (nếu thiết bị vừa bị xóa khỏi ứng dụng, nó sẽ tự khởi động lại rồi mới quảng bá BLE); thiết bị đã có fabric → chỉ quảng bá DNS-SD, hãy dùng controller đã ghép để chia sẻ |
 | Ghép dừng ở bước Thread | border router, dataset đúng, khoảng cách tới border router |
 | Thiết bị khởi động lại trong lúc ghép | pin yếu, dây pin lỏng hoặc tiếp xúc đế kém; thử pin mới hoặc nguồn bench (đã tháo pin) |
-| LED nháy chậm 3 lần rồi thiết bị "chết" sau khi tháo lắp pin, cắm rút mạch nạp hay reset nhiều lần | bảo vệ khởi động (power guard): hơn 5 lần khởi động liên tiếp mà lần nào cũng chạy chưa tới 120 s, hoặc pin < 2.2 V lúc khởi động, làm thiết bị ngủ sâu 5 phút … 4 giờ. Nhấn USER để đánh thức; pin không nhất thiết yếu. Profile `debug` tắt cơ chế này |
+| LED nháy chậm 3 lần rồi thiết bị "chết" | firmware 0.5.1 trở lên: pin đo được < 2.2 V lúc khởi động (kể cả khi nhấn USER để đánh thức), thiết bị ngủ sâu 5 phút … 4 giờ: đo pin ở TP VBAT, thay pin. Firmware 0.3.0–0.5.0: thêm trường hợp hơn 5 lần khởi động liên tiếp (tháo lắp pin, cắm rút mạch nạp) mà lần nào cũng chạy chưa tới 120 s; nạp 0.5.1. Profile `debug` tắt power guard |
 | Thiết bị không lên lại sau khi reset (chập TP6) | đo điện áp pin ở TP VBAT; dưới 2.2 V thì guard không bật radio: thay CR123A mới |
 | Giá trị nhiệt/ẩm là null | cảm biến lỗi ≥ 3 lần liên tiếp; xem `status` trên console |
 | Sau khi mất border router thiết bị không báo cáo | firmware tự gắn lại Thread với backoff của OpenThread; không tự factory reset và không tự mở BLE |

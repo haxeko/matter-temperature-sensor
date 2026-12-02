@@ -43,7 +43,8 @@ guard: normal boots and stable mark              ok
 guard: one early reset is free                   ok
 guard: brown-out loop backs off                  ok
 guard: new cell / rebound / restart              ok
+guard: reset-loop rule off (0.5.1)               ok
 guard: low battery backoff                       ok
 guard: no cell reading                           ok
 
-294 checks, 0 failures
+303 checks, 0 failures

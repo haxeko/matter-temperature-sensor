@@ -147,9 +147,21 @@ menu "TH sensor application"
             ESTIMATE. A CR123A at 2.2 V under the boot load has about 1 % left
             (Panasonic 20 mA curve); the converter runs down to 1.8 V.
 
+    config APP_GUARD_RESET_LOOP
+        bool "Also back off after repeated early resets"
+        depends on APP_POWER_GUARD_ENABLE
+        default n
+        help
+            Off (firmware 0.5.1): the guard only sleeps when the cell reads
+            below APP_BOOT_MIN_CELL_MV. On the CR123A board the early resets it
+            reacted to were the cell being re-seated, not brown-outs (the power
+            model finds none with this cell). Early resets are still counted
+            and shown by the console command "status". On: the rule of
+            firmware 0.3.0-0.5.0 (APP_GUARD_FREE_BOOTS).
+
     config APP_GUARD_FREE_BOOTS
         int "Boots that may fail to reach 'stable' before the guard backs off"
-        depends on APP_POWER_GUARD_ENABLE
+        depends on APP_GUARD_RESET_LOOP
         range 1 5
         default 5
         help

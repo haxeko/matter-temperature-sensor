@@ -132,7 +132,7 @@ J1 là 6 pad trần ở mặt sau (2 × 3, bước 2.54 mm; nhìn từ mặt sau
 | Giữ ≥ 10 s rồi thả | factory reset (fabric, Thread, cấu hình app; không xoá dữ liệu factory, phần trăm pin và bộ đếm của power guard) | sáng liên tục khi đủ 10 s, 8 nháy khi chấp nhận |
 | Giữ ≥ 60 s | coi là kẹt nút, không reset | tắt |
 
-**3 nháy chậm rồi tắt hẳn** ngay sau khi lắp pin hoặc reset: power guard cho máy ngủ sâu 5 phút … 4 giờ, vì máy đã khởi động lại 6 lần liên tiếp mà chưa chạy ổn định được 2 phút, hoặc vì pin < 2.2 V. **Nhấn nhanh USER để đánh thức ngay**; đừng giữ nút trong lúc máy ngủ hay lúc lắp pin (GPIO9 cũng là chân BOOT). Không có nút RST: reset bằng cách chập TP6 (EN) xuống GND.
+**3 nháy chậm rồi tắt hẳn** ngay sau khi lắp pin hoặc reset: power guard cho máy ngủ sâu 5 phút … 4 giờ vì pin đo được < 2.2 V lúc khởi động: thay pin. Từ firmware 0.5.1 tháo lắp pin bao nhiêu lần cũng không làm máy ngủ (0.3.0–0.5.0: ngủ sau 6 lần khởi động liên tiếp chưa chạy được 2 phút). **Nhấn nhanh USER để đánh thức**; đừng giữ nút trong lúc máy ngủ hay lúc lắp pin (GPIO9 cũng là chân BOOT). Không có nút RST: reset bằng cách chập TP6 (EN) xuống GND.
 
 Chi tiết: `docs/architecture.md` mục 4.4–4.5.
 

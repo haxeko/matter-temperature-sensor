@@ -28,7 +28,7 @@ gp_decision_t gp_decide(gp_state_t *st, const gp_config_t *cfg, gp_reset_t reset
         d.sleep_s = backoff_for_attempt(cfg->backoff_min_s, cfg->backoff_max_s, st->unstable_boots);
         return d;
     }
-    if (st->unstable_boots >= free_boots && reset != GP_RESET_SLEEP_WAKE) {
+    if (cfg->loop_check && st->unstable_boots >= free_boots && reset != GP_RESET_SLEEP_WAKE) {
         d.action = GP_SLEEP_UNSTABLE;
         d.sleep_s = backoff_for_attempt(cfg->backoff_min_s, cfg->backoff_max_s,
                                         (uint32_t)st->unstable_boots - free_boots + 1u);

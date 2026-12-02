@@ -207,3 +207,12 @@ Người dùng chọn sửa bốn lỗi trong bản đánh giá mã nguồn ("m�
 - **Giữ lại**: `gen_pcb.py` (thư viện hàm mà `gen_pcb_wroom123.py` dùng), `power_model.py` (`cr123a_study.py` import mô hình bộ chuyển đổi và tải từ đó) và các nhánh mã của bo cũ trong `design.py` (`design.py` từ chối mọi `TH_VARIANT` khác `wroom123`). Lý do: máy làm việc không có KiCad nên không chạy lại được chuỗi sinh file để kiểm việc xoá các nhánh đó; `design.py` vẫn import được và sinh netlist khớp `board_pins.h`.
 - **Không đổi**: schematic, board, Gerber, BOM, CPL của H2W-123.
 - **Khôi phục**: mọi file đã xoá vẫn nằm trong lịch sử git, commit `18446f7` trở về trước.
+
+## D29. Power guard chỉ còn quy tắc pin yếu (firmware 0.5.1, 2026-12-02)
+
+- **Báo cáo của người dùng**: "Đã lắp đủ 4 tụ 100uf nhưng tháo pin ra lắp lại vẫn bị ngủ. Bấm nút đèn nháy 3 lần".
+- **Lý do**: guard không phân biệt được lắp lại pin với reset do sụt áp (cả hai là reset "power-on"); tụ không thay đổi điều đó. Bộ đếm chỉ xoá sau 120 s chạy liên tục, nên vài lần tháo lắp trong lúc lắp ráp/thử đủ làm máy ngủ ở mỗi lần lắp pin sau đó. Mô hình CR123A không thấy vòng reset nào do pin (D24).
+- **Quyết định**: `APP_GUARD_RESET_LOOP` mặc định tắt; guard chỉ ngủ khi pin đo < 2200 mV lúc khởi động. Bộ đếm reset sớm vẫn ghi và hiện trong `status` để chẩn đoán. Từ nay 3 nháy chậm chỉ có nghĩa "pin yếu".
+- **Đánh đổi**: một lỗi phần cứng gây reset liên tục sẽ không bị chặn và làm cạn pin (`docs/limitations.md` mục 7).
+- **Chưa xác minh**: chưa đọc được log của bo. Khi nhấn nút đánh thức, quy tắc bộ đếm không áp dụng (mọi bản firmware), nên 3 nháy chậm ngay sau khi nhấn nút chỉ có thể do số đo pin < 2.2 V, hoặc do máy chạy rồi reset lại trước 120 s; cũng có thể đó là 3 nháy nhanh (cửa sổ ghép mở) chứ không phải nháy chậm. Nếu 0.5.1 vẫn nháy chậm 3 lần thì nguyên nhân là số đo pin.
+

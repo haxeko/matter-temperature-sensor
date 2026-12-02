@@ -148,7 +148,13 @@ void power_guard_check(bool have_mv, uint32_t best_cell_mv)
         .boot_min_mv = CONFIG_APP_BOOT_MIN_CELL_MV,
         .fresh_mv = CONFIG_APP_GUARD_FRESH_CELL_MV,
         .recovery_mv = CONFIG_APP_GUARD_NEW_CELL_RISE_MV,
+#if CONFIG_APP_GUARD_RESET_LOOP
+        .loop_check = true,
         .free_boots = CONFIG_APP_GUARD_FREE_BOOTS,
+#else
+        .loop_check = false,
+        .free_boots = 1,
+#endif
         .backoff_min_s = CONFIG_APP_GUARD_BACKOFF_MIN_S,
         .backoff_max_s = CONFIG_APP_GUARD_BACKOFF_MAX_S,
     };
