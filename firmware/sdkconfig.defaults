@@ -32,7 +32,6 @@ CONFIG_BT_LE_DFT_TX_POWER_LEVEL_P3=y
 # BLE low-power clock from the main crystal, also as in icd_app. Y1 may stay fitted.
 CONFIG_RTC_CLK_SRC_INT_RC=y
 CONFIG_BT_LE_LP_CLK_SRC_MAIN_XTAL=y
-CONFIG_BT_LE_LP_CLK_SRC_DEFAULT=y
 
 # OpenThread: minimal end device (MTD), no CLI
 CONFIG_OPENTHREAD_ENABLED=y
