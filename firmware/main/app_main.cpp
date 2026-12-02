@@ -22,6 +22,7 @@
 #include "battery.h"
 #include "board.h"
 #include "maint_console.h"
+#include "esp_app_desc.h"
 #include "matter_bridge.h"
 #include "power_guard.h"
 #include "sht40.h"
@@ -72,6 +73,10 @@ extern "C" void app_main(void)
         app_config_defaults(&cfg);
     }
     board_led_set_enabled(cfg.led_enabled);
+#if CONFIG_APP_BOOT_BLINK
+    board_led_blink_blocking(1, 60, 0);         /* diagnostics: one blink per boot */
+    ESP_LOGI(TAG, "firmware %s, boot blink", esp_app_get_description()->version);
+#endif
 
     configure_power_management();
 

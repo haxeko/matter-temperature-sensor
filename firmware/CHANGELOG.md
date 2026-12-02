@@ -5,6 +5,16 @@ It is shown as "Firmware" in Apple Home (Matter SoftwareVersionString), by the c
 and in the names of the delivered files (`th_sensor_<board>_<profile>_v<version>_merged.bin`).
 Bump it for every build handed out, and add a section here.
 
+## 0.6.3 (2026-12-02)
+
+- Diagnostic overlay `sdkconfig.defaults.uartlog` (on top of `battery`): console and all logs (ROM,
+  bootloader, application, Matter, OpenThread NOTE) on UART0, 115200 8N1, readable with a USB-TTL
+  adapter on J1 pin 1 + GND. Power guard and light sleep as in the field build.
+- `APP_BOOT_BLINK` (default off, on in `uartlog`): one LED blink at every boot, so a reset loop is
+  visible without tools.
+- Each battery reading is logged at INFO (VBAT, estimate, published %, level).
+- Battery and debug builds behave as 0.6.2.
+
 ## 0.6.2 (2026-12-02)
 
 - Console command `xtal32k` for bring-up of the 32.768 kHz crystal Y1 (docs/test_plan.md T-09): starts

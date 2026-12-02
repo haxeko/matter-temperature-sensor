@@ -138,6 +138,14 @@ menu "TH sensor application"
         help
             4 with the default 6 h battery interval: one day.
 
+    config APP_BOOT_BLINK
+        bool "Blink the LED once at every boot (diagnostics)"
+        default n
+        help
+            One 60 ms blink right after board init, before the power guard,
+            on every start, so a reset loop is visible without any tool.
+            Set by the uartlog overlay.
+
     config APP_POWER_GUARD_ENABLE
         bool "Brown-out / low-battery boot guard"
         default y

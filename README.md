@@ -75,7 +75,7 @@ docs/                        tài liệu thiết kế (danh sách bên dưới),
 
 ### Phiên bản firmware
 
-Số phiên bản nằm ở một chỗ duy nhất: `PROJECT_VER` / `PROJECT_VER_NUMBER` trong `firmware/CMakeLists.txt` (hiện 0.6.2 / 602). Nó hiện trong app Home ở mục "Firmware" (Matter SoftwareVersionString), trong lệnh console `status`, và trong tên file giao cho người dùng (`th_sensor_h2w123_<profile>_v<phiên bản>_merged.bin`). Tăng số cho mỗi bản build đưa ra ngoài (`PROJECT_VER_NUMBER` = major × 10000 + minor × 100 + patch, luôn tăng) và ghi vào `firmware/CHANGELOG.md`.
+Số phiên bản nằm ở một chỗ duy nhất: `PROJECT_VER` / `PROJECT_VER_NUMBER` trong `firmware/CMakeLists.txt` (hiện 0.6.3 / 603). Nó hiện trong app Home ở mục "Firmware" (Matter SoftwareVersionString), trong lệnh console `status`, và trong tên file giao cho người dùng (`th_sensor_h2w123_<profile>_v<phiên bản>_merged.bin`). Tăng số cho mỗi bản build đưa ra ngoài (`PROJECT_VER_NUMBER` = major × 10000 + minor × 100 + patch, luôn tăng) và ghi vào `firmware/CHANGELOG.md`.
 
 ### Khóa phiên bản
 
@@ -111,6 +111,7 @@ idf.py -B build_$P -D SDKCONFIG=build_$P/sdkconfig \
 |---|---|---|
 | `battery` | dùng hằng ngày | log WARN, power guard bật |
 | `debug` | bring-up, tìm lỗi | log INFO, power guard tắt |
+| `battery` + `uartlog` | chẩn đoán bằng mạch USB-TTL | như `battery`, nhưng log INFO và console ra UART0 (J1 chân 1, 115200), LED nháy 1 lần mỗi lần khởi động |
 | `prod` (lớp phủ thêm sau `battery`) | sản xuất, cần dữ liệu factory riêng từng máy | build được; chạy CHƯA KIỂM THỬ — `docs/commissioning.md` mục 5 |
 
 Build không chọn profile (`idf.py build`, chỉ `sdkconfig.defaults`) cho ra cấu hình giống `battery`. Các tham số theo pin CR123A (bảng phần trăm, ngưỡng, power guard) là mặc định trong `firmware/main/Kconfig.projbuild` (`docs/hardware.md` mục 7).

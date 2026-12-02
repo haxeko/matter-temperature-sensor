@@ -338,6 +338,8 @@ static void apply_battery(const battery_reading_t *reading, esp_err_t err)
         pub.percent_half = half;
         pub.charge_level = (uint8_t)level;
         pub.replacement_needed = (level != BAT_LEVEL_OK);
+        ESP_LOGI(TAG, "battery: VBAT %u mV, estimate %u.%u %%, published %u %%, level %d", pack.best_mv,
+                 s_batt.pct.half / 2, (s_batt.pct.half % 2) * 5, half / 2, level);
         if (level != prev) {
             ESP_LOGW(TAG, "battery level %d -> %d (VBAT %u mV, estimate %u.%u %%)", prev, level, pack.cell_mv[0],
                      s_batt.pct.half / 2, (s_batt.pct.half % 2) * 5);
