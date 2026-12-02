@@ -66,6 +66,7 @@ hardware/
                              gen_reports.py, gen_production.py
   wroom123/                  kicad/, production/ (Gerber, BOM/CPL JLC), reports/ (ERC, DRC), renders/
   analysis/                  cr123a_study.py (+ power_model.py: mô hình bộ chuyển đổi và tải dùng chung)
+  enclosure/                 vỏ treo tường in 3D (đế + vỏ, STEP/STL, CadQuery), pin CR123A đứng cạnh mạch
 tools/                       check_pinmap.py, jlc_lookup.py
 docs/                        tài liệu thiết kế (danh sách bên dưới), docs/reports/
 ```
@@ -190,6 +191,7 @@ Bring-up, đo dòng và tiêu chí đạt: `docs/test_plan.md`, `docs/hardware.m
 | `docs/sources.md` | datasheet, tài liệu và phiên bản công cụ đã dùng |
 | `docs/reports/` | review firmware, báo cáo build, kết quả unit test |
 | `hardware/wroom123/reports/` | ERC, DRC, routing log |
+| `hardware/enclosure/README.md` | vỏ in 3D: kích thước, vật tư, cách in và lắp (chưa in thử) |
 
 ## Giấy phép
 
