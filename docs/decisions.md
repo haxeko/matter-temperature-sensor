@@ -248,3 +248,10 @@ Người dùng chọn sửa bốn lỗi trong bản đánh giá mã nguồn ("m�
 - **Thay cho các giả thuyết trước**: thạch anh 32 kHz (D31), đế pin, F1, tụ C2 đều không phải nguyên nhân. Thời gian chờ ở D32 vẫn giữ.
 - **Chưa xác minh trên bo.**
 
+## D34. Trả đồng hồ về thạch anh 32 kHz (firmware 0.6.6, 2026-12-02)
+
+- **Quan sát**: với 0.6.5 (và chưa có lần ghép mới nào thành công từ 0.6.1), người dùng báo "không ghép nối matter được". Log uartlog: điện thoại kết nối BLE (`BLE GAP connection established`), nhưng không có bước Matter nào sau đó (không có đăng ký CHIPoBLE, không PASE); khoảng 16 s sau điện thoại ngắt (`reason 0x213`), kết nối lại, rồi cửa sổ ghép hết giờ.
+- **Thay đổi duy nhất đụng tới BLE giữa bản ghép được (0.6.0) và các bản sau**: 0.6.1 đổi RTC slow clock sang RC trong chip và BLE LP clock sang thạch anh chính (theo icd_app).
+- **Quyết định**: trả về cấu hình của 0.1.0–0.6.0 (`CONFIG_RTC_CLK_SRC_EXT_CRYS=y`, `CONFIG_BT_LE_LP_CLK_SRC_DEFAULT=y`). Người dùng cũng đã chỉ ra thạch anh không phải nguyên nhân lỗi khởi động (D33). D31 (đổi sang RC) được thay bằng mục này.
+- **Chưa xác minh** rằng đồng hồ là nguyên nhân lỗi ghép; nếu 0.6.6 vẫn không ghép được, cần log của lần ghép đó.
+

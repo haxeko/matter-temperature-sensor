@@ -5,6 +5,15 @@ It is shown as "Firmware" in Apple Home (Matter SoftwareVersionString), by the c
 and in the names of the delivered files (`th_sensor_<board>_<profile>_v<version>_merged.bin`).
 Bump it for every build handed out, and add a section here.
 
+## 0.6.6 (2026-12-02)
+
+- Clocks back to the 0.1.0-0.6.0 configuration: RTC slow clock from the 32.768 kHz crystal Y1, BLE
+  low-power clock = system RTC slow clock. With the internal RC + main-crystal BLE LP clock of 0.6.1-0.6.5
+  no commissioning succeeded on the first board: the phone connected over BLE, then nothing (no CHIPoBLE
+  subscribe, no PASE) until it disconnected (reason 0x213). Not proven to be the cause; this is the
+  configuration that commissioned before. The crystal was not the cause of the start-up resets (0.6.5).
+- 0.6.5 TX-power fix and 0.6.4 radio start delay kept.
+
 ## 0.6.5 (2026-12-02)
 
 - **Root cause of "commissioned device does not start on the cell"**: the 802.15.4 driver initialises

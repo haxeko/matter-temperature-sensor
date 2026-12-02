@@ -24,14 +24,17 @@ CONFIG_BT_LE_SLEEP_ENABLE=y
 # Deviation: BLE default TX power +9 dBm -> +3 dBm. Commissioning happens next
 # to the phone; +9 dBm (~55 mA) is close to the 100 mA power-path limit.
 CONFIG_BT_LE_DFT_TX_POWER_LEVEL_P3=y
-# RTC slow clock: internal RC, as in the esp-matter icd_app example (firmware
-# 0.6.1; 0.1.0-0.6.0 used the Y1 crystal). ESP32-H2 has no XTAL32K watchdog
-# (SOC_XT_WDT_SUPPORTED is not set), so a 32 kHz crystal that stops in light
-# sleep leaves the chip asleep for ever: no Thread poll, no timer wake-up. The
-# load capacitors of Y1 (C27/C28) were never tuned (docs/test_plan.md T-09).
-# BLE low-power clock from the main crystal, also as in icd_app. Y1 may stay fitted.
-CONFIG_RTC_CLK_SRC_INT_RC=y
-CONFIG_BT_LE_LP_CLK_SRC_MAIN_XTAL=y
+# Deviation: 32.768 kHz crystal Y1 for the RTC slow clock and, through the
+# "system RTC slow clock" choice, the BLE low-power clock: the configuration
+# of firmware 0.1.0-0.6.0, with which commissioning worked on the first board.
+# 0.6.1-0.6.5 used the internal RC + main-crystal BLE LP clock of icd_app; with
+# it no commissioning succeeded on that board (BLE connected, no CHIPoBLE
+# subscribe, docs/decisions.md D34). The crystal was not the cause of the
+# start-up resets (D33). ESP32-H2 has no XTAL32K watchdog: if Y1 does not start
+# at boot IDF falls back to the RC (logged by app_main); Y1's load capacitors
+# are still untuned (T-09, console command xtal32k).
+CONFIG_RTC_CLK_SRC_EXT_CRYS=y
+CONFIG_BT_LE_LP_CLK_SRC_DEFAULT=y
 
 # OpenThread: minimal end device (MTD), no CLI
 CONFIG_OPENTHREAD_ENABLED=y
