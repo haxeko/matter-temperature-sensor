@@ -1,0 +1,8 @@
+# Diagnostic overlay "nosleep" (firmware 0.6.3): no automatic light sleep.
+# Apply after battery + uartlog:
+#   SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.battery;sdkconfig.defaults.uartlog;sdkconfig.defaults.nosleep"
+# The chip stays awake between Thread polls (several mA: a CR123A lasts days,
+# not years). Only to tell a light-sleep fault from anything else: if the
+# device keeps working with this build but stops with plain uartlog, the
+# fault is in light sleep.
+CONFIG_FREERTOS_USE_TICKLESS_IDLE=n

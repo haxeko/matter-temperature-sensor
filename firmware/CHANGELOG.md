@@ -13,6 +13,9 @@ Bump it for every build handed out, and add a section here.
 - `APP_BOOT_BLINK` (default off, on in `uartlog`): one LED blink at every boot, so a reset loop is
   visible without tools.
 - Each battery reading is logged at INFO (VBAT, estimate, published %, level).
+- Diagnostic overlay `sdkconfig.defaults.nosleep` (after `uartlog`): no automatic light sleep, to tell a
+  light-sleep fault from anything else (the failure seen on the first board only appears once the device
+  is commissioned, i.e. once it runs Thread as a sleepy end device).
 - Battery and debug builds behave as 0.6.2.
 
 ## 0.6.2 (2026-12-02)
