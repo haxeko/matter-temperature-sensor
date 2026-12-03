@@ -51,8 +51,8 @@ elif VARIANT == "wroom":
 else:
     PROJECT = "th_sensor_h2w123"
     TITLE = "TH-SENSOR-H2W-123 thermo-hygrometer (ESP32-H2-WROOM-02C module, CR123A cell)"
-    REV = "A"
-    DATE = "2026-11-11"
+    REV = "B"
+    DATE = "2026-12-03"
     HW_DIR = _os.path.join(_HW, "wroom123")         # hardware/wroom123/kicad, hardware/wroom123/production, ...
     BOARD_NAME = "TH-SENSOR-H2W-123"
 
@@ -127,6 +127,7 @@ SRC = {
     "10u": ("C19702", "Samsung", "CL10A106KP8NNNC"),
     "22u_0805": ("C45783", "Samsung", "CL21A226MAQNNNE"),
     "100u_1206": ("C15008", "Samsung", "CL31A107MQHNNNE"),
+    "47u_0805": ("C16780", "Samsung", "CL21A476MQYNNNE"),
     "22n": ("C21122", "Samsung", "CL10B223KB8NNNC"),
     "18p": ("C1647", "Samsung", "CL10C180JB8NNNC"),
     "AO3401A": ("C15127", "Alpha & Omega", "AO3401A"),
@@ -197,10 +198,17 @@ part("Q1", "th_sensor:AO3401A", "AO3401A", FP_SOT23, {"1": "GND", "2": "VIN", "3
      desc="Reverse-polarity P-MOSFET (body diode forward, Vgs = -Vcell)")
 part("C1", "Device:C", "10uF", FP_C0603, {"1": "VIN", "2": "GND"}, src="10u",
      spec="10V X5R 0603", desc="TPS63900 input cap, next to VIN")
-part("C2", "Device:C", "100uF", FP_C1206, {"1": "VIN", "2": "GND"}, src="100u_1206",
-     spec="6.3V X5R 1206", desc="Input buffer (coin cell pulse support)")
-part("C3", "Device:C", "100uF", FP_C1206, {"1": "VIN", "2": "GND"}, src="100u_1206",
-     spec="6.3V X5R 1206", desc="Input buffer (coin cell pulse support)")
+if CR123:
+    # Rev B (user, 2026-12-03): one 47 uF 0805 instead of 2 x 100 uF 1206. With the 100 mA input current limit the
+    # converter carries the radio bursts at +5 / +8 dBm for the whole cell life without help from the buffers
+    # (docs/decisions.md D36); TPS63900 SLVSET3D asks for >= 5 uF effective at the input.
+    part("C2", "Device:C", "47uF", FP_C0805, {"1": "VIN", "2": "GND"}, src="47u_0805",
+         spec="6.3V X5R 0805", desc="Input buffer next to the cell side of the converter")
+else:
+    part("C2", "Device:C", "100uF", FP_C1206, {"1": "VIN", "2": "GND"}, src="100u_1206",
+         spec="6.3V X5R 1206", desc="Input buffer (coin cell pulse support)")
+    part("C3", "Device:C", "100uF", FP_C1206, {"1": "VIN", "2": "GND"}, src="100u_1206",
+         spec="6.3V X5R 1206", desc="Input buffer (coin cell pulse support)")
 if CR123:
     pass    # no C5: the CR123A carries the radio bursts itself (power model, docs/hardware.md)
 elif VARIANT == "wroom":
@@ -241,10 +249,16 @@ part("C4", "Device:C", "22uF", FP_C0805, {"1": "VOUT", "2": "GND"}, src="22u_080
 
 
 # ------------------------------------------------------------------ 3V3 rail, supervisor, reset
-part("C21", "Device:C", "100uF", FP_C1206, {"1": "VOUT", "2": "GND"}, src="100u_1206",
-     spec="6.3V X5R 1206", desc="Rail bulk")
-part("C22", "Device:C", "100uF", FP_C1206, {"1": "VOUT", "2": "GND"}, src="100u_1206",
-     spec="6.3V X5R 1206", desc="Rail bulk")
+if CR123:
+    # Rev B: one 47 uF 0805 instead of 2 x 100 uF 1206 (D36): C4 + C21 ~ 25 uF effective at 3.3 V, above the
+    # 10 uF minimum of SLVSET3D; the module's TX bursts are carried by the converter, not by this capacitor.
+    part("C21", "Device:C", "47uF", FP_C0805, {"1": "VOUT", "2": "GND"}, src="47u_0805",
+         spec="6.3V X5R 0805", desc="Rail bulk")
+else:
+    part("C21", "Device:C", "100uF", FP_C1206, {"1": "VOUT", "2": "GND"}, src="100u_1206",
+         spec="6.3V X5R 1206", desc="Rail bulk")
+    part("C22", "Device:C", "100uF", FP_C1206, {"1": "VOUT", "2": "GND"}, src="100u_1206",
+         spec="6.3V X5R 1206", desc="Rail bulk")
 part("R21", "Device:R", "0R", FP_R0805, {"1": "VOUT", "2": "+3V3"}, src="0R_0805",
      desc="Load current-measurement link (module, sensor, LED, supervisor)")
 part("U3", "Power_Supervisor:TPS3839DBZ", "TPS3839K33DBZR", FP_SOT23, {"3": "+3V3", "1": "GND", "2": "nRST"},

@@ -1,6 +1,6 @@
-# Manufacturing blockers and open checks (Rev A)
+# Manufacturing blockers and open checks (Rev B)
 
-Status from the JLC parts snapshot taken 2026-11-27 14:39 UTC (`jlc_parts_snapshot.jsonl`).
+Status from the JLC parts snapshot taken 2026-12-03 16:05 UTC (`jlc_parts_snapshot.jsonl`).
 Nothing here has been ordered. Re-run `tools/jlc_lookup.py` and this script before ordering.
 
 ## Blocking
@@ -9,7 +9,7 @@ Nothing here has been ordered. Re-run `tools/jlc_lookup.py` and this script befo
 
 ## Low stock (< 1000 at snapshot time)
 
-- U3 (TPS3839K33DBZR, C96333): 385 pcs
+- U3 (TPS3839K33DBZR, C96333): 245 pcs
 
 ## Extended parts (each adds JLC's extended-part setup fee)
 
@@ -25,12 +25,12 @@ Nothing here has been ordered. Re-run `tools/jlc_lookup.py` and this script befo
 ## Checks that need a person
 
 - Placement preview: every line of `orientation_check.md` (LED, ICs, MOSFETs).
-- The cell is NOT on this board. BT1 is two plated 1.0 mm holes on the left edge for the wires from a CR123A holder mounted beside the board: square pad = + (marked '+' on both sides), round pad = -. No holder is in the BOM/CPL; the user chooses and wires it (docs/hardware.md).
+- The cell is NOT on this board. BT1 is two plated 1.0 mm holes at the right edge for the wires from a CR123A holder mounted beside the board: square pad = + (marked '+' on both sides), round pad = -. No holder is in the BOM/CPL; the user chooses and wires it (docs/hardware.md).
 - No bulk capacitor C5 on this board (the CR123A supplies the radio bursts); F1 (resettable fuse) is not polarised.
 - J1 is not fitted / not in the BOM (debug pads only, on the back).
 - Test pads TP1..TP6 (silkscreen shows their net names; on the back) and fiducials have no parts.
 - PCB options: 2 layers, 1.6 mm FR-4, 1 oz, standard process (0.3 mm via holes; no impedance control needed: no RF line on this board), tented vias (set in the board file), lead-free HASL or ENIG. The SHT40 tongue is cut free by a 1 mm L-shaped slot from the left edge (routed, not V-cut).
-- U4 (ESP32-H2-WROOM-02C-H4S) is NOT in this BOM/CPL: the user buys it and solders it by hand (castellated pads with an iron; the thermal pad from the back through the 0.8 mm hole, docs/hardware.md). Its PCB antenna must overhang the top edge.
+- U4 (ESP32-H2-WROOM-02C-H4S) is NOT in this BOM/CPL: the user buys it and solders it by hand (castellated pads with an iron; the thermal pad from the back through the 0.8 mm hole, docs/hardware.md). It is turned 90 degrees: its PCB antenna overhangs the LEFT edge by 6 mm.
 - One-sided assembly: every part is on the top side; the back carries only bare pads (J1, TP1..TP6) and the two wire holes.
 - Firmware for this board: `firmware/` builds for it by default (0.5.0 and later; README).
 - Nothing here proves the design works: see docs/test_plan.md (one prototype runs; nothing has been measured).

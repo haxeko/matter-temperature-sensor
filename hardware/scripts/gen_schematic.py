@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generate the KiCad 9 project for TH-SENSOR-H2W-123 Rev A from design.py:
+Generate the KiCad 9 project for TH-SENSOR-H2W-123 (revision: design.REV) from design.py:
 
   hardware/wroom123/kicad/th_sensor_h2w123.kicad_sch     schematic (one A3 sheet)
   hardware/wroom123/kicad/lib/th_sensor.kicad_sym    project symbols (ESP32-H2-WROOM-02C, AO3401A, 2N7002)
@@ -586,7 +586,7 @@ def power_block(yc):
     S.frame(x0, yc - 15.24, CELL_RIGHT, yc + 50.8,
             "CR123A -> fuse -> P-MOSFET -> TPS63900 (3.3 V) -> VOUT" if D.CR123 else
             "CR2450 -> P-MOSFET -> TPS63900 (3.3 V) -> VOUT")
-    c_in = ["C1", "C2", "C3"] + ([] if D.CR123 else ["C5"])
+    c_in = ["C1", "C2"] if D.CR123 else ["C1", "C2", "C3", "C5"]     # Rev B CR123A board: C3 dropped
     rcfg = ["R2", "R3", "R4"]
     tp1_x = 35.56 if D.CR123 else 30.48       # the VBAT node: after the fuse on the CR123A board
     S.place("BT1", 22.86, yc + 5.08, 0, ref_off=(3.81, -1.27), val_off=(3.81, 1.27))
@@ -665,16 +665,18 @@ def rail_block():
     S.label("VOUT", (228.6, y), 180)
     S.place("TP3", 233.68, y - 5.08, 0, ref_off=(1.27, -3.81), val_off=(1.27, -6.35))
     S.place("C21", 241.3, y + 3.81, 0, ref_off=(1.27, -1.27), val_off=(1.27, 1.27))
-    S.place("C22", 256.54, y + 3.81, 0, ref_off=(1.27, -1.27), val_off=(1.27, 1.27))
+    bulk = ["C21"] if D.CR123 else ["C21", "C22"]         # Rev B CR123A board: C22 dropped
+    if "C22" in bulk:
+        S.place("C22", 256.54, y + 3.81, 0, ref_off=(1.27, -1.27), val_off=(1.27, 1.27))
     S.place("R21", 280.67, y, 90, ref_off=(-1.27, -2.54), val_off=(-1.27, 3.81))
     S.place("TP4", 289.56, y + 5.08, 180, ref_off=(1.905, 3.81), val_off=(1.905, 6.35))
-    rail = [(228.6, y), (233.68, y), S.pin("C21", "1"), S.pin("C22", "1"), S.pin("R21", "1")]
+    rail = [(228.6, y), (233.68, y)] + [S.pin(c, "1") for c in bulk] + [S.pin("R21", "1")]
     S.wire(*rail)
     for p in rail[1:-1]:
         S.junction(p)
     S.wire(S.pin("TP3", "1"), (233.68, y))
-    S.stub("C21", "2")
-    S.stub("C22", "2")
+    for c in bulk:
+        S.stub(c, "2")
     S.wire(S.pin("R21", "2"), (289.56, y), (297.18, y))
     S.junction((289.56, y))
     S.wire(S.pin("TP4", "1"), (289.56, y))

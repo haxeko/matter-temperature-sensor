@@ -38,7 +38,7 @@ Phiên bản tài liệu là bản đã đọc khi thiết kế (2026-10 … 202
 
 ## Linh kiện khác (datasheet qua LCSC/nhà sản xuất)
 
-AO3401A (Alpha & Omega, Vgs(th) −0.5/−0.9/−1.3 V), 2N7002 (JSCJ), Sunlord WPN201610U2R2MT (datasheet WPN series; footprint theo Murata DFE201612E), Epson FC-135 32.768 kHz (CL 12.5 pF), XKB TS-1187A.
+AO3401A (Alpha & Omega, Vgs(th) −0.5/−0.9/−1.3 V), 2N7002 (JSCJ), Sunlord WPN201610U2R2MT (datasheet WPN series; footprint theo Murata DFE201612E), Epson FC-135 32.768 kHz (CL 12.5 pF), XKB TS-1187A. Samsung CL21A476MQYNNNE (C2, C21 từ Rev B; 47 µF 6.3 V X5R ±20 % 0805, LCSC C16780, Basic, theo trang JLC tra 2026-12-03; không tìm được đường cong DC bias của hãng cho mã này).
 
 ## Nguồn cung
 

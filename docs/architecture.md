@@ -13,8 +13,8 @@ Một bo đã được làm và chạy (2026-11-30): ghép Apple Home, nhiệt �
 ```
  CR123A ── dây ── BT1 + ── F1 0.5 A ── VBAT ── R1 0R ── Q1 AO3401A ── VIN ── U1 TPS63900 (3.3 V) ── VOUT ── R21 0R ──┬─ +3V3
  (đế ngoài bo)   (lỗ hàn)   (PTC)               (đo dòng) (chống ngược)  │                              │      (đo dòng │
-                                                                         C1 10 µF, C2/C3 2 × 100 µF     C4 22 µF,     │  tải)
-                                                                                                        C21/C22 2 × 100 µF
+                                                                         C1 10 µF, C2 47 µF            C4 22 µF,     │  tải)
+                                                                                                        C21 47 µF
                                                                                                                       ├─ ESP32-H2-WROOM-02C-H4S (U4)
                                                                                                                       ├─ SHT40 (U5, trên lưỡi tách nhiệt)
                                                                                                                       ├─ TPS3839K33 (U3) → R22 → EN (TP6)
@@ -32,9 +32,9 @@ Một bo đã được làm và chạy (2026-11-30): ghép Apple Home, nhiệt �
 | F1 BSMD1206-050-6V | cầu chì tự phục hồi ngay sau lỗ +: giới hạn dòng khi chập (CR123A cấp được 1.5 A liên tục) | ĐÃ XÁC MINH (sơ đồ); hành vi CHƯA KIỂM THỬ (K-02) |
 | R1 (0R 0805) | Link đo dòng pin (tháo, nối ampe kế qua 2 pad) | ĐÃ XÁC MINH (sơ đồ, layout) |
 | Q1 AO3401A (P-MOSFET) | Chống lắp ngược pin; D phía pin, S phía VIN, G nối GND | ĐÃ XÁC MINH (sơ đồ); hành vi CHƯA KIỂM THỬ |
-| C1, C2, C3 | tụ đầu vào: 10 µF + 2 × 100 µF MLCC (~85 µF hiệu dụng ở 3 V, ƯỚC TÍNH); không có tụ điện phân (pin CR123A tự cấp được xung, `docs/hardware.md` mục 2) | ĐÃ XÁC MINH (sơ đồ) |
+| C1, C2 | tụ đầu vào: 10 µF 0603 + 47 µF 0805 MLCC (~25 µF hiệu dụng ở 3 V, xấu nhất ~15 µF, ƯỚC TÍNH; Rev A: 10 µF + 2 × 100 µF, `docs/decisions.md` D36); không có tụ điện phân (pin CR123A tự cấp được xung, `docs/hardware.md` mục 2) | ĐÃ XÁC MINH (sơ đồ) |
 | U1 TPS63900 | SEL = GND ⇒ VO(1) = 3.3 V từ RCFG3 16.2 kΩ (bảng 7-3); RCFG1 0 Ω + RCFG2 10.5 kΩ đặt giới hạn dòng vào trung bình 100 mA (bảng 7-2); EN = VIN; L1 2.2 µH | ĐÃ XÁC MINH theo bảng 7-2/7-3 SLVSET3D |
-| C4 22 µF, C21/C22 2 × 100 µF, R21 0R | tụ ra, tụ bulk của rail, link đo dòng tải | ĐÃ XÁC MINH (sơ đồ, layout) |
+| C4 22 µF, C21 47 µF, R21 0R | tụ ra, tụ bulk của rail, link đo dòng tải | ĐÃ XÁC MINH (sơ đồ, layout) |
 | U3 TPS3839K33 (2.93 V, 200 ms) → R22 → EN | Giữ ESP32-H2 ở reset khi rail < 2.93 V | ĐÃ XÁC MINH (datasheet SBVS193D) |
 
 Rail ra: 3.3 V trực tiếp từ bộ chuyển đổi (không có diode đầu ra), trong dải 3.0–3.6 V của module.
@@ -143,8 +143,8 @@ OTA: Matter OTA Requestor bật từ firmware 0.6.8 (`CONFIG_ENABLE_OTA_REQUESTO
 
 ## 5. PCB
 
-- 24.8 × 37.3 mm (43.3 mm tính cả ăng-ten), **2 lớp**, FR-4 1.6 mm, linh kiện một mặt (mặt trên); mặt sau chỉ có pad trần (J1, TP1–TP6) và hai lỗ dây pin. Quy tắc JLCPCB tiêu chuẩn 2 lớp, via 0.6 / 0.3 mm.
-- Bố cục từ trên xuống: module (góc trên phải) với cột linh kiện ở các chân trái; thạch anh và giám sát áp; hàng bộ chuyển đổi (đầu vào ở bên trái, phía dây pin); lưỡi SHT40 (góc dưới trái) và nút SW1 (mép dưới).
-- Dây ở cả hai mặt, phần trống của mỗi mặt đổ GND, các mảng nối nhau qua via; hàng via GND dưới module dọc mép trên.
+- Rev B: 22.0 × 39.0 mm (28.0 mm bề ngang tính cả ăng-ten), **2 lớp**, FR-4 1.6 mm, linh kiện một mặt (mặt trên); mặt sau chỉ có pad trần (J1, TP1–TP6) và hai lỗ dây pin. Quy tắc JLCPCB tiêu chuẩn 2 lớp, via 0.6 / 0.3 mm.
+- Bố cục: module xoay 90° ở góc trên trái, ăng-ten nhô khỏi mép trái; cột giám sát áp, LED, thạch anh bên phải module; hàng linh kiện ở các chân dưới của module; khối bộ chuyển đổi (đầu vào ở bên phải, phía hai lỗ dây pin ở mép phải); lưỡi SHT40 (góc dưới trái) và nút SW1 (mép dưới). Pin đặt bên phải bo, cách vùng ăng-ten khoảng 22 mm.
+- Dây ở cả hai mặt, phần trống của mỗi mặt đổ GND, các mảng nối nhau qua via; hàng via GND dưới module dọc mép trái.
 - Khối nguồn bố trí theo ví dụ layout của datasheet TPS63900 (cuộn cảm cạnh IC, tụ vào một phía, tụ ra phía kia) và được đi dây tay; phần còn lại đi dây bằng router lưới tự viết (`hardware/scripts/router.py`).
 - Kết quả kiểm tra (ĐÃ XÁC MINH bằng kicad-cli 9.0.9): ERC 0/0, DRC 0 vi phạm, 0 pad chưa nối, schematic parity 0 lỗi — `hardware/wroom123/reports/`.

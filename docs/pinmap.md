@@ -65,6 +65,6 @@ Công cụ kiểm: số GPIO trong `board_pins.h` nằm đúng chân module ghi 
 | 5 | BOOT = BTN_USER (GPIO9) |
 | 6 | GND |
 
-Chân lẻ (1, 3, 5) một cột, chân chẵn (2, 4, 6) cột kia. Nhìn từ mặt sau, ba hàng từ mép trên xuống: GND BOOT / D− D+ / RX TX; tên in cạnh từng pad.
+Rev B: chân lẻ (1, 3, 5) một hàng, chân chẵn (2, 4, 6) hàng kia. Nhìn từ mặt sau (mép trên ở trên): hàng trên RX D− GND, hàng dưới TX D+ BOOT; tên in cạnh từng pad. (Rev A: ba hàng từ mép trên xuống GND BOOT / D− D+ / RX TX.)
 
 J1 không có chân nguồn: bo chạy bằng pin, hoặc nguồn ngoài 3.0–3.3 V vào TP VBAT sau khi đã tháo pin. Cắm USB vào J1 không cấp điện cho bo.

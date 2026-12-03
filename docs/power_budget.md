@@ -21,7 +21,7 @@ Kết luận:
 | Report Matter + 1 s active mode | 1.42 mC | ước lượng từ chuỗi TX/RX + CPU | ƯỚC TÍNH |
 | Khởi động nguội, commissioning | như `power_model.py` (0.3 s × 22 mA, 0.1 s × 45 mA, 0.4 s × 15 mA; commissioning 90 s, 3 profile) | không có số đo công bố | ƯỚC TÍNH (T-33) |
 | TPS63900 | UVLO 1.75 V lên / 1.65 V xuống, IQ 75 nA, giới hạn dòng vào trung bình 100 mA, hiệu suất 0.9 | SLVSET3D | ĐÃ XÁC MINH (datasheet), hiệu suất ƯỚC TÍNH |
-| Tụ đầu vào | 10 µF + 2 × 100 µF MLCC ≈ 85 µF hiệu dụng ở 3 V; không có tụ điện phân | DC-bias MLCC là giả định | ƯỚC TÍNH |
+| Tụ đầu vào | Rev B: 10 µF + 47 µF MLCC ≈ 25 µF hiệu dụng ở 3 V (xấu nhất ~15 µF); Rev A: 10 µF + 2 × 100 µF ≈ 85 µF; không có tụ điện phân. Các bảng dưới chạy với số của Rev A; mô hình chạy lại cho Rev B: mọi tải tới +8 dBm vẫn qua (`docs/decisions.md` D36) | DC-bias MLCC là giả định | ƯỚC TÍNH |
 | F1 | 0.15–0.7 Ω (trang JLC); sụt ≤ 0.07 V ở 100 mA | | ĐÃ XÁC MINH (dữ liệu nhà phân phối) |
 | SHT40, TPS3839K33 | 0.4 µA trung bình (1 phép đo/s), idle 80 nA; 150 nA | Sensirion SHT4x v7.3; SBVS193D | ĐÃ XÁC MINH (datasheet) |
 

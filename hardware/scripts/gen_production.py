@@ -205,7 +205,7 @@ def blockers(rows, snap):
               "- Placement preview: every line of `orientation_check.md` (%sLED, ICs, "
               "MOSFETs)." % ("" if D.CR123 else "holder, tantalum C5, " if D.VARIANT == "wroom" else
                              "holder, electrolytic, "),
-              ("- The cell is NOT on this board. BT1 is two plated 1.0 mm holes on the left edge for the wires "
+              ("- The cell is NOT on this board. BT1 is two plated 1.0 mm holes at the right edge for the wires "
                "from a CR123A holder mounted beside the board: square pad = + (marked '+' on both sides), round "
                "pad = -. No holder is in the BOM/CPL; the user chooses and wires it (docs/hardware.md)."
                if D.CR123 else
@@ -252,7 +252,7 @@ def blockers(rows, snap):
                  "silkscreen)."] if D.VARIANT == "wroom" else []),
               *(["- U4 (ESP32-H2-WROOM-02C-H4S) is NOT in this BOM/CPL: the user buys it and solders it by hand "
                  "(castellated pads with an iron; the thermal pad from the back through the 0.8 mm hole, "
-                 "docs/hardware.md). Its PCB antenna must overhang the top edge.",
+                 "docs/hardware.md). It is turned 90 degrees: its PCB antenna overhangs the LEFT edge by 6 mm.",
                  "- One-sided assembly: every part is on the top side; the back carries only bare pads (J1, "
                  "TP1..TP6) and the two wire holes.",
                  "- Firmware for this board: `firmware/` builds for it by default (0.5.0 and later; README)."]

@@ -1,4 +1,4 @@
-# Giới hạn đã biết và rủi ro — TH-SENSOR-H2W-123 Rev A
+# Giới hạn đã biết và rủi ro — TH-SENSOR-H2W-123 Rev B
 
 Đọc tài liệu này trước khi đặt sản xuất hay dùng thiết bị.
 
@@ -34,7 +34,7 @@ Panasonic khuyến nghị diode chặn ngược **và** điện trở bảo vệ
 - **Pin, đế pin và dây không thuộc bo**: không có trong BOM, chưa chọn loại cụ thể, chưa có đế thật nào được so với bản vẽ. Bo không có chỗ kẹp dây; mối hàn dây chịu lực nếu vỏ không giữ dây. Đấu ngược cực không làm hỏng mạch nhưng phải kiểm trước khi cấp điện (K-01).
 - Góc xoay CPL chưa được đối chiếu với mô hình linh kiện của JLC: phải kiểm từng linh kiện có cực tính trong bản xem trước (`hardware/wroom123/production/orientation_check.md`).
 - Tụ tải thạch anh 32 kHz (18 pF) là ước tính, chưa chỉnh (T-09). Firmware 0.6.1–0.6.5 dùng RC trong chip; 0.6.6 dùng lại Y1. ESP32-H2 không có watchdog thạch anh 32 kHz.
-- Điện dung hiệu dụng của tụ MLCC 100 µF 6.3 V ở 3 V chưa được tra/đo (giả định ~85 µF cho 10 µF + 2 × 100 µF).
+- Điện dung hiệu dụng của tụ MLCC 47 µF 6.3 V 0805 (C2, C21, Rev B) ở 3–3.3 V chưa được tra/đo: ước tính 17–21 µF mỗi tụ theo đường cong X5R điển hình (không tìm được đường cong của Samsung cho mã này). Rev B giữ ít điện tích dự trữ hơn Rev A: nếu firmware lại phát vượt mức bộ chuyển đổi cấp được (lỗi như 0.6.4), rail sụt sớm hơn (`docs/decisions.md` D36). Firmware phải từ 0.6.5, công suất ≤ +8 dBm.
 - **U3 TPS3839K33DBZR không thay bằng TPS3839G33DBZR khi chưa kiểm** (người dùng hỏi ngày 2026-11-26). Theo datasheet SBVS193D hai mã chỉ khác ngưỡng: V(IT−) K33 2.857 / 2.93 / 2.974 V, hysteresis 29 mV; G33 3.003 / 3.08 / 3.126 V, hysteresis 31 mV. Vỏ SOT-23-3 (DBZ), chân, ngõ ra push-pull, trễ reset 120 / 200 / 350 ms và dòng 150 nA giống nhau; mã in trên thân K33 = PYYI, G33 = PYZI. Lắp lẫn được (không sửa bo hay firmware) nhưng G33 reset sớm hơn khoảng 0.15 V: biên tới rail 3.3 V còn khoảng 0.17 V thay vì 0.33 V (ngưỡng max). Kết luận: giữ K33; chỉ dùng G33 khi không mua được K33, kèm đo rail 3V3 bằng máy hiện sóng lúc phát và lúc commissioning (T-07 với ngưỡng 3.00–3.13 V). Tồn kho JLC của K33 (C96333): 733 lúc tra 2026-11-11, 385 lúc tra 2026-11-27; mã LCSC và tồn kho của G33 chưa tra.
 
 ## 5. Matter
@@ -49,7 +49,7 @@ Panasonic khuyến nghị diode chặn ngược **và** điện trở bảo vệ
 
 ## 6. Cảm biến
 
-- Hiệu quả cách nhiệt của lưỡi SHT40 và độ chính xác trên bo này chưa được đo (T-11, T-12). SHT40 cách bộ chuyển đổi 14 mm; tự sưởi chưa đo (K-08).
+- Hiệu quả cách nhiệt của lưỡi SHT40 và độ chính xác trên bo này chưa được đo (T-11, T-12). SHT40 cách U1 10.5 mm và L1 8.3 mm (Rev A: 14 mm); tự sưởi chưa đo (K-08).
 - Thiết kế giả định gắn tường với cạnh có SW1 quay xuống đất. Vỏ cần lỗ thông khí ở cạnh dưới gần lưỡi cảm biến và một nút đẩy cho SW1; độ chính xác và thời gian đáp ứng ở tư thế này chưa đo (K-07).
 - Heater chỉ chạy bằng lệnh bảo trì; không có quy trình tự động chống ngưng tụ.
 
@@ -62,10 +62,10 @@ Panasonic khuyến nghị diode chặn ngược **và** điện trở bảo vệ
 
 ## 8. PCB và RF
 
-- **Pin sát bo chỉ cách module khoảng 7 mm**, và đầu trên của đế pin ngang hàng với vùng ăng-ten. Espressif khuyên chừa ≥ 15 mm quanh ăng-ten. Đây là rủi ro lớn nhất của bo: tầm phủ có thể giảm, chưa đo (K-04). Cách sửa không cần đổi bo: đặt đế pin xa bo hơn (thiết bị khi đó không còn vuông 43.3 mm).
-- **Cách hiểu yêu cầu bố trí chưa được người dùng xác nhận lại**: pin ngoài bo, nối bằng dây; bo 24.8 × 37.3 mm; SHT40 ở góc dưới trái; J1 và test pad ở mặt sau (`docs/decisions.md` D25).
-- **Khung vuông 43.3 × 43.3 mm** chỉ đúng với một đế pin 18.2 × 43.3 mm đặt cách bo 0.3 mm; chưa có thiết kế vỏ.
-- **Bo 2 lớp**: mặt GND bị dây cắt thành nhiều mảng nối với nhau qua via (đồng GND phủ 52 % mặt trên, 63 % mặt dưới). Đường hồi dòng của bộ chuyển đổi và của module dài hơn so với bo 4 lớp; ảnh hưởng tới nhiễu, dòng ngủ và tầm phủ chưa đo (K-04, K-06).
+- **Rev B chưa được làm và chưa đo**: đế pin sát mép phải cách vùng ăng-ten khoảng 22 mm (Espressif khuyên ≥ 15 mm), cách thân module 8 mm. Rủi ro tầm phủ của Rev A (pin cách module 7 mm, đầu đế ngang hàng vùng ăng-ten) được bố trí này giải quyết trên giấy; tầm phủ thật chưa đo (K-04). Ăng-ten nằm ngang khi gắn tường (SW1 quay xuống).
+- **Cách hiểu yêu cầu bố trí chưa được người dùng xác nhận lại**: pin ngoài bo, nối bằng dây; bo Rev B 22.0 × 39.0 mm, pin bên phải; SHT40 ở góc dưới trái; J1 và test pad ở mặt sau (`docs/decisions.md` D25).
+- **Khung 46.5 × 43.3 mm** (không còn vuông) chỉ đúng với một đế pin 18.2 × 43.3 mm đặt cách mép phải bo 0.3 mm. Vỏ in 3D ở `hardware/enclosure/` được vẽ cho Rev A, không lắp được Rev B.
+- **Bo 2 lớp**: mặt GND bị dây cắt thành nhiều mảng nối với nhau qua via (đồng GND phủ 50 % mặt trên, 67 % mặt dưới). Đường hồi dòng của bộ chuyển đổi và của module dài hơn so với bo 4 lớp; ảnh hưởng tới nhiễu, dòng ngủ và tầm phủ chưa đo (K-04, K-06).
 - **J1 và test pad ở mặt sau**: nạp firmware và đo đều phải lật bo; khi bo đã gắn tường thì không tới được. Pad trần mang điện áp pin và 3.3 V nằm ở mặt áp vào tường: cần vỏ hoặc lớp cách điện. J1 là pad trần: không cắm header được.
 - **Không có nút RST**: reset cần chập TP6 (EN) xuống GND hoặc tháo/lắp pin. SW1 bấm cạnh chỉ cao 1.35 mm, núm nhô 0.5 mm khỏi mép bo: dễ bấm nhầm khi cầm bo trần.
 - Layout sinh bằng script và router tự viết; ba đường dài ở mặt sau vạch tay (`docs/hardware.md` mục 10). Kết quả đạt DRC.
