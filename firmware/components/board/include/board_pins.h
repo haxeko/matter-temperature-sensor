@@ -1,7 +1,8 @@
 /*
  * Board pin map — single source of truth for firmware.
  *
- * Board: TH-SENSOR-H2W-123 Rev A (hardware/wroom123/kicad/th_sensor_h2w123.kicad_sch)
+ * Board: TH-SENSOR-H2W-123 Rev C (hardware/wroom123/kicad/th_sensor_h2w123.kicad_sch); Rev A/B use the
+ * same GPIOs, except that their J1 also carries USB D-/D+.
  * Module: ESP32-H2-WROOM-02C-H4S (datasheet v1.2, Table 2 "Pin Definitions").
  *
  * Every assignment below must match docs/pinmap.md and the net names in the
@@ -54,11 +55,15 @@
 #define BOARD_GPIO_XTAL32K_P        13  /* module pin 11, net XTAL_32K_P */
 #define BOARD_GPIO_XTAL32K_N        14  /* module pin 12, net XTAL_32K_N */
 
-/* ---- Debug interfaces (J1, 2x3 bare pads on the back, not fitted) ------- */
+/* ---- Debug interfaces (J1, bare pads on the back, not fitted) -----------
+ * Rev C: one row BOOT 3V3 GND RX TX; the USB pins are not connected on the
+ * board (Rev A/B: 2x3 pads with D+/D-). The USB-Serial/JTAG peripheral keeps
+ * its pins, so a build with the USB console still runs; it just has no cable.
+ */
 #define BOARD_GPIO_UART0_RX         23  /* module pin 21, net U0RXD (RXD0) */
 #define BOARD_GPIO_UART0_TX         24  /* module pin 22, net U0TXD (TXD0) */
-#define BOARD_GPIO_USB_DM           26  /* module pin 23, net USB_DM (straight to J1) */
-#define BOARD_GPIO_USB_DP           27  /* module pin 24, net USB_DP (straight to J1) */
+#define BOARD_GPIO_USB_DM           26  /* module pin 23, USB D-: to J1 on Rev A/B, open on Rev C */
+#define BOARD_GPIO_USB_DP           27  /* module pin 24, USB D+: to J1 on Rev A/B, open on Rev C */
 
 /* ---- Pins with no connection on the board ---------------------------------
  * Configured by board_init() as input-disabled with pull-down so that they

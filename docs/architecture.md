@@ -11,13 +11,13 @@ Một bo đã được làm và chạy (2026-11-30): ghép Apple Home, nhiệt �
 ## 1. Sơ đồ khối
 
 ```
- CR123A ── dây ── BT1 + ── F1 0.5 A ── VBAT ── R1 0R ── Q1 AO3401A ── VIN ── U1 TPS63900 (3.3 V) ── VOUT ── R21 0R ──┬─ +3V3
- (đế ngoài bo)   (lỗ hàn)   (PTC)               (đo dòng) (chống ngược)  │                              │      (đo dòng │
+ CR123A ── dây ── BT1 + ── F1 0.5 A ── VBAT ──────────── Q1 AO3401A ── VIN ── U1 TPS63900 (3.3 V) ── VOUT ── R21 0R ──┬─ +3V3 ── J1 chân 4 (3V3)
+ (tiếp điểm vỏ)  (lỗ hàn)   (PTC)                         (chống ngược)  │                              │      (đo dòng │
                                                                          C1 10 µF, C2 47 µF            C4 22 µF,     │  tải)
                                                                                                         C21 47 µF
                                                                                                                       ├─ ESP32-H2-WROOM-02C-H4S (U4)
                                                                                                                       ├─ SHT40 (U5, trên lưỡi tách nhiệt)
-                                                                                                                      ├─ TPS3839K33 (U3) → R22 → EN (TP6)
+                                                                                                                      ├─ TPS3839K33 (U3) → R22 → EN (TP4)
                                                                                                                       └─ LED (GPIO22), nút USER/BOOT (GPIO9)
 
  VBAT ─ R31 470k ─┬─ R32 470k ─ Q3 2N7002 ─ GND     Q3 bật bằng GPIO12; VBAT_SENSE → ADC1_CH4 (GPIO5)
@@ -28,30 +28,29 @@ Một bo đã được làm và chạy (2026-11-30): ghép Apple Home, nhiệt �
 
 | Phần tử | Vai trò | Trạng thái |
 |---|---|---|
-| BT1 | hai lỗ mạ hàn dây pin (pad vuông = +), pin CR123A trong đế ngoài bo | ĐÃ XÁC MINH (sơ đồ, layout); đế do người dùng chọn |
+| BT1 | hai lỗ mạ hàn dây pin (pad vuông = +), pin CR123A nằm cạnh bo, giữ bằng tiếp điểm của vỏ | ĐÃ XÁC MINH (sơ đồ, layout); vỏ chưa vẽ cho Rev C |
 | F1 BSMD1206-050-6V | cầu chì tự phục hồi ngay sau lỗ +: giới hạn dòng khi chập (CR123A cấp được 1.5 A liên tục) | ĐÃ XÁC MINH (sơ đồ); hành vi CHƯA KIỂM THỬ (K-02) |
-| R1 (0R 0805) | Link đo dòng pin (tháo, nối ampe kế qua 2 pad) | ĐÃ XÁC MINH (sơ đồ, layout) |
 | Q1 AO3401A (P-MOSFET) | Chống lắp ngược pin; D phía pin, S phía VIN, G nối GND | ĐÃ XÁC MINH (sơ đồ); hành vi CHƯA KIỂM THỬ |
 | C1, C2 | tụ đầu vào: 10 µF 0603 + 47 µF 0805 MLCC (~25 µF hiệu dụng ở 3 V, xấu nhất ~15 µF, ƯỚC TÍNH; Rev A: 10 µF + 2 × 100 µF, `docs/decisions.md` D36); không có tụ điện phân (pin CR123A tự cấp được xung, `docs/hardware.md` mục 2) | ĐÃ XÁC MINH (sơ đồ) |
-| U1 TPS63900 | SEL = GND ⇒ VO(1) = 3.3 V từ RCFG3 16.2 kΩ (bảng 7-3); RCFG1 0 Ω + RCFG2 10.5 kΩ đặt giới hạn dòng vào trung bình 100 mA (bảng 7-2); EN = VIN; L1 2.2 µH | ĐÃ XÁC MINH theo bảng 7-2/7-3 SLVSET3D |
+| U1 TPS63900 | SEL = GND ⇒ VO(1) = 3.3 V từ RCFG3 16.2 kΩ (bảng 7-3); RCFG1 0 Ω (Rev C: CFG1 nối thẳng GND, không còn R2) + RCFG2 10.5 kΩ đặt giới hạn dòng vào trung bình 100 mA (bảng 7-2); EN = VIN; L1 2.2 µH | ĐÃ XÁC MINH theo bảng 7-2/7-3 SLVSET3D |
 | C4 22 µF, C21 47 µF, R21 0R | tụ ra, tụ bulk của rail, link đo dòng tải | ĐÃ XÁC MINH (sơ đồ, layout) |
 | U3 TPS3839K33 (2.93 V, 200 ms) → R22 → EN | Giữ ESP32-H2 ở reset khi rail < 2.93 V | ĐÃ XÁC MINH (datasheet SBVS193D) |
 
 Rail ra: 3.3 V trực tiếp từ bộ chuyển đổi (không có diode đầu ra), trong dải 3.0–3.6 V của module.
 
-Chống sạc ngược pin: trên bo không có nguồn nào khác ngoài pin (J1 không có chân nguồn, USB không cấp điện). Nếu cấp nguồn ngoài vào VBAT/VIN trong khi pin còn nối thì dòng chảy thẳng vào pin; nếu cấp vào rail thì chỉ còn bộ chuyển đổi chặn (không có đường dẫn ngược khi không đóng cắt, suy ra từ datasheet, **CHƯA KIỂM THỬ**, T-05). Quy trình: luôn tháo pin trước khi cấp nguồn bench hay nguồn 3V3 của mạch nạp.
+Chống sạc ngược pin: nguồn khác duy nhất là pad 3V3 của J1 (rail +3V3), chỉ dùng khi đã tháo pin; Rev C không còn pad USB. Nếu cấp nguồn ngoài vào VBAT/VIN trong khi pin còn nối thì dòng chảy thẳng vào pin; nếu cấp vào rail thì chỉ còn bộ chuyển đổi chặn (không có đường dẫn ngược khi không đóng cắt, suy ra từ datasheet, **CHƯA KIỂM THỬ**, T-05). Quy trình: luôn tháo pin trước khi cấp nguồn bench hay nguồn 3V3 của mạch nạp.
 
 **Năng lượng (ƯỚC TÍNH)**: theo mô hình, CR123A cấp được mọi dạng tải ở mọi trạng thái pin, kể cả −10 °C; dòng trung bình khoảng 63 µA lấy từ pin, tuổi thọ 2.3–2.6 năm (`docs/power_budget.md`).
 
 ## 3. Phần cứng khác
 
-- **Module**: ESP32-H2-WROOM-02C-H4S (4 MB flash, ăng-ten PCB) ở góc trên phải, ăng-ten nhô 6 mm khỏi mép trên (vị trí ✓ của ESP32-H2 Hardware Design Guidelines cho feed bên phải); tự mua và hàn tay, EPAD hàn qua lỗ 0.8 mm từ mặt sau (`docs/hardware.md` mục 3). Pin đặt sát bo cách ăng-ten khoảng 7 mm: tầm phủ CHƯA KIỂM THỬ.
+- **Module**: ESP32-H2-WROOM-02C-H4S (4 MB flash, ăng-ten PCB) ở góc trên trái, xoay 90°, ăng-ten nằm trên hốc 6 × 20.5 mm, feed sát mép trên (vị trí ✓ của ESP32-H2 Hardware Design Guidelines cho feed bên phải, xoay cùng bo); phần bo dưới ăng-ten là FR-4 trần; tự mua và hàn tay, EPAD hàn qua lỗ 0.8 mm từ mặt sau (`docs/hardware.md` mục 3). Pin nằm cạnh bo cách vùng ăng-ten 19 mm: tầm phủ CHƯA KIỂM THỬ.
 - **Cảm biến**: SHT40-AD1B trên một "lưỡi" 6.6 × 5.4 mm ở góc dưới trái, tách bằng rãnh 1 mm hình chữ L, chỉ nối qua cầu 2.6 mm ở mép dưới; không đổ đồng, không via trên lưỡi; điện trở kéo lên R26/R27 phía bo chính. Footprint không có pad giữa (datasheet SHT4x). Hiệu quả cách nhiệt CHƯA KIỂM THỬ (K-08).
-- **Đo điện áp pin**: cầu chia 470k/470k từ VBAT (sau F1, trước R1), đóng bằng 2N7002 phía thấp (GPIO12), tụ giữ 22 nF tại chân ADC, τ = 5.2 ms; firmware chờ 30 ms. Số đo là điện áp pin khi chip đang thức (có tải), không phải điện áp nghỉ.
+- **Đo điện áp pin**: cầu chia 470k/470k từ VBAT (sau F1, trước Q1), đóng bằng 2N7002 phía thấp (GPIO12), tụ giữ 22 nF tại chân ADC, τ = 5.2 ms; firmware chờ 30 ms. Số đo là điện áp pin khi chip đang thức (có tải), không phải điện áp nghỉ.
 - **Thạch anh 32.768 kHz** (Epson FC-135, CL 12.5 pF) dùng cho RTC slow clock và BLE LP clock (firmware 0.6.1–0.6.5 dùng RC trong chip, trả lại ở 0.6.6, `docs/decisions.md` D34). Tụ tải 18 pF là giá trị **ƯỚC TÍNH**, chưa chỉnh (T-09).
-- **Debug**: J1 (2 × 3 pad trần ở mặt sau, không lắp): TX, RX, D+, D−, BOOT, GND; D+/D− nối thẳng từ module. **Không có chân nguồn** (`docs/pinmap.md`).
-- **Nút**: SW1 USER/BOOT (GPIO9, strap), loại bấm cạnh ở mép dưới. Không có nút RST: reset = chập TP6 (EN) xuống GND.
-- **Điểm đo** (pad trần ở mặt sau, tên net in cạnh): TP1 VBAT, TP2 VIN, TP3 VOUT, TP4 +3V3 (in "3V3"), TP5 GND, TP6 EN.
+- **Debug**: J1 (1 × 5 pad trần ở mặt sau, không lắp): TX, RX, GND, 3V3, BOOT. Pad 3V3 là rail +3V3, chỉ cấp nguồn vào đó khi đã tháo pin. Chân USB của module để hở (`docs/pinmap.md`).
+- **Nút**: SW1 USER/BOOT (GPIO9, strap), loại bấm cạnh ở mép dưới. Không có nút RST: reset = chập TP4 (EN) xuống GND.
+- **Điểm đo** (pad trần ở mặt sau, tên net in cạnh): TP1 VBAT, TP2 VIN, TP3 VOUT, TP4 EN; GND và 3V3 ở J1.
 
 ## 4. Firmware
 
@@ -115,7 +114,7 @@ firmware/
 | Giữ ≥ 10 s rồi thả | Factory reset (xóa fabric, Thread, KVS, cấu hình app; không xóa `fctry`/`esp_secure_cert`) | sáng liên tục khi đủ 10 s; 8 × 60 ms khi chấp nhận |
 | Giữ ≥ 60 s | Coi là kẹt nút, hủy reset | tắt |
 
-GPIO9 cũng là chân strap BOOT: giữ SW1 trong khi chập TP6 (EN) xuống GND hoặc trong khi cấp nguồn ⇒ vào chế độ download. Đừng giữ nút trong lúc máy đang ngủ sâu hay lúc lắp pin.
+GPIO9 cũng là chân strap BOOT: giữ SW1 trong khi chập TP4 (EN) xuống GND hoặc trong khi cấp nguồn ⇒ vào chế độ download. Đừng giữ nút trong lúc máy đang ngủ sâu hay lúc lắp pin.
 
 ### 4.5 Bảo vệ khởi động (power guard)
 
@@ -143,8 +142,8 @@ OTA: Matter OTA Requestor bật từ firmware 0.6.8 (`CONFIG_ENABLE_OTA_REQUESTO
 
 ## 5. PCB
 
-- Rev B: 22.0 × 39.0 mm (28.0 mm bề ngang tính cả ăng-ten), **2 lớp**, FR-4 1.6 mm, linh kiện một mặt (mặt trên); mặt sau chỉ có pad trần (J1, TP1–TP6) và hai lỗ dây pin. Quy tắc JLCPCB tiêu chuẩn 2 lớp, via 0.6 / 0.3 mm.
-- Bố cục: module xoay 90° ở góc trên trái, ăng-ten nhô khỏi mép trái; cột giám sát áp, LED, thạch anh bên phải module; hàng linh kiện ở các chân dưới của module; khối bộ chuyển đổi (đầu vào ở bên phải, phía hai lỗ dây pin ở mép phải); lưỡi SHT40 (góc dưới trái) và nút SW1 (mép dưới). Pin đặt bên phải bo, cách vùng ăng-ten khoảng 22 mm.
-- Dây ở cả hai mặt, phần trống của mỗi mặt đổ GND, các mảng nối nhau qua via; hàng via GND dưới module dọc mép trái.
+- Rev C: 24.5 × 42.0 mm tính cả hốc ăng-ten; cùng pin Ø17 thành hình vuông 42 × 42 mm. **2 lớp**, FR-4 1.6 mm, linh kiện một mặt (mặt trên), 0603 trừ vài tụ 0805 và F1 1206; mặt sau chỉ có pad trần (J1, TP1–TP4) và hai lỗ dây pin. Quy tắc JLCPCB tiêu chuẩn 2 lớp, via 0.6 / 0.3 mm.
+- Bố cục: module xoay 90° ở góc trên trái, ăng-ten trên hốc, FR-4 trần dưới hốc; cột LED, tụ 10 µF, thạch anh bên phải module; hàng linh kiện ở các chân dưới của module; khối bộ chuyển đổi (đầu vào ở bên phải), giám sát áp dưới đầu ra; F1 và hai lỗ dây pin ở mép phải; lưỡi SHT40 (góc dưới trái) và nút SW1 (mép dưới). Pin nằm bên phải bo, cách vùng ăng-ten 19 mm.
+- Dây ở cả hai mặt, phần trống của mỗi mặt đổ GND, các mảng nối nhau qua via; hàng via GND dưới module dọc mép hốc ăng-ten.
 - Khối nguồn bố trí theo ví dụ layout của datasheet TPS63900 (cuộn cảm cạnh IC, tụ vào một phía, tụ ra phía kia) và được đi dây tay; phần còn lại đi dây bằng router lưới tự viết (`hardware/scripts/router.py`).
 - Kết quả kiểm tra (ĐÃ XÁC MINH bằng kicad-cli 9.0.9): ERC 0/0, DRC 0 vi phạm, 0 pad chưa nối, schematic parity 0 lỗi — `hardware/wroom123/reports/`.

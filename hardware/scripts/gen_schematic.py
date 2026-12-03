@@ -81,7 +81,13 @@ def write_project_libs():
         open(os.path.join(LIB, "th_sensor.pretty", ANT_FP + ".kicad_mod"), "w").write(ti_dn007_ifa())
     if D.WROOM:
         open(os.path.join(LIB, "th_sensor.pretty", WROOM_FP + ".kicad_mod"), "w").write(wroom02c_footprint())
-        open(os.path.join(LIB, "th_sensor.pretty", TESTPADS_FP + ".kicad_mod"), "w").write(testpads_2x03(frame=not D.CR123))
+        if D.CR123:          # Rev C: one row of five pads; the 2 x 3 footprint of Rev A/B leaves the library
+            old = os.path.join(LIB, "th_sensor.pretty", TESTPADS_FP + ".kicad_mod")
+            if os.path.exists(old):
+                os.remove(old)
+            open(os.path.join(LIB, "th_sensor.pretty", TESTPADS5_FP + ".kicad_mod"), "w").write(testpads_1x05())
+        else:
+            open(os.path.join(LIB, "th_sensor.pretty", TESTPADS_FP + ".kicad_mod"), "w").write(testpads_2x03())
     open(os.path.join(LIB, "th_sensor.pretty", "L_Murata_DFE201612E.kicad_mod"), "w").write(murata_dfe201612e())
     if D.CR123:
         open(os.path.join(LIB, "th_sensor.pretty", BATPADS_FP + ".kicad_mod"), "w").write(battery_wire_pads())
@@ -314,6 +320,37 @@ def testpads_2x03(frame=True):
 {silk}	(fp_rect (start -1.0 -1.0) (end 3.54 6.08) (stroke (width 0.1) (type solid)) (fill no) (layer "F.Fab") (uuid "{u('fab')}"))
 	(fp_rect (start -1.05 -1.05) (end 3.59 6.13) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd") (uuid "{u('crt')}"))
 	(fp_text user "${{REFERENCE}}" (at 1.27 2.54 90) (layer "F.Fab") (uuid "{u('fabref')}") (effects (font (size 0.8 0.8) (thickness 0.12))))
+{chr(10).join(pads)}
+	(embedded_fonts no)
+)
+"""
+
+
+TESTPADS5_FP = "TestPads_1x05_P2.54mm_SMD"
+
+
+def testpads_1x05():
+    """Rev C CR123A board: programming pads in one column at 2.54 mm (PinHeader_1x05 layout, pad 1 at the origin,
+    pad 5 at y = 10.16), SMD 1.6 mm, pad 1 square, no paste, no silkscreen (the PCB script names each pad on the
+    back). Fits a 1 x 5 pogo-pin jig or a 2.54 mm header strip held against the pads."""
+    u = lambda s_: new_uuid("fp-tp1x5-" + s_)
+    pads = []
+    for k in range(5):
+        shape = "rect" if k == 0 else "circle"
+        pads.append('\t(pad "%d" smd %s (at 0 %s) (size 1.6 1.6) (layers "F.Cu" "F.Mask") (uuid "%s"))'
+                    % (k + 1, shape, fmt(2.54 * k), u("p%d" % k)))
+    return f"""(footprint "{TESTPADS5_FP}"
+	(version 20241229)
+	(generator "th_sensor_gen")
+	(layer "F.Cu")
+	(descr "Programming test pads, 1 x 5 at 2.54 mm in the PinHeader_1x05 layout, SMD 1.6 mm (pad 1 square), no holes")
+	(tags "test pad debug pogo smd")
+	(property "Reference" "REF**" (at 0 -2.2 0) (layer "F.SilkS") (uuid "{u('ref')}") (effects (font (size 0.8 0.8) (thickness 0.15))))
+	(property "Value" "{TESTPADS5_FP}" (at 0 12.4 0) (layer "F.Fab") (uuid "{u('val')}") (effects (font (size 0.8 0.8) (thickness 0.12))))
+	(attr smd)
+	(fp_rect (start -1.0 -1.0) (end 1.0 11.16) (stroke (width 0.1) (type solid)) (fill no) (layer "F.Fab") (uuid "{u('fab')}"))
+	(fp_rect (start -1.05 -1.05) (end 1.05 11.21) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd") (uuid "{u('crt')}"))
+	(fp_text user "${{REFERENCE}}" (at 0 5.08 90) (layer "F.Fab") (uuid "{u('fabref')}") (effects (font (size 0.8 0.8) (thickness 0.12))))
 {chr(10).join(pads)}
 	(embedded_fonts no)
 )
@@ -587,10 +624,11 @@ def power_block(yc):
             "CR123A -> fuse -> P-MOSFET -> TPS63900 (3.3 V) -> VOUT" if D.CR123 else
             "CR2450 -> P-MOSFET -> TPS63900 (3.3 V) -> VOUT")
     c_in = ["C1", "C2"] if D.CR123 else ["C1", "C2", "C3", "C5"]     # Rev B CR123A board: C3 dropped
-    rcfg = ["R2", "R3", "R4"]
+    rcfg = ["R3", "R4"] if D.CR123 else ["R2", "R3", "R4"]     # Rev C CR123A board: CFG1 straight to GND
     tp1_x = 35.56 if D.CR123 else 30.48       # the VBAT node: after the fuse on the CR123A board
     S.place("BT1", 22.86, yc + 5.08, 0, ref_off=(3.81, -1.27), val_off=(3.81, 1.27))
-    S.place("R1", 40.64, yc, 90, ref_off=(-1.27, -2.54), val_off=(-1.27, 3.81))
+    if not D.CR123:                           # Rev C CR123A board: no cell link R1
+        S.place("R1", 40.64, yc, 90, ref_off=(-1.27, -2.54), val_off=(-1.27, 3.81))
     S.place("Q1", 63.5, yc + 2.54, 90, ref_off=(3.81, 2.54), val_off=(3.81, 5.08))
     for i, c in enumerate(c_in):
         S.place(c, 76.2 + i * 10.16, yc + 3.81, 0, ref_off=(1.27, -1.27), val_off=(1.27, 1.27))
@@ -606,17 +644,18 @@ def power_block(yc):
         S.place("F1", 29.21, yc, 90, ref_off=(-1.27, 2.54), val_off=(-1.27, 5.08))
         S.wire(S.pin("BT1", "1"), S.pin("F1", "1"))
         S.label("VCELL", (24.13, yc), 0)
-        S.wire(S.pin("F1", "2"), (tp1_x, yc), S.pin("R1", "1"))
+        S.wire(S.pin("F1", "2"), (tp1_x, yc), S.pin("Q1", "3"))
         S.wire(S.pin("TP1", "1"), (tp1_x, yc))
         S.junction((tp1_x, yc))
-        S.label("VBAT", (34.29, yc), 0)
+        S.label("VBAT", (40.64, yc), 0)
     else:
         S.wire(S.pin("BT1", "1"), (30.48, yc), S.pin("R1", "1"))
         S.wire(S.pin("TP1", "1"), (30.48, yc))
         S.junction((30.48, yc))
         S.label("VBAT", (24.13, yc), 0)
-    S.wire(S.pin("R1", "2"), S.pin("Q1", "3"))
-    S.label("VBAT_L", (46.99, yc), 0)
+    if not D.CR123:
+        S.wire(S.pin("R1", "2"), S.pin("Q1", "3"))
+        S.label("VBAT_L", (46.99, yc), 0)
     vin_pts = [S.pin("Q1", "2"), (71.12, yc)] + [S.pin(c, "1") for c in c_in] + [(116.84 + dx, yc),
                                                                               (124.46 + dx, yc), S.pin("U1", "10")]
     S.wire(*vin_pts)
@@ -651,10 +690,12 @@ def power_block(yc):
     for rr in rcfg:
         S.stub(rr, "1", label_angle=0)
         S.stub(rr, "2")
-    S.text("SEL = L: VO(1) = 3.3 V (RCFG3 16.2k, table 7-3). Input current limit 100 mA from RCFG1 0R / RCFG2 10.5k\n"
+    S.text("SEL = L: VO(1) = 3.3 V (RCFG3 16.2k, table 7-3). Input current limit 100 mA from RCFG1 %s / RCFG2 10.5k\n"
            "(table 7-2; 13.3k = 50 mA option). TI SLVSET3D, +-1 %% resistors. %s"
-           % ("BT1: CR123A beside the board, wired to two pads. F1: resettable fuse; no 470 uF buffer." if D.CR123 else
-              "C5: 470 uF electrolytic buffer."),
+           % ("0 Ohm = CFG1 to GND" if D.CR123 else "0R",
+              "BT1: CR123A beside the board in the enclosure's contacts, wired to two pads.\n"
+              "F1: resettable fuse; no 470 uF buffer. Cell current: ammeter in one cell wire (no R1 link)."
+              if D.CR123 else "C5: 470 uF electrolytic buffer."),
            (x0 + 1.27, yc + 41.91), size=1.27)
 
 
@@ -669,7 +710,9 @@ def rail_block():
     if "C22" in bulk:
         S.place("C22", 256.54, y + 3.81, 0, ref_off=(1.27, -1.27), val_off=(1.27, 1.27))
     S.place("R21", 280.67, y, 90, ref_off=(-1.27, -2.54), val_off=(-1.27, 3.81))
-    S.place("TP4", 289.56, y + 5.08, 180, ref_off=(1.905, 3.81), val_off=(1.905, 6.35))
+    tp_en = "TP4" if D.CR123 else "TP6"           # Rev C CR123A board: +3V3 and GND are on J1, not on test pads
+    if not D.CR123:
+        S.place("TP4", 289.56, y + 5.08, 180, ref_off=(1.905, 3.81), val_off=(1.905, 6.35))
     rail = [(228.6, y), (233.68, y)] + [S.pin(c, "1") for c in bulk] + [S.pin("R21", "1")]
     S.wire(*rail)
     for p in rail[1:-1]:
@@ -677,9 +720,12 @@ def rail_block():
     S.wire(S.pin("TP3", "1"), (233.68, y))
     for c in bulk:
         S.stub(c, "2")
-    S.wire(S.pin("R21", "2"), (289.56, y), (297.18, y))
-    S.junction((289.56, y))
-    S.wire(S.pin("TP4", "1"), (289.56, y))
+    if D.CR123:
+        S.wire(S.pin("R21", "2"), (297.18, y))
+    else:
+        S.wire(S.pin("R21", "2"), (289.56, y), (297.18, y))
+        S.junction((289.56, y))
+        S.wire(S.pin("TP4", "1"), (289.56, y))
     S.power("+3V3", (297.18, y), 0)
     S.power("PWR_FLAG", (297.18, y), 180)
 
@@ -704,15 +750,16 @@ def rail_block():
         S.wire(S.pin("R22", "2"), S.pin("C25", "1"), (293.37, ys), (297.18, ys))
         S.junction(S.pin("C25", "1"))
     S.label("EN", (297.18, ys), 0)
-    S.place("TP6", 293.37, ys - 5.08, 0, ref_off=(1.27, -3.81), val_off=(1.27, -6.35))
-    S.wire(S.pin("TP6", "1"), (293.37, ys))
+    S.place(tp_en, 293.37, ys - 5.08, 0, ref_off=(1.27, -3.81), val_off=(1.27, -6.35))
+    S.wire(S.pin(tp_en, "1"), (293.37, ys))
     S.junction((293.37, ys))
     S.stub("C25", "2")
     if has_rst:
         S.stub("SW2", "2")
     else:
-        S.text("No RST button on this board: reset = short TP6 (EN) to GND,\n"
-               "or the automatic reset of the USB-Serial/JTAG port.", (276.86, ys + 7.62), size=1.0)
+        S.text("No RST button on this board: reset = short %s (EN) to GND,\n%s"
+               % (tp_en, "or remove the cell / the 3V3 supply for a moment." if D.CR123 else
+                  "or the automatic reset of the USB-Serial/JTAG port."), (276.86, ys + 7.62), size=1.0)
 
 
 def module_block():
@@ -951,18 +998,26 @@ def wroom_block():
     S.wire(S.pin("R25", "2"), S.pin("D3", "2"))
     S.label("LED_A", (375.92, 165.1), 0)
     S.stub("D3", "1")
-    # debug pads, 2 x 3 (USB D+/D- straight from the module)
-    S.place("J1", 391.16, 115.57, 0, ref_off=(-2.54, -6.35), val_off=(-2.54, 6.35))
-    S.stubs("J1", [str(i) for i in range(1, 6)], length=5.08)
-    g = S.pin("J1", "6")
-    S.wire(g, (g[0] + 2.54, g[1]), (g[0] + 2.54, g[1] + 2.54))
-    S.power("GND", (g[0] + 2.54, g[1] + 2.54), 0)
+    if D.CR123:
+        # Rev C: programming pads in one row, 1 TX 2 RX 3 GND 4 3V3 5 BOOT (no USB: module pins 23/24 open)
+        S.place("J1", 396.24, 116.84, 0, ref_off=(-2.54, -8.89), val_off=(-2.54, 8.89))
+        S.stubs("J1", ["1", "2", "5"], length=5.08)
+        S.stubs("J1", ["3", "4"], length=2.54)
+    else:
+        # debug pads, 2 x 3 (USB D+/D- straight from the module)
+        S.place("J1", 391.16, 115.57, 0, ref_off=(-2.54, -6.35), val_off=(-2.54, 6.35))
+        S.stubs("J1", [str(i) for i in range(1, 6)], length=5.08)
+        g = S.pin("J1", "6")
+        S.wire(g, (g[0] + 2.54, g[1]), (g[0] + 2.54, g[1] + 2.54))
+        S.power("GND", (g[0] + 2.54, g[1] + 2.54), 0)
     S.text("U4 is bought and hand-soldered by the user (not in the JLC BOM/CPL). Its EPAD (29) is soldered from the\n"
            "back through the 0.8 mm hole in the land pattern. GPIO8/GPIO9 strapping: GPIO9 low at reset (SW1 held) =\n"
            "download mode. VBAT (14) is tied to 3V3 inside the module (R2 = 0R); tied to +3V3 here as well.\n"
            "EN has no RC inside the module (datasheet section 8): R22/C25 on the rail block. TXD0 has a 499R series\n"
            "resistor inside the module. IO0/1/2/3/4/25: no connect, firmware disables input + pull-down; 16-19 are NC.\n"
-           "J1: six SMD pads (no holes) for wires or pogo pins, no supply pin: the cell powers the board.\n"
+           + ("J1: five SMD pads on the back (no holes), BOOT 3V3 GND RX TX in one row; USB D-/D+ (23/24) are open.\n"
+              "J1 3V3 feeds the rail from a 3.3 V USB-UART adapter: remove the cell first.\n" if D.CR123 else
+              "J1: six SMD pads (no holes) for wires or pogo pins, no supply pin: the cell powers the board.\n") +
            "SW1 is a side-push switch at the board edge; there is no RST button (see the rail block).",
            (x1 + 1.27, 195.58), size=1.0)
 
@@ -1012,26 +1067,32 @@ def sense_block():
     S.stub("Q3", "1", length=5.08)
     S.place("R35", 121.92, 137.16, 0, ref_off=(1.27, -1.27), val_off=(1.27, 1.27))
     S.stubs("R35")
-    S.text("Switch open: no divider current. GPIO12 high for ~30 ms every 6 h: 470k/470k -> ~3.2 uA while on.\n"
-           "The divider top is at the holder terminal (before the 0R link), so a missing cell reads ~0 V.",
+    S.text("Switch open: no divider current. GPIO12 high for ~30 ms every 6 h: 470k/470k -> ~3.2 uA while on.\n" +
+           ("The divider top is at VBAT (after the fuse), so a missing cell reads ~0 V." if D.CR123 else
+            "The divider top is at the holder terminal (before the 0R link), so a missing cell reads ~0 V."),
            (x1 + 1.27, 148.59))
 
 
 def misc_block():
     x1, y1 = 12.7, 165.1
     S.frame(x1, y1, CELL_RIGHT, 210.82, "TEST PADS, MECHANICAL, NOTES")
-    S.place("TP5", 22.86, 180.34, 0, ref_off=(1.27, -3.81), val_off=(1.27, -6.35))
-    S.stub("TP5", "1")
+    if not D.CR123:                       # Rev C CR123A board: GND is J1 pin 3
+        S.place("TP5", 22.86, 180.34, 0, ref_off=(1.27, -3.81), val_off=(1.27, -6.35))
+        S.stub("TP5", "1")
     S.power("PWR_FLAG", (50.8, 177.8), 0)
     S.wire((50.8, 177.8), (50.8, 182.88))
     S.power("GND", (50.8, 182.88), 0)
     for k, ref in enumerate(["FID1", "FID2"]):
         S.place(ref, 71.12 + k * 15.24, 180.34, 0, ref_off=(-2.54, -5.08), val_off=(-2.54, 5.08))
-    S.text(("CR123A" if D.CR123 else "CR2450") + " ONLY - NOT RECHARGEABLE. No other supply can reach the rail: the cell is the only energy source.\n"
-           "Power-path decision and its limits: docs/decisions.md, docs/power_budget.md (ESTIMATE until measured).\n"
-           "Current measurement: remove R1 (cell) or R21 (load) and insert the ammeter.\n"
+    S.text((("CR123A ONLY - NOT RECHARGEABLE. In use the cell is the only energy source; J1 3V3 is for programming\n"
+             "with the cell removed (never both at once).\n")
+            if D.CR123 else
+            "CR2450 ONLY - NOT RECHARGEABLE. No other supply can reach the rail: the cell is the only energy source.\n") +
+           "Power-path decision and its limits: docs/decisions.md, docs/power_budget.md (ESTIMATE until measured).\n" +
+           ("Current measurement: ammeter in one cell wire (cell), or remove R21 (load) and insert the ammeter.\n"
+            if D.CR123 else "Current measurement: remove R1 (cell) or R21 (load) and insert the ammeter.\n") +
            "U3 TPS3839K33: 2.93 V typ (2.857-2.974 V), push-pull ~RESET, 200 ms delay; R22 keeps it from fighting %s."
-           % ("a short of TP6 (EN) to GND" if D.CR123 else "SW2 / TP6 (EN)"),
+           % ("a short of TP4 (EN) to GND" if D.CR123 else "SW2 / TP6 (EN)"),
            (x1 + 1.27, 193.04))
 
 

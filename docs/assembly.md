@@ -1,4 +1,4 @@
-# Sản xuất và lắp ráp — TH-SENSOR-H2W-123 Rev B
+# Sản xuất và lắp ráp — TH-SENSOR-H2W-123 Rev C
 
 **Chưa đặt hàng nhà máy lần nào từ các file này.** Mọi file ở `hardware/wroom123/production/` được sinh từ board bằng `hardware/scripts/gen_production.py` (ĐÃ XÁC MINH là sinh được, DRC sạch). Nhà máy có nhận file hay không và kết quả lắp ráp: **CHƯA KIỂM THỬ**. Bo đầu tiên của người dùng (Rev A) chạy được (`docs/hardware.md` mục 1); Rev B chưa đặt làm. File của Rev A: lịch sử git, commit `eeb2ddb`.
 
@@ -6,26 +6,26 @@
 
 | File | Nội dung |
 |---|---|
-| `th_sensor_h2w123_revB_gerbers.zip` | Gerber X2 2 lớp (F/B Cu, Mask, Paste, Silkscreen, Edge.Cuts) và Excellon PTH/NPTH; gốc tọa độ = góc dưới trái bo |
+| `th_sensor_h2w123_revC_gerbers.zip` | Gerber X2 2 lớp (F/B Cu, Mask, Paste, Silkscreen, Edge.Cuts) và Excellon PTH/NPTH; gốc tọa độ = góc dưới trái bo |
 | `gerbers/*-drl_map.pdf` | bản đồ lỗ khoan |
-| `bom_jlc.csv` | BOM 25 dòng theo định dạng JLC (Comment, Designator, Footprint, LCSC Part #), kèm hãng, MPN, Basic/Extended, tồn kho và thời điểm tra |
-| `cpl_jlc.csv` | CPL 36 linh kiện (Designator, Mid X, Mid Y, Layer, Rotation), mm, gốc góc dưới trái, Y hướng lên; tất cả ở mặt trên |
+| `bom_jlc.csv` | BOM 24 dòng theo định dạng JLC (Comment, Designator, Footprint, LCSC Part #), kèm hãng, MPN, Basic/Extended, tồn kho và thời điểm tra |
+| `cpl_jlc.csv` | CPL 34 linh kiện (Designator, Mid X, Mid Y, Layer, Rotation), mm, gốc góc dưới trái, Y hướng lên; tất cả ở mặt trên |
 | `orientation_check.md` | chân 1 / cực tính của từng linh kiện có cực tính, để so trong bản xem trước của JLC |
-| `assembly_top.pdf` | bản vẽ lớp Fab có đủ ký hiệu linh kiện (18 ký hiệu không có trên silkscreen) |
+| `assembly_top.pdf` | bản vẽ lớp Fab có đủ ký hiệu linh kiện (19 ký hiệu không có trên silkscreen) |
 | `manufacturing_blockers.md` | trở ngại và các kiểm tra cần người làm |
-| `jlc_parts_snapshot.jsonl` | dữ liệu tra JLC, 2026-12-03 16:05 UTC |
+| `jlc_parts_snapshot.jsonl` | dữ liệu tra JLC, 2026-12-03 23:34 UTC |
 
 Tra lại tồn kho trước khi đặt: `python3 tools/jlc_lookup.py --json <mã LCSC...> > hardware/wroom123/production/jlc_parts_snapshot.jsonl`, rồi chạy lại `gen_production.py`.
 
 ## 2. Thông số PCB
 
-22.0 × 39.0 mm (phần ăng-ten của module nhô thêm 6 mm khỏi mép trái), **2 lớp**, FR-4 1.6 mm, đồng 1 oz, quy trình tiêu chuẩn (lỗ via 0.3 mm), **via phủ mask** (đã đặt trong file board), HASL không chì hoặc ENIG (ENIG phẳng hơn cho WSON 0.5 mm và DFN của SHT40). Rãnh lưỡi cảm biến 1 mm hình chữ L từ mép trái: phay, **không V-cut**; góc trong có bán kính dao (~0.5 mm), không ảnh hưởng chức năng. Không cần kiểm soát trở kháng.
+24.5 × 42.0 mm (tính cả hốc 6.0 × 20.5 mm ở góc trên trái cho ăng-ten của module; góc trong của hốc R1, phay; phần bo dưới hốc là FR-4 trần có chủ ý), **2 lớp**, FR-4 1.6 mm, đồng 1 oz, quy trình tiêu chuẩn (lỗ via 0.3 mm), **via phủ mask** (đã đặt trong file board), HASL không chì hoặc ENIG (ENIG phẳng hơn cho WSON 0.5 mm và DFN của SHT40). Rãnh lưỡi cảm biến 1 mm hình chữ L từ mép trái: phay, **không V-cut**; góc trong có bán kính dao (~0.5 mm), không ảnh hưởng chức năng. Không cần kiểm soát trở kháng.
 
 ## 3. Trở ngại và lưu ý khi đặt
 
 - **U4 (ESP32-H2-WROOM-02C-H4S) không có trong BOM/CPL**: tự mua và hàn tay (mục 5). Phải là bản **-H4S** (4 MB flash): bảng phân vùng của firmware cần 4 MB.
-- Linh kiện Extended (phí setup mỗi loại): F1, L1, R3, R4, SW1, U1, U3, U5. Tồn kho thấp lúc tra 2026-12-03: U3 245 cái. Chi tiết: `manufacturing_blockers.md`.
-- **Pin và đế pin không nằm trên bo** và không có trong BOM: người dùng chọn đế, hàn dây vào hai lỗ BT1 (`docs/hardware.md` mục 6).
+- Linh kiện Extended (phí setup mỗi loại): F1, L1, R3, R4, SW1, U1, U3, U5. Tồn kho thấp lúc tra 2026-12-03 23:34 UTC: U3 250 cái. Chi tiết: `manufacturing_blockers.md`.
+- **Pin không nằm trên bo** và không có trong BOM: pin giữ bằng tiếp điểm riêng của vỏ, nối dây vào hai lỗ BT1 (`docs/hardware.md` mục 6).
 
 ## 4. Kiểm tra trong bản xem trước của JLC (bắt buộc)
 
@@ -33,11 +33,11 @@ Góc xoay trong CPL là góc của KiCad. Mô hình linh kiện của JLC không
 
 | Linh kiện | Cần thấy trong preview |
 |---|---|
-| D3 (LED 0603) | cathode hướng **sang phải** (về mép phải) |
+| D3 (LED 0603) | cathode hướng **sang trái** (về phía module) |
 | Q1 (AO3401A), SOT-23 | chân 1 (gate) ở phía trái / trên |
-| Q3 (2N7002), SOT-23 | chân 1 (gate) ở phía phải / trên |
+| Q3 (2N7002), SOT-23 | chân 1 (gate) ở phía trái / trên |
 | U1 (TPS63900, WSON-10) | chấm chân 1 ở phía phải / trên |
-| U3 (TPS3839, SOT-23) | chân 1 ở phía trái / dưới |
+| U3 (TPS3839, SOT-23) | chân 1 ở phía trái / trên |
 | U5 (SHT40, DFN-4) | chân 1 ở phía phải / dưới, cạnh dấu tam giác; DFN rất nhỏ, kiểm kỹ |
 | SW1 (EVQP7A01P, bấm cạnh) | núm quay ra mép **dưới** bo |
 
@@ -46,12 +46,12 @@ Nếu preview sai, sửa góc trong công cụ của JLC và ghi lại vào `ori
 ## 5. Lắp tay / làm lại
 
 - **Thứ tự**: linh kiện của JLC (mặt trên) → module U4 → dây pin.
-- **Module U4**: đặt module (xoay 90°) sao cho vùng ăng-ten nằm ngoài mép trái và các pad răng cưa trùng pad bo (pad bo ló ra 0.5 mm để chạm mỏ); hàn một chân góc, căn, hàn hết các chân; rồi mớm thiếc từ mặt sau qua lỗ 0.8 mm cho pad tản nhiệt (EPAD, GND). Datasheet: MSL 3, reflow một lần đỉnh 235–250 °C nếu dùng khí nóng/reflow. Kiểm K-09 sau khi hàn.
+- **Module U4**: đặt module (xoay 90°) sao cho vùng ăng-ten nằm trên hốc ở góc trên trái và các pad răng cưa trùng pad bo (pad bo ló ra 0.5 mm để chạm mỏ); hàn một chân góc, căn, hàn hết các chân; rồi mớm thiếc từ mặt sau qua lỗ 0.8 mm cho pad tản nhiệt (EPAD, GND). Datasheet: MSL 3, reflow một lần đỉnh 235–250 °C nếu dùng khí nóng/reflow. Kiểm K-09 sau khi hàn.
 - **TPS63900 (WSON-10, pad tản nhiệt)**: stencil hoặc kem mỏng; khí nóng 300–330 °C; kiểm cầu thiếc giữa các chân 0.5 mm bằng kính lúp.
 - **SHT40 (U5)**: không có pad giữa (footprint theo datasheet SHT4x). Reflow đỉnh 260 °C; sửa tay tối đa 350 °C trong 5 s; **không rửa bằng cồn sau khi đã hàn**; hơi dung môi, băng keo, keo dán gần cảm biến làm trôi số đo ẩm (Sensirion *Handling Instructions*). Để ổn định ở điều kiện phòng trước khi so đo.
-- **Dây pin**: hàn vào hai lỗ BT1 ở mép phải, pad **vuông = +** (lỗ trên), pad tròn = −. Đế pin đặt bên phải bo; dây ngắn, không kéo sang mép trái (vùng ăng-ten); cố định dây trong vỏ. Kiểm K-01 trước khi lắp pin lần đầu.
-- **Không lắp**: J1 (6 pad trần ở mặt sau) và các test pad. Nạp qua J1 bằng dây hàn hoặc kim pogo (README, mục "Nạp firmware").
-- Không có nút RST: reset bằng cách chập TP6 (EN, mặt sau) xuống GND.
+- **Dây pin**: hàn vào hai lỗ BT1 ở mép phải gần góc dưới, pad **vuông = +** (lỗ trên), pad tròn = −. Dây tới hai tiếp điểm của vỏ ở bên phải bo; dây ngắn, không kéo sang mép trái (vùng ăng-ten); cố định dây trong vỏ. Kiểm K-01 trước khi lắp pin lần đầu.
+- **Không lắp**: J1 (5 pad trần ở mặt sau: TX, RX, GND, 3V3, BOOT) và các test pad. Nạp qua J1 bằng dây hàn hoặc kim pogo (README, mục "Nạp firmware").
+- Không có nút RST: reset bằng cách chập TP4 (EN, mặt sau) xuống GND.
 - Lắp ngược cực không làm hỏng mạch (Q1 chặn) nhưng thiết bị không chạy. Chỉ dùng pin CR123A 3 V sơ cấp; **không dùng pin sạc 16340/RCR123A** (3.7–4.2 V) và không sạc.
 
 ## 6. Cấp nguồn lần đầu
@@ -62,7 +62,7 @@ Theo đúng thứ tự `docs/test_plan.md` mục A **trước khi** nối pin: k
 
 | Link | Dòng đo được | Cách dùng |
 |---|---|---|
-| R1 (0R 0805) | dòng pin | tháo R1, hàn hai dây từ hai pad tới máy đo dòng |
-| R21 (0R 0805) | dòng tải 3V3 (module, SHT40, LED, supervisor) | như trên; đây là điểm đo dòng ngủ |
+| Dây + của pin | dòng pin | Rev C không còn link R1: ngắt dây + (giữa tiếp điểm và lỗ + của BT1) và nối máy đo dòng vào giữa |
+| R21 (0R 0805) | dòng tải 3V3 (module, SHT40, LED, supervisor) | tháo R21, hàn hai dây từ hai pad tới máy đo dòng; đây là điểm đo dòng ngủ |
 
-Khi đo dòng ngủ: rút USB (USB-Serial/JTAG giữ chip thức có chủ đích), tắt LED nếu cần (`config set led 0`).
+Khi đo dòng ngủ: tháo mạch nạp khỏi J1 (nhất là pad 3V3), tắt LED nếu cần (`config set led 0`).

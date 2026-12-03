@@ -4,10 +4,10 @@ Firmware và phần cứng cho một nhiệt ẩm kế không màn hình:
 
 - module **ESP32-H2-WROOM-02C-H4S** (4 MB flash, ăng-ten PCB; người dùng tự mua và hàn, không có trong BOM JLC), **Matter over Thread** (Sleepy End Device, ICD SIT), BLE chỉ dùng khi commissioning;
 - cảm biến **SHT40-AD1B** trên một "lưỡi" PCB tách nhiệt ở góc dưới, đo mỗi 60 s;
-- nguồn **1 × CR123A** (1550 mAh) đặt **bên phải bo** trong đế riêng, xa ăng-ten và cảm biến, nối bằng hai dây: cầu chì tự phục hồi, P-MOSFET chống ngược cực, buck-boost TPS63900 ra 3.3 V;
+- nguồn **1 × CR123A** (1550 mAh) nằm **bên phải bo**, giữ bằng tiếp điểm của vỏ, xa ăng-ten và cảm biến, nối bằng hai dây; bo + pin vuông **42 × 42 mm**: cầu chì tự phục hồi, P-MOSFET chống ngược cực, buck-boost TPS63900 ra 3.3 V;
 - một nút USER/BOOT bấm cạnh, một LED; nạp/debug và test pad là pad trần ở mặt sau.
 
-Bo **Rev B 22.0 × 39.0 mm** (28.0 mm bề ngang tính cả ăng-ten nhô khỏi mép trái), **2 lớp**, KiCad 9, sinh hoàn toàn bằng script trong `hardware/scripts/`. Firmware dùng ESP-IDF thuần (ESP-Matter chính thức, FreeRTOS, `i2c_master`, ADC có hiệu chuẩn, NVS, power management). Mô tả phần cứng đầy đủ: `docs/hardware.md`. Rev B (2026-12-03) thay Rev A: hai tụ 47 µF 0805 thay bốn tụ 100 µF 1206, module xoay 90°, pin chuyển sang bên phải; chưa đặt làm. Rev A (bo đang chạy của người dùng) còn trong lịch sử git, commit `eeb2ddb` (`docs/decisions.md` D36).
+Bo **Rev C 24.5 × 42.0 mm** tính cả ăng-ten (ăng-ten nằm trên hốc ở góc trên trái, phần bo dưới nó là FR-4 trần), **2 lớp**, KiCad 9, sinh hoàn toàn bằng script trong `hardware/scripts/`. Firmware dùng ESP-IDF thuần (ESP-Matter chính thức, FreeRTOS, `i2c_master`, ADC có hiệu chuẩn, NVS, power management). Mô tả phần cứng đầy đủ: `docs/hardware.md`. Rev C (2026-12-03) thay Rev B: bo + pin thành hình vuông 42 × 42 mm, J1 một hàng BOOT/3V3/GND/RX/TX (không còn pad USB), bỏ R1 và R2; chưa đặt làm (`docs/decisions.md` D37). Rev B (commit `efb9e81`) đã thay Rev A: hai tụ 47 µF 0805, module xoay 90°, pin bên phải. Rev A (bo đang chạy của người dùng) còn trong lịch sử git, commit `eeb2ddb` (`docs/decisions.md` D36).
 
 Repo từng có thêm ba bo khác (TH-SENSOR-H2 Rev B với ESP32-H2-MINI-1 và pin CR2450, bo chip rời H2C, bo WROOM-02C chạy CR2450); chúng đã bị bỏ ngày 2026-11-30 theo yêu cầu, chỉ còn trong lịch sử git (`docs/decisions.md` D28).
 
@@ -22,10 +22,10 @@ Nhãn dùng trong toàn bộ repo: **ĐÃ XÁC MINH** (kiểm bằng công cụ 
 | Firmware trên bo thật | một bo Rev A (2026-11-30, firmware 0.2.0/0.3.0): ghép Apple Home, nhiệt độ/độ ẩm, nút, LED, phần trăm pin đúng | `docs/reports/firmware_review.md` mục 0 |
 | ERC schematic; DRC + parity | ĐÃ XÁC MINH: 0 lỗi, 0 cảnh báo; 0 vi phạm, 0 pad chưa nối, 0 lỗi parity | `hardware/wroom123/reports/` |
 | Pin map firmware ↔ schematic | ĐÃ XÁC MINH | `tools/check_pinmap.py`, `docs/pinmap.md` |
-| Gerber, drill, BOM, CPL (định dạng JLC) | ĐÃ XÁC MINH là sinh được từ board (Rev B) | `hardware/wroom123/production/` |
-| Bo Rev B | **chưa đặt làm, chưa lắp** | `docs/decisions.md` D36 |
+| Gerber, drill, BOM, CPL (định dạng JLC) | ĐÃ XÁC MINH là sinh được từ board (Rev C) | `hardware/wroom123/production/` |
+| Bo Rev C | **chưa đặt làm, chưa lắp** | `docs/decisions.md` D37 |
 | Khả năng cấp xung của pin, tuổi thọ 2.3–2.6 năm | ƯỚC TÍNH (mô hình khớp theo đồ thị datasheet) | `docs/power_budget.md`, `hardware/analysis/results/cr123a_summary.md` |
-| Dòng ngủ, dòng trung bình, tầm phủ (Rev B: pin cách vùng ăng-ten ~22 mm), độ chính xác cảm biến trên bo | **CHƯA KIỂM THỬ** | `docs/test_plan.md`, `docs/hardware.md` mục 9 |
+| Dòng ngủ, dòng trung bình, tầm phủ (Rev C: pin cách vùng ăng-ten 19 mm, FR-4 trần cạnh ăng-ten), độ chính xác cảm biến trên bo | **CHƯA KIỂM THỬ** | `docs/test_plan.md`, `docs/hardware.md` mục 9 |
 | OTA | Matter OTA Requestor bật từ firmware 0.6.8; file `.ota` tạo bằng `tools/make_ota.sh`. **CHƯA KIỂM THỬ** với OTA provider. Apple Home không cập nhật thiết bị VID thử nghiệm | `firmware/CHANGELOG.md` |
 | Chứng nhận (Matter, FCC/CE, an toàn pin) | **không tuyên bố** | |
 
@@ -34,19 +34,19 @@ Nhãn dùng trong toàn bộ repo: **ĐÃ XÁC MINH** (kiểm bằng công cụ 
 1. **Dữ liệu Matter thử nghiệm**: bản build mặc định dùng VID 0xFFF1 / PID 0x8000, passcode 20202021, discriminator 3840, DAC thử nghiệm — chỉ để phát triển và dùng thử tại nhà, không bao giờ bán thiết bị như vậy (`docs/commissioning.md` mục 5).
 2. **Không giả định** mọi hệ sinh thái chấp nhận firmware tự build này. Đã thử: Apple Home (cảnh báo phụ kiện chưa chứng nhận). Cách thử trung lập: `chip-tool` + OpenThread Border Router (`docs/commissioning.md`).
 3. **Chỉ dùng pin CR123A 3 V sơ cấp**: không dùng pin sạc 16340/RCR123A (3.7–4.2 V), không sạc. **Không bao giờ cấp nguồn bench hay 3V3 của mạch nạp khi pin đang nối vào bo** — bo không có diode chặn, nguồn ngoài sẽ nạp ngược vào pin (`docs/limitations.md` mục 3).
-4. Rev A: pin đặt sát bo chỉ cách module khoảng 7 mm (Espressif khuyên ≥ 15 mm quanh ăng-ten); nếu tầm phủ kém, đặt đế pin xa bo hơn. Rev B đặt pin bên phải, cách vùng ăng-ten khoảng 22 mm. Tầm phủ của cả hai: **CHƯA KIỂM THỬ** (`docs/hardware.md` mục 5).
+4. Rev A: pin đặt sát bo chỉ cách module khoảng 7 mm (Espressif khuyên ≥ 15 mm quanh ăng-ten); nếu tầm phủ kém, đặt đế pin xa bo hơn. Rev B/C đặt pin bên phải, cách vùng ăng-ten khoảng 22 mm / 19 mm. Tầm phủ của các bản này: **CHƯA KIỂM THỬ** (`docs/hardware.md` mục 5).
 5. **Không bao giờ sao chép** toàn bộ flash/NVS, Thread dataset hay thông tin xác thực giữa các thiết bị.
 
 ## Sơ đồ khối
 
 ```
-CR123A ─ dây ─ BT1 (+) ─ F1 0.5 A ─ VBAT ─ R1 0R ─ Q1 AO3401A ─ VIN ─ U1 TPS63900 (3.3 V) ─ VOUT ─ R21 0R ─ +3V3
-(ngoài bo)                         (đo dòng) (chống ngược)  │                        │      (đo dòng tải)
+CR123A ─ dây ─ BT1 (+) ─ F1 0.5 A ─ VBAT ─ Q1 AO3401A ─ VIN ─ U1 TPS63900 (3.3 V) ─ VOUT ─ R21 0R ─ +3V3
+(ngoài bo)                                  (chống ngược)  │                        │      (đo dòng tải)
                                                  10 µF + 47 µF               22 µF + 47 µF
 
 +3V3 ─┬─ U4 ESP32-H2-WROOM-02C-H4S ── I2C (GPIO10/11) ── U5 SHT40 (trên lưỡi tách nhiệt)
-      ├─ U3 TPS3839K33 (2.93 V) ─ R22 ─ EN ── TP6
-      └─ LED (GPIO22), SW1 USER/BOOT (GPIO9), J1 debug (UART0, USB D+/D−; không có chân nguồn)
+      ├─ U3 TPS3839K33 (2.93 V) ─ R22 ─ EN ── TP4
+      └─ LED (GPIO22), SW1 USER/BOOT (GPIO9), J1 debug (TX, RX, GND, 3V3, BOOT)
 VBAT ─ 470k/470k (2N7002 đóng bằng GPIO12) ─ ADC1_CH4 (GPIO5)
 ```
 
@@ -112,17 +112,17 @@ idf.py -B build_$P -D SDKCONFIG=build_$P/sdkconfig \
 |---|---|---|
 | `battery` | dùng hằng ngày | log WARN, power guard bật |
 | `debug` | bring-up, tìm lỗi | log INFO, power guard tắt |
-| `battery` + `uartlog` | chẩn đoán bằng mạch USB-TTL | như `battery`, nhưng log INFO và console ra UART0 (J1 chân 1, 115200), LED nháy 1 lần mỗi lần khởi động |
+| `battery` + `uartlog` | chẩn đoán bằng mạch USB-TTL (trên Rev C: cách duy nhất để có log và console) | như `battery`, nhưng log INFO và console ra UART0 (J1 chân 1 TX, 115200), LED nháy 1 lần mỗi lần khởi động |
 | `prod` (lớp phủ thêm sau `battery`) | sản xuất, cần dữ liệu factory riêng từng máy | build được; chạy CHƯA KIỂM THỬ — `docs/commissioning.md` mục 5 |
 
 Build không chọn profile (`idf.py build`, chỉ `sdkconfig.defaults`) cho ra cấu hình giống `battery`. Các tham số theo pin CR123A (bảng phần trăm, ngưỡng, power guard) là mặc định trong `firmware/main/Kconfig.projbuild` (`docs/hardware.md` mục 7).
 
 ### Nạp firmware
 
-J1 là 6 pad trần ở mặt sau (2 × 3, bước 2.54 mm; Rev B nhìn từ mặt sau, mép trên ở trên: hàng trên RX D− GND, hàng dưới TX D+ BOOT; Rev A: GND BOOT / D− D+ / RX TX; pad vuông = TX). **J1 không có chân nguồn**: bo chạy bằng pin, hoặc **tháo pin** rồi cấp 3.0–3.3 V (≥ 150 mA) vào TP VBAT (+) và GND.
+J1 là 5 pad trần ở mặt sau thành một hàng (bước 2.54 mm), từ mép trên xuống: **TX** (pad vuông), **RX**, **GND**, **3V3**, **BOOT**; tên in cạnh từng pad. Rev C không còn pad USB (Rev A/B: 2 × 3 pad có D+/D−, nạp được qua USB-Serial/JTAG).
 
-- **USB-Serial/JTAG** (hàn D+, D−, GND của một cáp USB vào J1; dây 5 V để hở): `idf.py ... -p /dev/ttyACM0 flash monitor`; công cụ tự reset và tự vào chế độ download.
-- **UART0 qua mạch USB-TTL 3.3 V** (TX TTL → RX bo, RX TTL → TX bo, GND): giữ USER trong khi cấp nguồn (hoặc chập TP6/EN xuống GND rồi thả), thả nút sau ~1 s, rồi `esptool.py --chip esp32h2 -p <cổng> -b 115200 --before no_reset --after no_reset write_flash 0x0 th_sensor_h2w123_battery_v<phiên bản>_merged.bin`; xong thì cấp nguồn lại để chạy. Log và console vẫn ở USB-Serial/JTAG, không ra UART.
+- **Nguồn khi nạp**: hoặc bo chạy bằng pin và **để hở pad 3V3**; hoặc **tháo pin** rồi nối 3.3 V của mạch USB-TTL vào pad 3V3 (rail +3V3; mạch nạp cần cấp được ≥ 150 mA khi radio chạy). Không bao giờ nối pad 3V3 khi pin đang lắp.
+- **UART0 qua mạch USB-TTL 3.3 V** (TX TTL → RX bo, RX TTL → TX bo, GND): nối BOOT xuống GND (hoặc giữ USER) trong khi cấp nguồn hay chập TP4/EN xuống GND rồi thả, bỏ BOOT sau ~1 s, rồi `esptool.py --chip esp32h2 -p <cổng> -b 115200 --before no_reset --after no_reset write_flash 0x0 th_sensor_h2w123_battery_v<phiên bản>_merged.bin`; xong thì reset (chập TP4/EN) hoặc cấp nguồn lại để chạy. Bản `battery` để log và console ở USB-Serial/JTAG (không có trên Rev C); muốn xem log qua UART0 thì nạp bản `uartlog`.
 - File gộp (`*_merged.bin`, địa chỉ 0x0) xoá cả NVS (ghép Matter); để giữ ghép, nạp các file rời: `0x0 bootloader.bin 0xc000 partition-table.bin 0x1d000 ota_data_initial.bin 0x20000 th_sensor.bin`.
 - Trên thiết bị đã có dữ liệu factory, **không** chạy `idf.py erase-flash` (xoá luôn `fctry` và `esp_secure_cert`).
 
@@ -135,7 +135,7 @@ J1 là 6 pad trần ở mặt sau (2 × 3, bước 2.54 mm; Rev B nhìn từ m�
 | Giữ ≥ 10 s rồi thả | factory reset (fabric, Thread, cấu hình app; không xoá dữ liệu factory, phần trăm pin và bộ đếm của power guard) | sáng liên tục khi đủ 10 s, 8 nháy khi chấp nhận |
 | Giữ ≥ 60 s | coi là kẹt nút, không reset | tắt |
 
-**3 nháy chậm rồi tắt hẳn** ngay sau khi lắp pin hoặc reset: power guard cho máy ngủ sâu 5 phút … 4 giờ vì pin đo được < 2.2 V lúc khởi động: thay pin. Từ firmware 0.5.1 tháo lắp pin bao nhiêu lần cũng không làm máy ngủ (0.3.0–0.5.0: ngủ sau 6 lần khởi động liên tiếp chưa chạy được 2 phút). **Nhấn nhanh USER để đánh thức**; đừng giữ nút trong lúc máy ngủ hay lúc lắp pin (GPIO9 cũng là chân BOOT). Không có nút RST: reset bằng cách chập TP6 (EN) xuống GND.
+**3 nháy chậm rồi tắt hẳn** ngay sau khi lắp pin hoặc reset: power guard cho máy ngủ sâu 5 phút … 4 giờ vì pin đo được < 2.2 V lúc khởi động: thay pin. Từ firmware 0.5.1 tháo lắp pin bao nhiêu lần cũng không làm máy ngủ (0.3.0–0.5.0: ngủ sau 6 lần khởi động liên tiếp chưa chạy được 2 phút). **Nhấn nhanh USER để đánh thức**; đừng giữ nút trong lúc máy ngủ hay lúc lắp pin (GPIO9 cũng là chân BOOT). Không có nút RST: reset bằng cách chập TP4 (EN) xuống GND.
 
 Chi tiết: `docs/architecture.md` mục 4.4–4.5.
 

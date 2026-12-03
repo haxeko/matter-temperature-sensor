@@ -1,25 +1,28 @@
 #!/usr/bin/env python3
 """
-Build hardware/wroom123/kicad/th_sensor_h2w123.kicad_pcb: TH-SENSOR-H2W-123 Rev B, the ESP32-H2-WROOM-02C board
+Build hardware/wroom123/kicad/th_sensor_h2w123.kicad_pcb: TH-SENSOR-H2W-123 Rev C, the ESP32-H2-WROOM-02C board
 for one CR123A cell that sits BESIDE the board (docs/hardware.md).
 
-Rev B (user, 2026-12-03): one 47 uF 0805 at the converter input (C2) and one on the rail (C21) instead of
-2 x 100 uF 1206 each (C3 and C22 gone, docs/decisions.md D36), and the parts rearranged so that the cell sits on
-the RIGHT, away from the SHT40 and the antenna. The module is turned 90 degrees anticlockwise and sits in the
-top-left corner with its antenna overhanging the LEFT edge (ESP32-H2 Hardware Design Guidelines, "Positioning a
-Module on a Base Board", feed point on the right: position 3 of the figure turned with the board; the feed point
-is now next to the top edge). The SHT40 tongue stays in the bottom-left corner, below the antenna side; the
-side-push button stays on the bottom edge; the cell wire pads BT1 are on the right edge, next to the converter
-input. The converter block is the Rev A block turned 180 degrees (input on the right).
+Rev C (user, 2026-12-03): the board and the cell make a 42 x 42 mm square. The cell (17 mm across, held by the
+enclosure's own contacts, wired to BT1) lies along the right edge; the board is 24.5 mm wide including the module
+antenna. The board now runs on below the antenna down to the SHT40 tongue, with a notch only where the antenna is;
+that extension is bare FR-4 (no copper, no parts: ANTENNA_CLEAR). Compared with Rev B: no R1 (cell current is
+measured in a cell wire), no R2 (CFG1 to GND directly), J1 is one row of five pads (BOOT 3V3 GND RX TX, no USB),
+the test pads are VBAT VIN VOUT EN, the supervisor sits below the converter, the crystal and LED stand in a
+column at the module's right pins. Rev B layout: git history (commit efb9e81).
 
-Size: 22.0 x 39.0 mm, 28.0 mm wide with the 6 mm antenna overhang. The width is the module (14.8 mm of courtyard)
-plus the crystal / LED / supervisor column at its right pins; the height is the module, the row of 0603 parts at
-its bottom pins, the converter and the tongue. With the CR123A holder (18.2 x 43.3 mm, e.g. MYOUNG BH-123A-A1CJ002)
-0.3 mm to the right the device is 46.5 x 43.3 mm; the cell is 22 mm from the antenna and 17 mm from the SHT40.
+The module is turned 90 degrees anticlockwise in the top-left corner with its antenna in the notch (ESP32-H2
+Hardware Design Guidelines, "Positioning a Module on a Base Board": antenna outside the base board, feed point
+next to the top edge). The SHT40 tongue is in the bottom-left corner below the clear area, the side-push button on
+the bottom edge, the cell wire pads BT1 on the right edge next to the converter input.
+
+Size: 24.5 x 42.0 mm with the antenna; the module (body 6.0 .. 20.0) plus a 3.5 mm column at its right pins. With
+the cell beside it (0.5 mm gap) the device is 42 x 42 mm; the cell is 19 mm from the antenna and 21 mm from the
+SHT40.
 
 Mounting: on a wall, back to the wall, sensor and button down, antenna to the left.
 
-All parts are on the front. The debug pads J1 and the test pads are bare pads on the BACK (nothing is fitted
+All parts are on the front. The programming pads J1 and the test pads are bare pads on the BACK (nothing is fitted
 there). Two layers, 1.6 mm FR-4, JLC 2-layer standard process: 0.6 mm / 0.3 mm vias.
   F.Cu    parts, routing, GND pour (solid under the module: no tracks there)
   B.Cu    routing, J1 and test pads, GND pour
@@ -47,22 +50,25 @@ PCB = os.path.join(KDIR, D.PROJECT + ".kicad_pcb")
 SCH = os.path.join(KDIR, D.PROJECT + ".kicad_sch")
 REPORTS = os.path.join(D.HW_DIR, "reports")
 OX, OY = G.OX, G.OY
-W = 22.0                         # see the size note above
-H = 39.0                         # less than the 43.3 mm of the CR123A holder beside it
+W = 24.5                         # 42 mm square less the cell (17.0) and a 0.5 mm gap
+H = 42.0                         # the side of the square: the cell and its contacts fit beside it
 # gen_pcb's helpers read these module globals
 G.KDIR, G.SCH, G.PCB, G.PROJ_FP = KDIR, SCH, PCB, os.path.join(KDIR, "lib", "th_sensor.pretty")
 G.W, G.H = W, H
 V, mm = G.V, G.mm
 CU2 = ("F.Cu", "B.Cu")
 SIGNAL_W, POWER_W = 0.25, 0.4
-VIA_S = (0.6, 0.3)               # JLC 2-layer standard: 0.3 mm hole, 0.6 mm pad (gen_project.py, Rev B rules)
+VIA_S = (0.6, 0.3)               # JLC 2-layer standard: 0.3 mm hole, 0.6 mm pad (gen_project.py)
 CORNER_R = 1.5
+# antenna notch: x 0..NOTCH_X, y 0..NOTCH_Y. The module body starts at x = NOTCH_X; the board below the antenna
+# begins 1.65 mm below the module's end (18.85). NOTCH_R: inner corner radius (router bit).
+NOTCH_X, NOTCH_Y, NOTCH_R = 6.0, 20.5, 1.0
 
 # ------------------------------------------------------------------ module, sensor tongue
 # Module turned 90 degrees anticlockwise (orientation 90): footprint (lx, ly) -> board (MX + ly, MY - lx). Its
-# antenna (ly -10.05 .. -3.95) overhangs the left edge, the body starts at x = 0; the top row of pads (pins
-# 20-28) is 0.3 mm from the top edge as pad 28 was from the right edge on Rev A.
-MOD = (4.0, 9.8)
+# antenna (ly -10.05 .. -3.95) lies in the notch, the body starts at x = NOTCH_X; the top row of pads (pins 20-28)
+# is 0.3 mm from the top edge.
+MOD = (10.0, 9.8)
 MX, MY = MOD
 
 
@@ -74,8 +80,9 @@ def mod(lx, ly):
 ROW_Y = round(MY + 8.75 + 2.5, 4)     # 0603 row under the bottom pins (1-9 at y = 18.55)
 # SHT40 tongue in the bottom-left corner: x 0..TX, y H-TY..H. A 1 mm slot runs in from the left edge above the
 # tongue and turns down along its right side; it stops BY above the bottom edge, which leaves the bridge
-# (x TX..TX+1, y H-BY..H) as the only connection to the board. As on Rev A.
+# (x TX..TX+1, y H-BY..H) as the only connection to the board. As on Rev A/B.
 TONGUE = dict(tx=6.6, ty=5.4, by=2.6, sw=1.0)
+SLOT_Y = H - TONGUE["ty"] - TONGUE["sw"]          # upper wall of the slot (35.6)
 
 PLACE = {}
 
@@ -90,37 +97,35 @@ def low(x, y):
 
 
 at("U4", *MOD, 90)
-# Row under the module's bottom pins: the Rev A column turned with the module, the part pad that belongs to the pin
-# faces it. Pins 5/6 (I2C) leave through a via under the module (SDA) and one between R31 and R24 (SCL).
-at("C24", 1.1, ROW_Y, 270)              # pad 1 (+3V3) next to pin 1
-at("C25", 2.65, ROW_Y, 270)             # pad 1 (EN) next to pin 2
-# sense divider around its hold capacitor: the three VBAT_SENSE pads in one line next to pin 4
-# the filter cap before the divider: its ground pad sits beside C25's and is tied to it, so SNS_LO, which leaves
-# R32 outwards, does not close it off from the pour
-at("C31", 4.225, ROW_Y, 270)            # pad 1 (VBAT_SENSE) towards the module, pad 2 (GND) beside C25's
-at("R32", 5.8, ROW_Y, 270)              # pad 1 (VBAT_SENSE) under pin 4, pad 2 (SNS_LO) outside
-at("R31", 7.375, ROW_Y, 90)             # pad 2 (VBAT_SENSE) on the module side, pad 1 (VBAT) outside
-at("R24", 10.1, ROW_Y, 90)              # pad 2 (STRAP_GPIO8) next to pin 7
-at("R23", 11.65, ROW_Y, 90)             # pad 2 (BTN_USER) next to pin 8
-at("R35", 13.3, ROW_Y, 270)             # pad 1 (VBAT_MEAS_EN) towards pin 10
-# column at the module's right pins (10-19): sense switch, 32.768 kHz crystal at pins 11/12, 10 uF at pin 14,
-# LED at pin 15, supervisor at the top (Rev A's row under the module, turned with it)
-at("Q3", 16.8, 19.4, 270)               # gate (pad 1) towards pin 10, drain (pad 3) down
-at("Y1", 16.4, 14.3, 270)               # pad 1 (XTAL_32K_P) down, next to pin 11; pad 2 next to pin 12
-at("C27", 19.1, 16.3, 0)                # load caps beyond the crystal, signal pad towards it
-at("C28", 19.1, 12.3, 0)
-at("C23", 16.3, 10.55, 0)               # 10 uF at pin 14, pad 1 (+3V3) towards it
-at("R25", 16.4, 9.0, 180)
-at("D3", 19.4, 9.0, 180)
-at("U3", 16.75, 5.9, 90)
-at("C26", 16.45, 2.8, 180)
-at("R22", 19.5, 5.8, 90)                # pad 1 (nRST) next to the supervisor's output, pad 2 (EN) up
+# Row under the module's bottom pins (Rev B's row, 6 mm to the right with the module): the part pad that belongs
+# to the pin faces it. Pins 5/6 (I2C) and 8 (button) leave through vias inside the pad ring.
+at("C24", 7.1, ROW_Y, 270)              # pad 1 (+3V3) next to pin 1
+at("C25", 8.65, ROW_Y, 270)             # pad 1 (EN) next to pin 2
+# sense divider around its hold capacitor: the three VBAT_SENSE pads in one line next to pin 4; C31's ground pad
+# sits beside C25's and is tied to it
+at("C31", 10.225, ROW_Y, 270)           # pad 1 (VBAT_SENSE) towards the module, pad 2 (GND) beside C25's
+at("R32", 11.8, ROW_Y, 270)             # pad 1 (VBAT_SENSE) under pin 4, pad 2 (SNS_LO) outside
+at("R31", 13.375, ROW_Y, 90)            # pad 2 (VBAT_SENSE) on the module side, pad 1 (VBAT) outside
+at("R24", 16.1, ROW_Y, 90)              # pad 2 (STRAP_GPIO8) next to pin 7
+at("R23", 17.65, ROW_Y, 90)             # pad 2 (BTN_USER) next to pin 8
+at("R35", 19.3, ROW_Y, 270)             # pad 1 (VBAT_MEAS_EN) up, towards pin 10 and the switch gate
+# column at the module's right pins (10-19), x 20.8 .. 24.5: LED at pin 15, 10 uF at pin 14, the 32.768 kHz
+# crystal at pins 11/12 with a load cap above and below it, the sense switch below the column
+COL_X = 22.6
+at("FID2", 22.4, 3.2, 0)
+at("D3", COL_X, 6.6, 0)                 # pad 1 (cathode, GND) left, pad 2 (LED_A) right, above R25's pad 2
+at("R25", COL_X, 8.2, 0)                # pad 1 (LED) towards pin 15
+at("C23", COL_X, 9.8, 0)                # pad 1 (+3V3) towards pin 14
+at("C28", COL_X, 11.4, 0)               # pad 1 (XTAL_32K_N) under the crystal's pad 2
+at("Y1", 22.1, 14.3, 270)               # pad 1 (XTAL_32K_P) down, next to pin 11; pad 2 next to pin 12
+at("C27", COL_X, 17.2, 0)               # pad 1 (XTAL_32K_P) over the crystal's pad 1
+at("Q3", 22.45, 21.4, 0)                # gate (pad 1) up-left towards R35 and pin 10, drain (pad 3) right
 # converter: the Rev A block turned 180 degrees, input on the right. BLOCK_PLACE is in the block's own frame
-# (input on the left, as in gen_pcb.py) and block_xy() turns it; C3 and C22 are gone, C2 and C21 are 0805.
-BLOCK = dict(ux=10.0, uy=28.5)
+# (input on the left, as in gen_pcb.py) and block_xy() turns it; Rev C has no R2 (CFG1 to GND at the pin).
+BLOCK = dict(ux=14.5, uy=28.8)
 BLOCK_PLACE = [("U1", 0.0, 0.0, 90), ("L1", 0.0, -3.15, 0), ("C1", -2.4, -0.45, 270), ("C2", -4.6, -0.275, 270),
                ("Q1", -7.65, -0.275, 180), ("C4", 2.7, -0.25, 270), ("C21", 4.75, -0.25, 270),
-               ("R21", 6.9, -0.3, 270), ("R2", 0.0, 3.6, 270), ("R3", 1.65, 3.6, 270), ("R4", 3.3, 3.6, 270)]
+               ("R21", 6.9, -0.3, 270), ("R3", 1.65, 3.6, 270), ("R4", 3.3, 3.6, 270)]
 
 
 def block_xy(x, y):
@@ -129,74 +134,103 @@ def block_xy(x, y):
 
 for ref, x, y, rot in BLOCK_PLACE:
     at(ref, *block_xy(x, y), (rot + 180) % 360)
-# cell input on the right edge: wire pads, fuse, current-measurement link beside the reverse-polarity FET
-at("BT1", 20.5, 22.4, 0)                # pad 1 (+, square) up, pad 2 (-) below
-at("F1", 17.6, 24.0, 270)               # pad 1 (VCELL) up, next to the + pad; pad 2 (VBAT) down
-at("R1", 20.85, 28.8, 270)              # pad 1 (VBAT) up, pad 2 (VBAT_L) down, next to Q1's drain
-# tongue: SHT40 with SDA/SCL facing the bridge, C29 on the far side between VDD and GND (as Rev A)
+# cell input on the right edge, below the reverse-polarity FET: fuse, then the wire pads
+at("F1", 23.1, 33.2, 90)                # pad 2 (VBAT) up, next to Q1's drain; pad 1 (VCELL) down
+at("BT1", 23.1, 37.0, 0)                # pad 1 (+, square) up, pad 2 (-) below
+# supervisor below the converter output (R21 is the start of the +3V3 rail): EN leaves its series resistor on the
+# left through a via and runs up on the back to the escape via of module pin 2
+at("U3", 9.6, 32.6, 0)                  # pins 1 (GND) / 2 (nRST) left, 3 (+3V3) right
+at("R22", 6.8, 32.6, 90)                # pad 1 (nRST) down, next to U3's pin 2; pad 2 (EN) up
+at("C26", 10.6, 35.3, 180)              # pad 1 (+3V3) right, below U3's pin 3
+# tongue: SHT40 with SDA/SCL facing the bridge, C29 on the far side between VDD and GND (as Rev A/B)
 at("U5", *low(3.4, 2.4), 180)
 at("C29", *low(1.4, 2.4), 270)          # pad 1 (+3V3) up, pad 2 (GND) at the bottom edge
 at("R27", *low(9.0, 4.0), 270)          # I2C pull-ups past the bridge: pad 1 (+3V3) up, signal down
 at("R26", *low(10.6, 4.0), 270)
 # USER/BOOT: side-push switch on the bottom edge, actuator 0.5 mm over the edge (pads 0.35 mm inside)
-at("SW1", 15.5, H - 1.6, 0)
-at("FID1", 20.0, 36.3, 0)
-at("FID2", 19.25, 1.5, 0)
-# back: debug pads under the module, next to the vias of the UART/USB pins (Rev A's J1 turned with the module:
-# TX RX / D+ D- / BOOT GND from x = 11.04 leftwards), the test pads near their nets
-at("J1", 11.04, 6.67, 90, back=True)
-for ref, (x, y) in {"TP1": (16.4, 31.8), "TP2": (13.5, 31.8), "TP3": (5.1, 25.2), "TP4": (1.9, 25.2),
-                    "TP5": (19.5, 31.8), "TP6": (3.0, 14.8)}.items():
+at("SW1", 16.8, H - 1.6, 0)
+at("FID1", 19.0, 33.0, 0)
+# back: programming pads in one column under the module, between the vias of the UART pins (top) and of the
+# button pin (bottom): pad 1 TX at the top .. pad 5 BOOT at the bottom. Test pads next to their nets: EN and VOUT
+# left of the I2C lines on the back, VIN and VBAT right of them.
+J1_XY = (16.0, 4.4)
+at("J1", *J1_XY, 0, back=True)
+for ref, (x, y) in {"TP1": (18.1, 35.2), "TP2": (15.3, 35.2), "TP3": (10.6, 34.4), "TP4": (7.4, 33.0)}.items():
     at(ref, x, y, 0, back=True)
 
 
 # ------------------------------------------------------------------ outline and rule areas
-def outline(board):
-    """Square top-left corner (module pad 28 is 0.3 mm from the top edge there and the antenna leaves over the left
-    edge), rounded elsewhere; the tongue slot starts at the left edge and ends in a half circle (router bit)."""
-    L = pcbnew.Edge_Cuts
-    r = CORNER_R
+def outline_path():
+    """Edge.Cuts as (kind, points): lines and arcs (start, mid, end). Square corner at the top-left of the board
+    proper (module pad 28 is 0.3 mm from the top edge there and the antenna lies in the notch), rounded elsewhere;
+    the notch has a NOTCH_R inner corner; the tongue slot starts at the left edge and ends in a half circle."""
+    r, rn = CORNER_R, NOTCH_R
     t = TONGUE
-    tx, ty, by, sw = t["tx"], t["ty"], t["by"], t["sw"]
-    ys = H - ty - sw                 # upper wall of the horizontal slot
-    path = [((0, 0), (W - r, 0)),
-            ((W, r), (W, H - r)),
-            ((W - r, H), (r, H)),
-            ((0, H - r), (0, ys + sw)),
-            ((0, ys + sw), (tx, ys + sw)),
-            ((tx, ys + sw), (tx, H - by - sw / 2)),
-            ((tx + sw, H - by - sw / 2), (tx + sw, ys)),
-            ((tx + sw, ys), (0, ys)),
-            ((0, ys), (0, 0))]
-    for a, b in path:
-        G.add_line(board, L, a, b)
-    G.add_arc(board, L, (tx, H - by - sw / 2), (tx + sw / 2, H - by), (tx + sw, H - by - sw / 2))     # slot end
-    G.corner(board, L, W - r, r, r, -90)
-    G.corner(board, L, W - r, H - r, r, 0)
-    G.corner(board, L, r, H - r, r, 90)
+    tx, by, sw = t["tx"], t["by"], t["sw"]
+    ys = SLOT_Y
+
+    def arc(cx, cy, rad, a0, a1):
+        am = math.radians((a0 + a1) / 2)
+        return ("arc", [(cx + rad * math.cos(math.radians(a0)), cy + rad * math.sin(math.radians(a0))),
+                        (cx + rad * math.cos(am), cy + rad * math.sin(am)),
+                        (cx + rad * math.cos(math.radians(a1)), cy + rad * math.sin(math.radians(a1)))])
+
+    return [("line", [(NOTCH_X, 0), (W - r, 0)]), arc(W - r, r, r, -90, 0),
+            ("line", [(W, r), (W, H - r)]), arc(W - r, H - r, r, 0, 90),
+            ("line", [(W - r, H), (r, H)]), arc(r, H - r, r, 90, 180),
+            ("line", [(0, H - r), (0, ys + sw)]),
+            ("line", [(0, ys + sw), (tx, ys + sw)]),
+            ("line", [(tx, ys + sw), (tx, H - by - sw / 2)]),
+            arc(tx + sw / 2, H - by - sw / 2, sw / 2, 180, 0),                       # slot end (router bit)
+            ("line", [(tx + sw, H - by - sw / 2), (tx + sw, ys)]),
+            ("line", [(tx + sw, ys), (0, ys)]),
+            ("line", [(0, ys), (0, NOTCH_Y + r)]), arc(r, NOTCH_Y + r, r, 180, 270),
+            ("line", [(r, NOTCH_Y), (NOTCH_X - rn, NOTCH_Y)]),
+            arc(NOTCH_X - rn, NOTCH_Y - rn, rn, 90, 0),                               # notch inner corner
+            ("line", [(NOTCH_X, NOTCH_Y - rn), (NOTCH_X, 0)])]
+
+
+def outline(board):
+    L = pcbnew.Edge_Cuts
+    for kind, pts in outline_path():
+        if kind == "line":
+            G.add_line(board, L, *pts)
+        else:
+            G.add_arc(board, L, *pts)
 
 
 def outline_polygon():
-    r = CORNER_R
-    t = TONGUE
-    tx, ty, by, sw = t["tx"], t["ty"], t["by"], t["sw"]
-    ys = H - ty - sw
-    pts = [(0, 0)]
-
-    def arc(cx, cy, a0):
-        for k in range(0, 91, 15):
-            tt = math.radians(a0 + k)
-            pts.append((cx + r * math.cos(tt), cy + r * math.sin(tt)))
-
-    arc(W - r, r, -90)
-    arc(W - r, H - r, 0)
-    arc(r, H - r, 90)
-    pts.extend([(0, ys + sw), (tx, ys + sw), (tx, H - by), (tx + sw, H - by), (tx + sw, ys), (0, ys)])
+    pts = []
+    for kind, q in outline_path():
+        if kind == "line":
+            pts.append(q[0])
+        else:
+            (x0, y0), (xm, ym), (x1, y1) = q
+            # centre from the three points, then 15-degree steps from start to end through mid
+            ax, ay, bx, by_, cx, cy = x0, y0, xm, ym, x1, y1
+            d = 2 * (ax * (by_ - cy) + bx * (cy - ay) + cx * (ay - by_))
+            ux = ((ax * ax + ay * ay) * (by_ - cy) + (bx * bx + by_ * by_) * (cy - ay) + (cx * cx + cy * cy) * (ay - by_)) / d
+            uy = ((ax * ax + ay * ay) * (cx - bx) + (bx * bx + by_ * by_) * (ax - cx) + (cx * cx + cy * cy) * (bx - ax)) / d
+            rad = math.hypot(ax - ux, ay - uy)
+            a0 = math.atan2(ay - uy, ax - ux)
+            am = math.atan2(by_ - uy, bx - ux)
+            a1 = math.atan2(cy - uy, cx - ux)
+            sweep = (a1 - a0) % (2 * math.pi)
+            if (am - a0) % (2 * math.pi) > sweep:
+                sweep -= 2 * math.pi
+            n = max(2, int(abs(sweep) / math.radians(15)) + 1)
+            for k in range(n):
+                a = a0 + sweep * k / n
+                pts.append((ux + rad * math.cos(a), uy + rad * math.sin(a)))
     return pts
 
 
 def rect(x1, y1, x2, y2):
     return [(x1, y1), (x2, y1), (x2, y2), (x1, y2)]
+
+
+# bare FR-4 below the antenna: no copper, no vias, no parts (user, 2026-12-03)
+ANTENNA_CLEAR = rect(0, NOTCH_Y, NOTCH_X, SLOT_Y)
 
 
 def build_board(path=PCB):
@@ -221,7 +255,7 @@ def build_board(path=PCB):
     tb.SetDate(D.DATE)
     tb.SetComment(0, "ESP32-H2-WROOM-02C Matter/Thread thermo-hygrometer, 1 x CR123A beside the board, TPS63900 3.3 V")
     tb.SetComment(1, "Generated by hardware/scripts/gen_pcb_wroom123.py - 2 layers, 1.6 mm FR-4")
-    tb.SetComment(2, "Rev B: cell on the right, antenna over the left edge, 47 uF 0805 input and rail caps")
+    tb.SetComment(2, "Rev C: 42 x 42 mm with the cell, board below the antenna bare FR-4, J1 BOOT 3V3 GND RX TX")
 
     paths, sch_pins = G.schematic_netlist()
     KN = G.KN
@@ -281,6 +315,8 @@ def build_board(path=PCB):
     t = TONGUE
     G.rule_area(board, "SHT40_TONGUE", rect(0, H - t["ty"], t["tx"] + t["sw"], H), layers=CU2, tracks=False,
                 vias=True, pour=True)
+    G.rule_area(board, "ANTENNA_CLEAR", ANTENNA_CLEAR, layers=CU2, tracks=True, vias=True, pour=True, pads=True,
+                footprints=True)
     return board, nets
 
 
@@ -324,7 +360,7 @@ TONGUE_ROUTES = [(net, w, [q if isinstance(q[0], str) else low(*q) for q in pts]
 I2C_VIAS = {"I2C_SCL": low(9.0, 2.1), "I2C_SDA": low(10.6, 2.0)}
 TONGUE_VIAS = [("GND", low(_GND_VIA_X + 0.35, 0.9))] + sorted(I2C_VIAS.items())     # 0.6 mm via: 0.3 mm from the edge
 
-# converter block (block frame, see BLOCK_PLACE): gen_pcb.py's Rev A hand routes without C3 and the test-pad
+# converter block (block frame, see BLOCK_PLACE): gen_pcb.py's Rev A hand routes without C3, R2 and the test-pad
 # branches; C2 sits where C3 was, so the EN = VIN link at x = -3.5 passes between C2 and C1 as before
 BLOCK_ROUTES = [
     ("VIN", 0.5, [("Q1", "2"), ("C2", "1"), (-3.5, -1.225), ("C1", "1"), (-1.6, -1.225)]),
@@ -342,58 +378,77 @@ BLOCK_ROUTES = [
     ("GND", 0.4, [(3.9, 0.7), (3.9, 1.7)]),
     ("GND", 0.4, [("Q1", "1"), ("C2", "2")]),
     ("GND", 0.4, [(-5.4, 0.675), (-5.4, 2.0)]),
-    ("CFG1", 0.25, [("U1", "3"), ("R2", "1")]),
+    ("GND", 0.25, [("U1", "3"), (0.0, 0.0)]),                                      # CFG1 = GND (RCFG1 = 0)
     ("CFG2", 0.25, [("U1", "4"), (0.5, 1.95), (1.25, 2.7), ("R3", "1")]),
     ("CFG3", 0.25, [("U1", "5"), (1.0, 1.75), (1.25, 2.0), (3.0, 2.0), (3.3, 2.3), ("R4", "1")]),
-    ("GND", 0.3, [("R2", "2"), ("R3", "2"), ("R4", "2")]),
-    ("GND", 0.3, [(-1.1, 4.375), ("R2", "2")]),
+    ("GND", 0.3, [("R4", "2"), ("R3", "2"), (0.55, 4.425)]),
 ]
-BLOCK_VIAS = [("GND", (3.9, 1.7)), ("GND", (-5.4, 2.0)), ("GND", (-1.1, 4.375))]
-# drain of the reverse-polarity FET to the measurement link beside it (board coordinates)
-INPUT_ROUTES = [("VBAT_L", 0.5, [("Q1", "3"), (19.5, 28.775), (20.4, 29.675), ("R1", "2")])]
+BLOCK_VIAS = [("GND", (3.9, 1.7)), ("GND", (-5.4, 2.0)), ("GND", (0.55, 4.425))]
+# drain of the reverse-polarity FET straight down to the fuse (board coordinates)
+INPUT_ROUTES = [("VBAT", 0.5, [("Q1", "3"), ("F1", "2")])]
 
 # module thermal pad: the datasheet's via pattern (3 in the 2.8 x 0.55 strip, the 4 corners of the 2.8 x 1.6 area;
 # the centre of that area is the 0.8 mm hand-soldering hole of the footprint)
 EPAD_VIAS = [mod(-0.47 + dx, 2.01) for dx in (-1.05, 0.0, 1.05)] + \
             [mod(-0.47 + dx, 3.73 + dy) for dx in (-1.05, 1.05) for dy in (-0.5, 0.5)]
 # module escapes, 0.25 mm between the via hole and the module pad of its pin, as for any hole near an SMD pad:
-# pin 1 (+3V3) to C24 and a via inside the pad ring, pin 14 to C23; the UART/USB pins of the top row (board
-# edge) down to vias, from where they run on the back to J1; SDA and the button inwards to vias; SCL down between
-# R31 and R24 to a via (see BACK_ROUTES)
-TOP_ESCAPES = (("21", "U0RXD"), ("22", "U0TXD"), ("23", "USB_DM"), ("24", "USB_DP"))
+# pin 1 (+3V3) to C24 and a via inside the pad ring, pin 14 to C23 and a via for J1's 3V3 pad; the UART pins of
+# the top row (board edge) down to vias, from where they run on the back to J1; EN, SDA, SCL and the button
+# inwards to vias (see BACK_ROUTES)
+TOP_ESCAPES = (("21", "U0RXD"), ("22", "U0TXD"))
 _PIN_X = {str(k): round(MX - 2.9 + 1.5 * (k - 1), 4) for k in range(1, 10)}            # bottom row, pins 1-9
 _PIN_X.update({str(k): round(MX - 2.9 + 1.5 * (28 - k), 4) for k in range(20, 29)})    # top row, pins 20-28
 VIA_IN_BOTTOM = round(MY + 7.1, 4)      # 16.9: inside the pad ring, above the bottom row
 VIA_IN_TOP = round(MY - 7.1, 4)         # 2.7: inside the pad ring, below the top row
-SCL_VIA = (_PIN_X["6"], round(ROW_Y - 0.15, 4))
-MOD_VIAS = [("+3V3", (_PIN_X["1"], VIA_IN_BOTTOM))] + \
+SCL_VIA = (_PIN_X["6"], VIA_IN_BOTTOM)
+P14_VIA = (round(MX + 8.35, 4), round(MY + 0.75, 4))      # (18.35, 10.55): inside the ring, level with pin 14
+# the supervisor's EN line leaves R22 through this via (board coordinates)
+EN_VIA = (6.75, 30.85)
+# +3V3 from the start of the rail (R21) to the back, where it joins the trunk under the module
+RAIL_VIA = (8.65, 27.4)
+MOD_VIAS = [("+3V3", (_PIN_X["1"], VIA_IN_BOTTOM)), ("+3V3", P14_VIA), ("+3V3", RAIL_VIA), ("EN", EN_VIA)] + \
     [(net, (_PIN_X[pin], VIA_IN_TOP)) for pin, net in TOP_ESCAPES] + \
-    [("I2C_SDA", (_PIN_X["5"], VIA_IN_BOTTOM)), ("BTN_USER", (_PIN_X["8"], VIA_IN_BOTTOM)), ("I2C_SCL", SCL_VIA)]
+    [("EN", (_PIN_X["2"], VIA_IN_BOTTOM)), ("I2C_SDA", (_PIN_X["5"], VIA_IN_BOTTOM)),
+     ("BTN_USER", (_PIN_X["8"], VIA_IN_BOTTOM)), ("I2C_SCL", SCL_VIA)]
 MOD_ROUTES = [
     ("+3V3", POWER_W, [("U4", "1"), ("C24", "1")]),
     ("+3V3", POWER_W, [("U4", "1"), (_PIN_X["1"], VIA_IN_BOTTOM)]),
     ("+3V3", POWER_W, [("U4", "14"), ("C23", "1")]),
+    ("+3V3", POWER_W, [("U4", "14"), P14_VIA]),
+    ("+3V3", POWER_W, [("R21", "2"), RAIL_VIA]),
+    ("EN", SIGNAL_W, [("R22", "2"), EN_VIA]),
     ("GND", 0.3, [("C31", "2"), ("C25", "2")]),
 ] + [(net, SIGNAL_W, [("U4", pin), (_PIN_X[pin], VIA_IN_TOP)]) for pin, net in TOP_ESCAPES] + [
+    ("EN", SIGNAL_W, [("U4", "2"), (_PIN_X["2"], VIA_IN_BOTTOM)]),
     ("I2C_SDA", SIGNAL_W, [("U4", "5"), (_PIN_X["5"], VIA_IN_BOTTOM)]),
     ("BTN_USER", SIGNAL_W, [("U4", "8"), (_PIN_X["8"], VIA_IN_BOTTOM)]),
     ("I2C_SCL", SIGNAL_W, [("U4", "6"), SCL_VIA]),
 ]
 
-# Long lines on the back, laid out so that none has to cross another: the button line runs from its via under the
-# module to its debug pad (J1 pin 5, BOOT) below the thermal-pad vias (Rev A's route turned with the module). SDA
-# and SCL come down at x = 12.4 / 11.8, right of the converter's inductor and switch pins, so that they reach the
-# pull-ups without crossing: SDA leaves its via eastwards under the bottom pins, SCL from its via in the row; at the
-# bottom they turn into the pull-up vias, SCL inside. EN, the supply and everything else are left to the router.
-_SDA_X, _SCL_X = 12.4, 11.8
+# Long lines on the back, laid out so that none has to cross another (B.Cu, board coordinates):
+#  - J1: TX and RX from their vias under the top row, BOOT from the button pin's via, 3V3 from pin 14's via;
+#  - a +3V3 trunk under the module from J1's 3V3 pad to the via of pin 1, joined by the rail from R21 at x = 10;
+#  - EN from the supervisor's via up the left side (TP4 on the way) to the via of pin 2;
+#  - SDA and SCL straight down to the pull-up vias at x = 12.6 / 12.0, right of the converter's output parts and
+#    left of its switch pins; SCL crosses over SDA's via at the top and stays on the inside.
+_SDA_X, _SCL_X = 12.6, 12.0
+_TRUNK_Y = 12.6
 BACK_ROUTES = [
-    ("BTN_USER", SIGNAL_W, [(_PIN_X["8"], VIA_IN_BOTTOM), mod(-4.0, 7.6), mod(-1.4, 5.0), mod(1.4, 5.0),
-                            mod(1.4, 2.4), mod(1.84, 1.96), ("J1", "5")]),
-    ("I2C_SDA", SIGNAL_W, [(_PIN_X["5"], VIA_IN_BOTTOM), (_PIN_X["5"] + 0.7, VIA_IN_BOTTOM + 0.7),
-                           (_SDA_X, VIA_IN_BOTTOM + 0.7), (_SDA_X, I2C_VIAS["I2C_SDA"][1] - (_SDA_X - I2C_VIAS["I2C_SDA"][0])),
+    ("U0TXD", SIGNAL_W, [(_PIN_X["22"], VIA_IN_TOP), ("J1", "1")]),
+    ("U0RXD", SIGNAL_W, [(_PIN_X["21"], VIA_IN_TOP), (_PIN_X["21"], 6.14), (16.8, 6.94), ("J1", "2")]),
+    ("BTN_USER", SIGNAL_W, [(_PIN_X["8"], VIA_IN_BOTTOM), (16.0, 15.3), ("J1", "5")]),
+    ("+3V3", POWER_W, [P14_VIA, (16.88, 12.02), ("J1", "4")]),
+    ("+3V3", POWER_W, [("J1", "4"), (15.4, _TRUNK_Y), (7.6, _TRUNK_Y), (_PIN_X["1"], _TRUNK_Y + 0.5),
+                       (_PIN_X["1"], VIA_IN_BOTTOM)]),
+    ("+3V3", POWER_W, [RAIL_VIA, (10.0, RAIL_VIA[1] - 1.35), (10.0, _TRUNK_Y)]),
+    ("EN", SIGNAL_W, [EN_VIA, ("TP4", "1")]),
+    ("EN", SIGNAL_W, [EN_VIA, (EN_VIA[0], 18.75), (_PIN_X["2"], VIA_IN_BOTTOM)]),
+    ("I2C_SDA", SIGNAL_W, [(_PIN_X["5"], VIA_IN_BOTTOM), (_SDA_X, VIA_IN_BOTTOM + 0.5),
+                           (_SDA_X, I2C_VIAS["I2C_SDA"][1] - (_SDA_X - I2C_VIAS["I2C_SDA"][0])),
                            I2C_VIAS["I2C_SDA"]]),
-    ("I2C_SCL", SIGNAL_W, [SCL_VIA, (_SCL_X, SCL_VIA[1]),
-                           (_SCL_X, I2C_VIAS["I2C_SCL"][1] - (_SCL_X - I2C_VIAS["I2C_SCL"][0])), I2C_VIAS["I2C_SCL"]]),
+    ("I2C_SCL", SIGNAL_W, [SCL_VIA, (SCL_VIA[0] - 0.7, VIA_IN_BOTTOM - 0.7), (_SCL_X, VIA_IN_BOTTOM - 0.7),
+                           (_SCL_X, I2C_VIAS["I2C_SCL"][1] - (_SCL_X - I2C_VIAS["I2C_SCL"][0])),
+                           I2C_VIAS["I2C_SCL"]]),
 ]
 
 
@@ -447,13 +502,9 @@ ROUTE_PLAN = [
     ("SNS_LO", SIGNAL_W, (1.0, 1.5), True),
     ("LED", SIGNAL_W, (1.0, 2.0), True),
     ("LED_A", SIGNAL_W, (1.0, 2.0), True),
-    ("U0TXD", SIGNAL_W, (2.0, 1.0), True),
+    ("U0TXD", SIGNAL_W, (2.0, 1.0), True),       # hand-routed to J1
     ("U0RXD", SIGNAL_W, (2.0, 1.0), True),
-    ("USB_DP", SIGNAL_W, (2.0, 1.0), True),
-    ("USB_DM", SIGNAL_W, (2.0, 1.0), True),
-    # EN runs from the supervisor in the top right corner to pin 2 in the bottom left: after the J1 lines, so it
-    # does not take the gap between J1's rows and send D+ and TX the long way round the supervisor
-    ("EN", SIGNAL_W, (1.0, 1.5), True),
+    ("EN", SIGNAL_W, (1.0, 1.5), True),          # pin 2 - C25 on the front; the rest is hand-routed
     ("VIN", POWER_W, (1.0, 1.5), False),
     ("VOUT", POWER_W, (1.0, 1.5), False),
     ("VBAT", POWER_W, (1.0, 1.0), False),
@@ -488,8 +539,8 @@ def route(board, nets):
     R.build()
     router_keepouts(R)
     R.block_vias_in_smd_pads(0.6)
-    # GND pads that get their own via; the bare pads on the back (J1, TP5) join the B.Cu pour instead
-    skip = {"J1", "BT1", "TP5", "U1"}
+    # GND pads that get their own via; the bare pad on the back (J1) joins the B.Cu pour instead
+    skip = {"J1", "BT1", "U1"}
     gnd_pads = [p for fp in board.GetFootprints() if fp.GetReference() not in skip
                 for p in fp.Pads() if p.GetNetname() == "GND" and not (fp.GetReference() == "U4" and p.GetNumber() == "29")]
     tied = set()
@@ -534,9 +585,9 @@ def drop_one_sided_vias(board):
 
 
 def stitch(board, R):
-    """GND vias: a column along the left edge under the module (HDG: dense ground vias next to the antenna), then a
-    2.5 mm grid."""
-    sites = [(0.7, round(MY - 6.8 + 1.0 * k, 4)) for k in range(15)]
+    """GND vias: a column along the notch under the module (HDG: dense ground vias next to the antenna), then a
+    2.5 mm grid (none in ANTENNA_CLEAR: the router keeps vias out of the rule area)."""
+    sites = [(round(NOTCH_X + 0.7, 4), round(MY - 6.8 + 1.0 * k, 4)) for k in range(15)]
     y = 1.2
     while y < H - 0.8:
         x = 1.0
@@ -740,17 +791,17 @@ def join_gnd_islands(board, R, rounds=4):
 
 # ------------------------------------------------------------------ silkscreen
 # (label, part it names, region of text centres)
-SILK_LABELS = (("USER/BOOT", None, (13.0, 33.4, 18.0, 35.0)),)
-# back: one label per bare pad. J1 pads in board coordinates (the back view is the mirror image).
-J1_NAMES = {"1": "TX", "2": "RX", "3": "D+", "4": "D-", "5": "BOOT", "6": "GND"}
+SILK_LABELS = (("USER/BOOT", None, (14.0, 34.6, 17.5, 38.0)),)
+# back: one label per bare pad, J1's beside its column (the back view is the mirror image)
+J1_NAMES = {"1": "TX", "2": "RX", "3": "GND", "4": "3V3", "5": "BOOT"}
 # back texts in two blocks, (text, size, bold, dy from the block's first line); each block goes to the first
 # spot of its region (centres of the first line) where no line touches a bare pad, a cut or another text
 BACK_BLOCKS = (
+    ([("Matter temperature Sensor", 0.8, False, 0.0), ("Villa Nest", 1.8, True, 2.3), ("Made in Vietnam", 1.0, False, 4.6)],
+     (11.0, 21.4, 13.5, 23.0)),
     ([("CR123A 3V ONLY", 1.0, True, 0.0), ("NO CHARGE", 1.0, True, 1.6), ("H2W-123 Rev %s" % D.REV, 0.8, False, 3.3),
       (D.DATE, 0.8, False, 4.5)],
-     (12.0, 12.2, 15.0, 13.5)),
-    ([("Matter temperature Sensor", 0.8, False, 0.0), ("Villa Nest", 1.8, True, 2.3), ("Made in Vietnam", 1.0, False, 4.6)],
-     (10.0, 18.0, 12.0, 26.0)),
+     (12.5, 27.2, 16.0, 28.6)),
 )
 
 
@@ -759,8 +810,9 @@ def text_width(text, size):
 
 
 class BackSilk:
-    """Free-spot search for B.SilkS text: clear of the bare pads on the back (grown by 0.2 mm), of the tongue slot
-    and the board edge (0.4 mm), and of the texts already placed."""
+    """Free-spot search for B.SilkS text: clear of the bare pads on the back (grown by 0.2 mm), of the tongue slot,
+    the antenna notch and the board edge (0.4 mm), and of the texts already placed. The large texts cross signal
+    vias here and there (the board is full of them); the stitching vias are placed later and keep out of all text."""
 
     def __init__(self, board, cuts):
         self.board = board
@@ -797,6 +849,13 @@ class BackSilk:
         self.claim(t)
         return True
 
+    def text_right_of(self, text, x_left, y, size=0.8, bold=False):
+        """Text whose bounding box starts at x_left (the box is wider than the glyphs)."""
+        t = G.silk_text(self.board, text, 0, 0, size, layer="B.SilkS", bold=bold)
+        x1, _, x2, _ = self._box(t.GetBoundingBox(), 0.0)
+        self.board.Remove(t)
+        return self.text(text, x_left + (x2 - x1) / 2 + (0 - (x1 + x2) / 2), y, size, bold)
+
     def block(self, lines, region, step=0.1):
         rx1, ry1, rx2, ry2 = region
         ts = [(G.silk_text(self.board, text, 0, 0, size, layer="B.SilkS", bold=bold), dy)
@@ -820,9 +879,11 @@ class BackSilk:
 
 def silkscreen(board):
     sp = G.SilkPlacer(board)
+    # a reference must not touch its own part's outline either (KiCad DRC silk_overlap)
+    sp.obst = [(x1, y1, x2, y2, None) for x1, y1, x2, y2, _ in sp.obst]
     t = TONGUE
     tx, ty, by, sw = t["tx"], t["ty"], t["by"], t["sw"]
-    sp.cuts = [(0, H - ty - sw, tx + sw, H - ty), (tx, H - ty - sw, tx + sw, H - by)]
+    sp.cuts = [(0, H - ty - sw, tx + sw, H - ty), (tx, H - ty - sw, tx + sw, H - by), (0, 0, NOTCH_X, NOTCH_Y)]
     hidden, missing = [], []
     order = sorted(board.GetFootprints(), key=lambda f: -f.GetCourtyard(pcbnew.F_CrtYd).Area()
                    if f.GetCourtyard(pcbnew.F_CrtYd).OutlineCount() else 0)
@@ -830,13 +891,13 @@ def silkscreen(board):
     def txt(text, size=1.0, bold=False, layer="F.SilkS"):
         return G.silk_text(board, text, 0, 0, size, bold=bold, layer=layer)
 
-    # polarity of the cell wires, drawn as lines: "+" above the + pad, "-" below the - pad (the pads are 0.5 mm from
-    # the right edge and the fuse is left of them); repeated on the back
+    # polarity of the cell wires, drawn as lines left of each pad (the pads are 0.4 mm from the right edge and the
+    # fuse is right above the + pad); repeated on the back
     bt = board.FindFootprintByReference("BT1")
     for pd in bt.Pads():
         q = pd.GetPosition()
         plus = pd.GetNumber() == "1"
-        mx, my = pcbnew.ToMM(q.x) - OX, pcbnew.ToMM(q.y) - OY + (-1.8 if plus else 1.6)
+        mx, my = pcbnew.ToMM(q.x) - OX - 2.0, pcbnew.ToMM(q.y) - OY
         G.add_line(board, pcbnew.F_SilkS, (mx - 0.45, my), (mx + 0.45, my), 0.15)
         if plus:
             G.add_line(board, pcbnew.F_SilkS, (mx, my - 0.45), (mx, my + 0.45), 0.15)
@@ -847,13 +908,13 @@ def silkscreen(board):
         cands = [(rx1 + 0.1 * i, ry1 + 0.1 * k, 0) for k in range(ny) for i in range(nx)]
         if not sp.place_text(tl, cands, owner=owner):
             missing.append(label)
-    # the current-measurement links first: the bring-up procedure refers to them by name
-    for ref in ("R1", "R21"):
+    # the current-measurement link first: the bring-up procedure refers to it by name
+    for ref in ("R21",):
         if not sp.place_reference(board.FindFootprintByReference(ref)):
             missing.append(ref)
     for fp in order:
         ref = fp.GetReference()
-        if ref in ("R1", "R21"):
+        if ref == "R21":
             continue
         if fp.IsFlipped() or ref in ("U4", "BT1") or not sp.place_reference(fp):
             fp.Reference().SetVisible(False)
@@ -862,20 +923,19 @@ def silkscreen(board):
     # ---- back: pad names, product name (user's text), cell warning, board name and date
     bs = BackSilk(board, sp.cuts)
     j1 = board.FindFootprintByReference("J1")
-    ys = sorted({round(pcbnew.ToMM(pd.GetPosition().y) - OY, 3) for pd in j1.Pads()})
-    xs = sorted({round(pcbnew.ToMM(pd.GetPosition().x) - OX, 3) for pd in j1.Pads()})
     for pd in j1.Pads():
         q = pd.GetPosition()
         x, y = pcbnew.ToMM(q.x) - OX, pcbnew.ToMM(q.y) - OY
-        side = -1 if abs(y - ys[0]) < 0.01 else 1          # label on the outer side of its row
-        # the labels are wider than the 2.54 mm pitch: the left column's move 0.7 mm outwards
-        dx = -0.7 if abs(x - min(xs)) < 0.01 else 0.0
-        if not bs.text(J1_NAMES[pd.GetNumber()], x + dx, y + side * 1.8):
-            missing.append("J1 " + J1_NAMES[pd.GetNumber()])
+        name = J1_NAMES[pd.GetNumber()]
+        # beside the pad, towards the right edge (the left side of the column seen from the back)
+        if not bs.text_right_of(name, x + pd.GetSizeX() / 2e6 + 0.2, y):
+            missing.append("J1 " + name)
     for fp in board.GetFootprints():
         if fp.GetReference().startswith("TP"):
             q = fp.GetPosition()
-            if not bs.text(fp.GetValue(), pcbnew.ToMM(q.x) - OX, pcbnew.ToMM(q.y) - OY + 1.75):
+            x, y = pcbnew.ToMM(q.x) - OX, pcbnew.ToMM(q.y) - OY
+            dx = 1.15 + text_width(fp.GetValue(), 0.8) / 2
+            if not any(bs.text(fp.GetValue(), x + ox, y + oy) for ox, oy in ((0, 1.75), (0, -1.75), (dx, 0), (-dx, 0))):
                 missing.append(fp.GetReference() + " " + fp.GetValue())
     for pd in bt.Pads():
         q = pd.GetPosition()

@@ -1,4 +1,4 @@
-# Giới hạn đã biết và rủi ro — TH-SENSOR-H2W-123 Rev B
+# Giới hạn đã biết và rủi ro — TH-SENSOR-H2W-123 Rev C
 
 Đọc tài liệu này trước khi đặt sản xuất hay dùng thiết bị.
 
@@ -24,7 +24,7 @@ Theo mô hình (`docs/power_budget.md`, `hardware/analysis/cr123a_study.py`):
 
 ## 3. Bảo vệ pin sơ cấp
 
-Panasonic khuyến nghị diode chặn ngược **và** điện trở bảo vệ nối tiếp khi pin lithium sơ cấp có thể bị nạp từ nguồn khác (Panasonic Lithium Handbook). Bo không có nguồn nào khác: J1 không có chân nguồn, USB không cấp điện cho bo, không có Schottky hay điện trở nối tiếp. Rủi ro nạp ngược chỉ còn khi người dùng cấp nguồn bench hay 3V3 của mạch nạp **trong khi pin vẫn nối** (tài liệu yêu cầu tháo pin trước): cấp vào TP VBAT hay VIN sẽ nạp thẳng vào pin (P-MOSFET đã mở dẫn theo cả hai chiều); cấp vào rail (VOUT/+3V3) thì chỉ còn bộ chuyển đổi chặn, vì nó không có đường dẫn ngược VOUT→VIN khi không đóng cắt (CHƯA KIỂM THỬ, T-05). Mức tuân thủ UL/IEC chưa được đánh giá.
+Panasonic khuyến nghị diode chặn ngược **và** điện trở bảo vệ nối tiếp khi pin lithium sơ cấp có thể bị nạp từ nguồn khác (Panasonic Lithium Handbook). Nguồn khác duy nhất trên bo là pad 3V3 của J1 (Rev C, nối thẳng rail +3V3); không có Schottky hay điện trở nối tiếp. Rủi ro nạp ngược chỉ còn khi người dùng cấp nguồn bench hay 3V3 của mạch nạp **trong khi pin vẫn nối** (tài liệu yêu cầu tháo pin trước): cấp vào TP VBAT hay VIN sẽ nạp thẳng vào pin (P-MOSFET đã mở dẫn theo cả hai chiều); cấp vào rail (VOUT/+3V3) thì chỉ còn bộ chuyển đổi chặn, vì nó không có đường dẫn ngược VOUT→VIN khi không đóng cắt (CHƯA KIỂM THỬ, T-05). Mức tuân thủ UL/IEC chưa được đánh giá.
 
 **F1 không bảo vệ đoạn dây từ pin tới bo**: chập giữa hai dây hoặc giữa hai tiếp điểm của đế vẫn làm pin phóng hàng ampe. F1 thêm 0.15–0.7 Ω nối tiếp (số của trang JLC, chưa có datasheet đầy đủ của hãng); thời gian ngắt chưa đo (K-02).
 
@@ -62,14 +62,16 @@ Panasonic khuyến nghị diode chặn ngược **và** điện trở bảo vệ
 
 ## 8. PCB và RF
 
-- **Rev B chưa được làm và chưa đo**: đế pin sát mép phải cách vùng ăng-ten khoảng 22 mm (Espressif khuyên ≥ 15 mm), cách thân module 8 mm. Rủi ro tầm phủ của Rev A (pin cách module 7 mm, đầu đế ngang hàng vùng ăng-ten) được bố trí này giải quyết trên giấy; tầm phủ thật chưa đo (K-04). Ăng-ten nằm ngang khi gắn tường (SW1 quay xuống).
-- **Cách hiểu yêu cầu bố trí chưa được người dùng xác nhận lại**: pin ngoài bo, nối bằng dây; bo Rev B 22.0 × 39.0 mm, pin bên phải; SHT40 ở góc dưới trái; J1 và test pad ở mặt sau (`docs/decisions.md` D25).
-- **Khung 46.5 × 43.3 mm** (không còn vuông) chỉ đúng với một đế pin 18.2 × 43.3 mm đặt cách mép phải bo 0.3 mm. Vỏ in 3D ở `hardware/enclosure/` được vẽ cho Rev A, không lắp được Rev B.
-- **Bo 2 lớp**: mặt GND bị dây cắt thành nhiều mảng nối với nhau qua via (đồng GND phủ 50 % mặt trên, 67 % mặt dưới). Đường hồi dòng của bộ chuyển đổi và của module dài hơn so với bo 4 lớp; ảnh hưởng tới nhiễu, dòng ngủ và tầm phủ chưa đo (K-04, K-06).
-- **J1 và test pad ở mặt sau**: nạp firmware và đo đều phải lật bo; khi bo đã gắn tường thì không tới được. Pad trần mang điện áp pin và 3.3 V nằm ở mặt áp vào tường: cần vỏ hoặc lớp cách điện. J1 là pad trần: không cắm header được.
-- **Không có nút RST**: reset cần chập TP6 (EN) xuống GND hoặc tháo/lắp pin. SW1 bấm cạnh chỉ cao 1.35 mm, núm nhô 0.5 mm khỏi mép bo: dễ bấm nhầm khi cầm bo trần.
-- Layout sinh bằng script và router tự viết; ba đường dài ở mặt sau vạch tay (`docs/hardware.md` mục 10). Kết quả đạt DRC.
-- 17 ký hiệu linh kiện mặt trên chỉ có trên lớp Fab (`assembly_top.pdf`). Chữ silkscreen 0.8 mm, nhỏ hơn mức JLC khuyến nghị.
+- **Rev C chưa được làm và chưa đo**: pin nằm cạnh mép phải, cách vùng ăng-ten 19 mm (Espressif khuyên ≥ 15 mm) nhưng chỉ cách thân module 5 mm (Rev B: 8 mm). Bo chạy tiếp xuống dưới đầu vùng ăng-ten: phần đó là FR-4 trần (không đồng), mép cách vùng ăng-ten 1.65 mm; điện môi gần ăng-ten có thể kéo lệch tần số cộng hưởng một chút. Tầm phủ thật chưa đo (K-04). Ăng-ten nằm ngang khi gắn tường (SW1 quay xuống).
+- **Cách hiểu yêu cầu bố trí chưa được người dùng xác nhận lại**: pin ngoài bo, nối bằng dây; bo Rev C 24.5 × 42.0 mm, pin bên phải; SHT40 ở góc dưới trái; J1 và test pad ở mặt sau (`docs/decisions.md` D25, D37).
+- **Khung 42 × 42 mm** là bo + khe 0.5 mm + pin Ø17, chưa tính thành vỏ và chưa có vỏ thật: vỏ có tiếp điểm riêng cho Rev C chưa vẽ; `hardware/enclosure/` vẫn là vỏ của Rev A, không lắp được Rev B/C. Chiều dài pin 34.5 mm để 7.5 mm cho hai tiếp điểm và lò xo.
+- **Không còn link đo dòng pin (R1)**: đo dòng pin bằng ampe kế nối vào dây + của pin.
+- **Không còn pad USB**: chỉ nạp và xem log qua UART0. Bản `battery` để console ở USB-Serial/JTAG (dùng chung với Rev A/B), nên trên Rev C console bảo trì (`status`, `config`, `xtal32k`) chỉ có ở bản `uartlog`.
+- **Bo 2 lớp**: mặt GND bị dây cắt thành nhiều mảng nối với nhau qua via (đồng GND phủ 54 % mặt trên, 73 % mặt dưới, không tính vùng FR-4 trần). Đường hồi dòng của bộ chuyển đổi và của module dài hơn so với bo 4 lớp; ảnh hưởng tới nhiễu, dòng ngủ và tầm phủ chưa đo (K-04, K-06).
+- **J1 và test pad ở mặt sau**: nạp firmware và đo đều phải lật bo; khi bo đã gắn tường thì không tới được. Pad trần mang điện áp pin và 3.3 V nằm ở mặt áp vào tường: cần vỏ hoặc lớp cách điện. J1 là pad trần: không cắm header được. Pad 3V3 của J1 chỉ được cấp nguồn khi đã tháo pin (nạp ngược qua đầu ra TPS63900 đang tắt: CHƯA KIỂM THỬ, K-10).
+- **Không có nút RST**: reset cần chập TP4 (EN) xuống GND hoặc tháo/lắp pin. SW1 bấm cạnh chỉ cao 1.35 mm, núm nhô 0.5 mm khỏi mép bo: dễ bấm nhầm khi cầm bo trần.
+- Layout sinh bằng script và router tự viết; các đường dài ở mặt sau vạch tay (`docs/hardware.md` mục 10). Kết quả đạt DRC.
+- 19 ký hiệu linh kiện mặt trên chỉ có trên lớp Fab (`assembly_top.pdf`). Chữ silkscreen 0.8 mm, nhỏ hơn mức JLC khuyến nghị.
 - Render 3D không có mô hình của module; các linh kiện khác là footprint trần nếu gói mô hình 3D của KiCad không có trong môi trường sinh file.
 
 ## 9. Công cụ

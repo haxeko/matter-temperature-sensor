@@ -51,7 +51,7 @@ elif VARIANT == "wroom":
 else:
     PROJECT = "th_sensor_h2w123"
     TITLE = "TH-SENSOR-H2W-123 thermo-hygrometer (ESP32-H2-WROOM-02C module, CR123A cell)"
-    REV = "B"
+    REV = "C"
     DATE = "2026-12-03"
     HW_DIR = _os.path.join(_HW, "wroom123")         # hardware/wroom123/kicad, hardware/wroom123/production, ...
     BOARD_NAME = "TH-SENSOR-H2W-123"
@@ -75,6 +75,7 @@ SYMBOLS = {
     "Switch:SW_Push": (KSYM + "Switch.kicad_sym", "SW_Push"),
     "Connector:TestPoint": (KSYM + "Connector.kicad_sym", "TestPoint"),
     "Connector_Generic:Conn_01x06": (KSYM + "Connector_Generic.kicad_sym", "Conn_01x06"),
+    "Connector_Generic:Conn_01x05": (KSYM + "Connector_Generic.kicad_sym", "Conn_01x05"),
     "Regulator_Switching:TPS63900": (KSYM + "Regulator_Switching.kicad_sym", "TPS63900"),
     "Power_Supervisor:TPS3839DBZ": (KSYM + "Power_Supervisor.kicad_sym", "TPS3839DBZ"),
     "Sensor_Humidity:SHT4x": (KSYM + "Sensor_Humidity.kicad_sym", "SHT4x"),
@@ -95,13 +96,16 @@ SYMBOLS = {
     "th_sensor:ESP32-H2-WROOM-02C": (None, "ESP32-H2-WROOM-02C"),
 }
 _DROP = {"module": ("th_sensor:ESP32-H2", "Device:Crystal_GND24", "Device:Antenna_Shield",
-                    "Connector_Generic:Conn_02x03_Odd_Even", "th_sensor:ESP32-H2-WROOM-02C", "Device:Polyfuse"),
+                    "Connector_Generic:Conn_02x03_Odd_Even", "th_sensor:ESP32-H2-WROOM-02C", "Device:Polyfuse",
+                    "Connector_Generic:Conn_01x05"),
          "chip": ("th_sensor:ESP32-H2-MINI-1", "Connector_Generic:Conn_01x06", "th_sensor:ESP32-H2-WROOM-02C",
-                  "Device:Polyfuse"),
+                  "Device:Polyfuse", "Connector_Generic:Conn_01x05"),
          "wroom": ("th_sensor:ESP32-H2-MINI-1", "th_sensor:ESP32-H2", "Device:Crystal_GND24", "Device:Antenna_Shield",
-                   "Connector_Generic:Conn_01x06", "Device:Polyfuse"),
+                   "Connector_Generic:Conn_01x06", "Device:Polyfuse", "Connector_Generic:Conn_01x05"),
+         # Rev C: J1 is one row of five pads (Conn_01x05), not 2 x 3
          "wroom123": ("th_sensor:ESP32-H2-MINI-1", "th_sensor:ESP32-H2", "Device:Crystal_GND24",
-                      "Device:Antenna_Shield", "Connector_Generic:Conn_01x06")}[VARIANT]
+                      "Device:Antenna_Shield", "Connector_Generic:Conn_01x06",
+                      "Connector_Generic:Conn_02x03_Odd_Even")}[VARIANT]
 for _k in _DROP:
     del SYMBOLS[_k]
 
@@ -192,9 +196,13 @@ else:
     part("BT1", "Device:Battery_Cell", "CR2450 holder", "th_sensor:BatteryHolder_MYOUNG_BS-24-B4AA016_1x2450",
          {"1": "VBAT", "2": "GND"}, src="BS24SMT",
          desc="CR2450 SMT holder, gold-plated contacts, LCP housing (pad 1 = +)")
-part("R1", "Device:R", "0R", FP_R0805, {"1": "VBAT", "2": "VBAT_L"}, src="0R_0805",
-     desc="Cell current-measurement link (remove, insert ammeter)")
-part("Q1", "th_sensor:AO3401A", "AO3401A", FP_SOT23, {"1": "GND", "2": "VIN", "3": "VBAT_L"}, src="AO3401A",
+if not CR123:
+    part("R1", "Device:R", "0R", FP_R0805, {"1": "VBAT", "2": "VBAT_L"}, src="0R_0805",
+         desc="Cell current-measurement link (remove, insert ammeter)")
+# Rev C (CR123A board, user 2026-12-03): no R1. The cell is off the board, so its current is measured with the
+# ammeter in one of the cell wires; the FET drain sits on VBAT directly.
+part("Q1", "th_sensor:AO3401A", "AO3401A", FP_SOT23, {"1": "GND", "2": "VIN", "3": "VBAT" if CR123 else "VBAT_L"},
+     src="AO3401A",
      desc="Reverse-polarity P-MOSFET (body diode forward, Vgs = -Vcell)")
 part("C1", "Device:C", "10uF", FP_C0603, {"1": "VIN", "2": "GND"}, src="10u",
      spec="10V X5R 0603", desc="TPS63900 input cap, next to VIN")
@@ -225,10 +233,12 @@ else:
          desc="Bulk input buffer: reports survive mid-life / cold cells (power model, ESTIMATE); leakage to be measured")
 part("U1", "Regulator_Switching:TPS63900", "TPS63900DSKR", "Package_SON:WSON-10-1EP_2.5x2.5mm_P0.5mm_EP1.2x2mm",
      {"10": "VIN", "1": "VIN", "2": "GND", "9": "LX1", "7": "LX2", "6": "VOUT",
-      "3": "CFG1", "4": "CFG2", "5": "CFG3", "8": "GND", "11": "GND"},
+      "3": "GND" if CR123 else "CFG1", "4": "CFG2", "5": "CFG3", "8": "GND", "11": "GND"},
      src="TPS63900", desc="Buck-boost, SEL=L -> VO(1) = 3.3 V, input current limit 100 mA")
-part("R2", "Device:R", "0R", FP_R0603, {"1": "CFG1", "2": "GND"}, src="0R_0603",
-     desc="RCFG1 (SLVSET3D table 7-2 row RCFG1 = 0 Ohm)")
+if not CR123:
+    part("R2", "Device:R", "0R", FP_R0603, {"1": "CFG1", "2": "GND"}, src="0R_0603",
+         desc="RCFG1 (SLVSET3D table 7-2 row RCFG1 = 0 Ohm)")
+# Rev C (CR123A board): RCFG1 = 0 Ohm is a short, so CFG1 goes to GND directly (SLVSET3D table 7-2, same setting)
 part("R3", "Device:R", "10.5k", FP_R0603, {"1": "CFG2", "2": "GND"}, src="10.5k",
      spec="1% 100ppm 0603", desc="RCFG2: 100 mA input current limit (table 7-2; option 13.3k = 50 mA)")
 part("R4", "Device:R", "16.2k", FP_R0603, {"1": "CFG3", "2": "GND"}, src="16.2k",
@@ -267,7 +277,7 @@ part("C26", "Device:C", "100nF", FP_C0603, {"1": "+3V3", "2": "GND"}, src="100n"
 part("R22", "Device:R", "10k", FP_R0603, {"1": "nRST", "2": "EN"}, src="10k",
      desc="Isolates the push-pull supervisor from the RST button / J1")
 part("C25", "Device:C", "1uF", FP_C0603, {"1": "EN", "2": "GND"}, src="1u", desc="EN RC (Espressif reference)")
-if not WROOM:                  # wroom: no RST button (reset = TP6/EN to GND, or the USB-Serial/JTAG reset)
+if not WROOM:                  # wroom: no RST button (reset = EN test pad to GND: TP4 on the CR123A board, TP6 otherwise)
     part("SW2", "Switch:SW_Push", "RST", "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A", {"1": "EN", "2": "GND"},
          src="TS1187A", desc="Reset")
 
@@ -293,8 +303,8 @@ elif WROOM:
          {"1": "+3V3", "2": "EN", "3": None, "4": "VBAT_SENSE", "5": "I2C_SDA", "6": "I2C_SCL", "7": "STRAP_GPIO8",
           "8": "BTN_USER", "9": "GND", "10": "VBAT_MEAS_EN", "11": "XTAL_32K_P", "12": "XTAL_32K_N", "13": "GND",
           "14": "+3V3", "15": "LED", "16": None, "17": None, "18": None, "19": None, "20": None, "21": "U0RXD",
-          "22": "U0TXD", "23": "USB_DM", "24": "USB_DP", "25": None, "26": None, "27": None, "28": None,
-          "29": "GND"},
+          "22": "U0TXD", "23": None if CR123 else "USB_DM", "24": None if CR123 else "USB_DP", "25": None,
+          "26": None, "27": None, "28": None, "29": "GND"},
          in_bom=False, desc="User-supplied, hand-soldered (not in the JLC BOM/CPL): 4 MB flash variant -H4S, PCB antenna "
                             "overhanging the board edge")
     part("C23", "Device:C", "10uF", FP_C0603, {"1": "+3V3", "2": "GND"}, src="10u", spec="10V X5R 0603", desc="Module decoupling")
@@ -379,6 +389,13 @@ if VARIANT == "module":
     part("J1", "Connector_Generic:Conn_01x06", "DEBUG", "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical",
          {"1": "U0TXD", "2": "U0RXD", "3": "USB_DP", "4": "USB_DM", "5": "BTN_USER", "6": "GND"}, dnp=True,
          desc="Debug/programming pads (not fitted): 1 TX 2 RX 3 D+ 4 D- 5 BOOT 6 GND; board powered by the cell")
+elif CR123:
+    # Rev C (user, 2026-12-03): one row BOOT, 3V3, GND, RX, TX and no USB pads (D+/D- of the module are left open).
+    # The numbers keep TX = 1, RX = 2 and BOOT = 5 of Rev A/B; 3 and 4 were D+/D- and are now GND and 3V3.
+    part("J1", "Connector_Generic:Conn_01x05", "DEBUG", "th_sensor:TestPads_1x05_P2.54mm_SMD",
+         {"1": "U0TXD", "2": "U0RXD", "3": "GND", "4": "+3V3", "5": "BTN_USER"}, dnp=True,
+         desc="Programming SMD pads on the back (no holes), one row at 2.54 mm: 5 BOOT 4 3V3 3 GND 2 RX 1 TX; 3V3 "
+              "powers the board from the USB-UART adapter, with the cell removed")
 elif WROOM:
     part("J1", "Connector_Generic:Conn_02x03_Odd_Even", "DEBUG", "th_sensor:TestPads_2x03_P2.54mm_SMD",
          {"1": "U0TXD", "2": "U0RXD", "3": "USB_DP", "4": "USB_DM", "5": "BTN_USER", "6": "GND"}, dnp=True,
@@ -408,7 +425,8 @@ part("R35", "Device:R", "1M", FP_R0603, {"1": "VBAT_MEAS_EN", "2": "GND"}, src="
      desc="Keeps the sense switch off in reset/sleep")
 
 # ------------------------------------------------------------------ test points, mechanics
-TEST_PADS = ["VBAT", "VIN", "VOUT", "+3V3", "GND", "EN"]
+# Rev C (CR123A board): +3V3 and GND are on J1, so the test pads keep the four nets J1 does not have
+TEST_PADS = ["VBAT", "VIN", "VOUT", "EN"] if CR123 else ["VBAT", "VIN", "VOUT", "+3V3", "GND", "EN"]
 for i, net in enumerate(TEST_PADS, 1):
     part(f"TP{i}", "Connector:TestPoint", net.replace("+", ""), "TestPoint:TestPoint_Pad_D1.5mm", {"1": net},
          in_bom=False, desc="Test pad")

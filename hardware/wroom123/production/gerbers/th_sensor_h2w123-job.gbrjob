@@ -5,17 +5,17 @@
       "Application": "Pcbnew",
       "Version": "9.0.9-9.0.9~ubuntu24.04.1"
     },
-    "CreationDate": "2026-12-03T16:06:29+00:00"
+    "CreationDate": "2026-12-03T23:35:35+00:00"
   },
   "GeneralSpecs": {
     "ProjectId": {
       "Name": "th_sensor_h2w123",
       "GUID": "74685f73-656e-4736-9f72-5f6832773132",
-      "Revision": "B"
+      "Revision": "C"
     },
     "Size": {
-      "X": 22.1,
-      "Y": 39.1
+      "X": 24.6,
+      "Y": 42.1
     },
     "LayerNumber": 2,
     "BoardThickness": 1.6,

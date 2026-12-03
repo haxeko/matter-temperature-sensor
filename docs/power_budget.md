@@ -75,7 +75,7 @@ Thêm 470 µF không đổi kết quả (bảng 555 µF trong `cr123a_summary.md
 | Tháo lắp pin / cắm rút mạch nạp nhiều lần | guard tưởng là sụt áp | 0.3.0: bỏ qua 5 lần; 0.5.1: không còn ngủ vì reset sớm | 0.2.0 và 0.3.0+ (kể cả khi đã đủ 4 tụ 100 µF) vẫn ngủ trên bo thật; sửa ở 0.5.1, chưa thử trên bo |
 | Chập mạch trên bo | dòng lớn từ pin | F1 ngắt, tự phục hồi; không bảo vệ đoạn dây từ pin tới bo | CHƯA KIỂM THỬ (K-02) |
 | Lắp ngược pin | — | P-MOSFET chặn | CHƯA KIỂM THỬ (T-03) |
-| Nguồn ngoài và pin cùng lúc | nguồn ngoài nạp ngược vào pin | quy trình: luôn tháo pin trước; J1 không có chân nguồn | quy trình, không có rào cản phần cứng |
+| Nguồn ngoài và pin cùng lúc | nguồn ngoài nạp ngược vào pin | quy trình: luôn tháo pin trước khi cấp nguồn vào TP VBAT hay pad 3V3 của J1 | quy trình, không có rào cản phần cứng |
 | Phần trăm pin | điện áp phẳng ở nửa trên ⇒ số thô | từ 0.6.0 đoạn phẳng (≥ 2900 mV) hiện 100 %, dưới đó co giãn 100…0 %; ước tính chỉ giảm, cần xác nhận, bậc 10 %; Warning < 20 % (≈ 2560 mV), Critical < 8 % hoặc < 2.5 V | ƯỚC TÍNH (K-05) |
 
 ## 6. Tiết kiệm thêm (chưa áp dụng, cần quyết định)

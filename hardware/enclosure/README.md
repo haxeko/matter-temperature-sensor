@@ -1,6 +1,6 @@
 # Vỏ treo tường cho TH-SENSOR-H2W-123 (pin CR123A đứng bên phải mạch)
 
-> **Vỏ này vẽ cho bo Rev A (24.8 × 37.3 mm, ăng-ten hướng lên, lỗ dây pin ở mép trái). Nó không lắp được bo Rev B** (22.0 × 39.0 mm, module xoay 90°, ăng-ten nhô khỏi mép trái, lỗ dây pin ở mép phải; `docs/decisions.md` D36). File board hiện tại là Rev B, nên chạy lại `gen_enclosure.py` lúc này không cho ra vỏ đúng; cần vẽ lại cho Rev B. Bản Rev A của board: commit `eeb2ddb`.
+> **Vỏ này vẽ cho bo Rev A (24.8 × 37.3 mm, ăng-ten hướng lên, lỗ dây pin ở mép trái). Nó không lắp được bo Rev B hay Rev C.** File board hiện tại là **Rev C** (24.5 × 42.0 mm tính cả hốc ăng-ten, module xoay 90°, ăng-ten sang trái, lỗ dây pin ở mép phải gần góc dưới; pin Ø17 nằm cạnh bo, giữ bằng **tiếp điểm riêng của vỏ** ⇒ khung 42 × 42 mm; `docs/decisions.md` D37), nên chạy lại `gen_enclosure.py` lúc này không cho ra vỏ đúng; cần vẽ lại cho Rev C cùng hai tiếp điểm pin. Bản Rev A của board: commit `eeb2ddb`.
 
 **Trạng thái: chưa in thử, chưa lắp thử.** Kích thước lấy từ file board (`hardware/wroom123/kicad/th_sensor_h2w123.kicad_pcb`) và datasheet. Mô hình giả của bo, module và pin không va chạm với vỏ (`enclosure_report.json`: 0 mm³ giao nhau). Cần in thử một bộ để chỉnh khe hở.
 

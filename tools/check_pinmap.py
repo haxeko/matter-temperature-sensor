@@ -104,7 +104,7 @@ def check(defs, u4, markdown):
         print("| Module pin | GPIO | board_pins.h | Net |")
         print("|---|---|---|---|")
         for pin, gpio, name, net in sorted(rows):
-            print("| %s | GPIO%d | `%s` | %s |" % (pin, gpio, name, net))
+            print("| %s | GPIO%d | `%s` | %s |" % (pin, gpio, name, "- (open)" if net.startswith("unconnected-") else net))
     if errors:
         print("\n".join("MISMATCH: " + e for e in errors), file=sys.stderr)
         return 1
