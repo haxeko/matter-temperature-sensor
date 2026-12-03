@@ -8,8 +8,8 @@ cmake_minimum_required(VERSION 3.16)
 # Basic Information SoftwareVersionString (Apple Home: "Firmware") and the
 # esp_app_desc version printed by `status`; PROJECT_VER_NUMBER is the Matter
 # SoftwareVersion and must always increase: major * 10000 + minor * 100 + patch.
-set(PROJECT_VER "0.6.7")
-set(PROJECT_VER_NUMBER 607)
+set(PROJECT_VER "0.6.8")
+set(PROJECT_VER_NUMBER 608)
 
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 
