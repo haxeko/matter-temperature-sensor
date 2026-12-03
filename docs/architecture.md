@@ -139,7 +139,7 @@ Factory reset: nếu Matter không khởi động được, hoặc quy trình c�
 | debug | `sdkconfig.defaults;sdkconfig.defaults.debug` | log INFO, power guard tắt (nguồn bench) |
 | prod (lớp phủ; build ĐÃ XÁC MINH, chạy CHƯA KIỂM THỬ) | thêm `sdkconfig.defaults.prod` | dữ liệu factory thật (DAC/PAI/CD, passcode riêng từng máy) |
 
-OTA: **không triển khai** (`CONFIG_ENABLE_OTA_REQUESTOR=n`); bảng phân vùng có sẵn hai slot A/B cho bản sau.
+OTA: Matter OTA Requestor bật từ firmware 0.6.8 (`CONFIG_ENABLE_OTA_REQUESTOR=y`; esp_matter thêm cụm OTA Software Update Requestor vào endpoint 0). Ảnh mới ghi vào slot ota_0/ota_1 còn lại rồi khởi động lại. File `.ota`: `tools/make_ota.sh <thư mục build> <file.ota>` (ota_image_tool.py của connectedhomeip; VID/PID lấy từ sdkconfig, phiên bản từ `PROJECT_VER`/`PROJECT_VER_NUMBER`; số phiên bản trong ảnh phải lớn hơn bản đang chạy). CHƯA KIỂM THỬ với OTA provider.
 
 ## 5. PCB
 

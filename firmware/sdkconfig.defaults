@@ -75,8 +75,13 @@ CONFIG_ICD_ACTIVE_MODE_THRESHOLD_MS=1000
 # Commissioning window after first boot: 3 min (Matter minimum), not 15 min
 CONFIG_CHIP_DISCOVERY_TIMEOUT_SECS=180
 
-# OTA requestor not enabled: not validated against a real OTA provider.
-CONFIG_ENABLE_OTA_REQUESTOR=n
+# Matter OTA requestor (firmware 0.6.8, at the user's request): the Software
+# Update Requestor cluster is added to endpoint 0 by esp_matter; images go to
+# the other ota_N slot (partitions.csv). Needs an OTA provider (Home Assistant
+# Matter Server, chip-tool ota-provider-app); Apple Home does not update
+# devices with a test VID. Image: tools/make_ota.sh (ota_image_tool.py, VID/PID
+# from sdkconfig, version from PROJECT_VER / PROJECT_VER_NUMBER).
+CONFIG_ENABLE_OTA_REQUESTOR=y
 
 # Power management: automatic light sleep with peripheral power-down
 CONFIG_PM_ENABLE=y

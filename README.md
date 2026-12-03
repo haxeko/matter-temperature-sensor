@@ -25,7 +25,7 @@ Nhãn dùng trong toàn bộ repo: **ĐÃ XÁC MINH** (kiểm bằng công cụ 
 | Gerber, drill, BOM, CPL (định dạng JLC) | ĐÃ XÁC MINH là sinh được từ board | `hardware/wroom123/production/` |
 | Khả năng cấp xung của pin, tuổi thọ 2.3–2.6 năm | ƯỚC TÍNH (mô hình khớp theo đồ thị datasheet) | `docs/power_budget.md`, `hardware/analysis/results/cr123a_summary.md` |
 | Dòng ngủ, dòng trung bình, tầm phủ (pin cách module ~7 mm), độ chính xác cảm biến trên bo | **CHƯA KIỂM THỬ** | `docs/test_plan.md`, `docs/hardware.md` mục 9 |
-| OTA | **không triển khai** (`CONFIG_ENABLE_OTA_REQUESTOR=n`) | |
+| OTA | Matter OTA Requestor bật từ firmware 0.6.8; file `.ota` tạo bằng `tools/make_ota.sh`. **CHƯA KIỂM THỬ** với OTA provider. Apple Home không cập nhật thiết bị VID thử nghiệm | `firmware/CHANGELOG.md` |
 | Chứng nhận (Matter, FCC/CE, an toàn pin) | **không tuyên bố** | |
 
 ## Cảnh báo chính

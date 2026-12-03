@@ -42,7 +42,7 @@ Panasonic khuyến nghị diode chặn ngược **và** điện trở bảo vệ
 - Bản build mặc định dùng dữ liệu thử nghiệm (VID 0xFFF1/PID 0x8000, passcode 20202021, DAC thử nghiệm): chỉ để phát triển và dùng thử tại nhà.
 - Lớp phủ sản xuất `sdkconfig.defaults.prod` build được (ĐÃ XÁC MINH) nhưng chạy **CHƯA KIỂM THỬ**; cần dữ liệu factory riêng cho từng máy và chứng nhận Matter (ngoài phạm vi).
 - Đã thử với Apple Home (một bo); chưa thử hệ sinh thái nào khác.
-- **OTA không được triển khai** (`CONFIG_ENABLE_OTA_REQUESTOR=n`). Cập nhật firmware chỉ qua USB/UART (J1).
+- **OTA**: Matter OTA Requestor bật từ firmware 0.6.8 (bản đầu tiên có OTA phải nạp bằng dây). Cần một OTA provider (Home Assistant Matter Server, chip-tool `ota-provider-app`); Apple Home không cập nhật thiết bị dùng VID thử nghiệm. Ảnh `.ota` chưa ký (chỉ có digest SHA-256), không có Secure Boot: ai gửi được ảnh qua provider đã được tin cậy thì cài được firmware. Quá trình cập nhật qua Thread chưa kiểm thử (thời gian tải, pin, khôi phục khi mất nguồn giữa chừng).
 - **Secure Boot V2, Flash Encryption và NVS encryption đều tắt** trong mọi profile (kể cả lớp phủ prod). Với thiết bị thật chứa DAC và passcode riêng, cần bật và kiểm thử chúng trước khi sản xuất; việc ghi eFuse **không đảo ngược được**, nên không bật thử trên bo duy nhất.
 - Mặt sau in tên sản phẩm. Sản phẩm **chưa có chứng nhận Matter**; tên và logo Matter là nhãn hiệu của CSA, dùng trên sản phẩm bán ra thường đòi hỏi chứng nhận — cần kiểm chính sách của CSA trước khi bán.
 - Không có chứng nhận Matter, FCC, CE, an toàn pin nào được tuyên bố.
@@ -82,5 +82,5 @@ Panasonic khuyến nghị diode chặn ngược **và** điện trở bảo vệ
 
 - GPIO9 vừa là nút USER vừa là chân strap BOOT: giữ nút khi cấp nguồn/reset ⇒ vào chế độ download, thiết bị đứng yên tới lần reset sau.
 - Datasheet WROOM-02C không nhất quán về mạch RC trên EN trong module: đo điện trở EN–3V3 trên module thật trước khi quyết định giữ hay bỏ R22/C25.
-- Firmware: kết quả publish không được đưa ngược về chính sách báo cáo; OTA và mã hoá flash chưa bật (mục 5). Các điểm khác của bản đánh giá firmware: `docs/reports/firmware_review.md` mục 3.
+- Firmware: kết quả publish không được đưa ngược về chính sách báo cáo; mã hoá flash chưa bật, OTA chưa kiểm thử (mục 5). Các điểm khác của bản đánh giá firmware: `docs/reports/firmware_review.md` mục 3.
 - `gen_reports.py` không xóa báo cáo cũ khi một bước lỗi.

@@ -5,6 +5,21 @@ It is shown as "Firmware" in Apple Home (Matter SoftwareVersionString), by the c
 and in the names of the delivered files (`th_sensor_<board>_<profile>_v<version>_merged.bin`).
 Bump it for every build handed out, and add a section here.
 
+## 0.6.9 (2026-12-03)
+
+- Same code as 0.6.8, only the version differs: the `.ota` image of this version is the first over-the-air
+  update to test on a device running 0.6.8.
+
+## 0.6.8 (2026-12-03)
+
+- Matter OTA Requestor enabled (`CONFIG_ENABLE_OTA_REQUESTOR=y`): esp_matter adds the OTA Software Update
+  Requestor cluster to endpoint 0; new images go to the other ota_N slot. This version must be flashed
+  by cable once. Needs an OTA provider (Home Assistant Matter Server, chip-tool `ota-provider-app`);
+  Apple Home does not update devices with a test VID.
+- `tools/make_ota.sh <build dir> <out.ota>`: Matter OTA image with connectedhomeip `ota_image_tool.py`
+  (VID/PID from the build's sdkconfig, version string/number from `firmware/CMakeLists.txt`).
+- Not yet tested with an OTA provider.
+
 ## 0.6.7 (2026-12-03)
 
 - LED: slow blink (150 ms every 2 s) for as long as a commissioning window is open, including the
