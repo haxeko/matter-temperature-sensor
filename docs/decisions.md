@@ -246,7 +246,7 @@ Người dùng chọn sửa bốn lỗi trong bản đánh giá mã nguồn ("m�
 - **Nguyên nhân**: trong ESP-IDF v5.5.5, `esp_ieee802154_enable()` gọi `ieee802154_pib_init()`, hàm này đặt bảng công suất của mọi kênh ở mức tối đa của chip (+20 dBm trên ESP32-H2); radio port của OpenThread không dùng công suất theo từng khung. Firmware chỉ đặt 5 dBm ở `kServerReady`. Máy chưa ghép chưa phát gì trước lúc đó; máy đã ghép thì vào mạng ngay và phát các khung MLE đầu tiên ở +20 dBm. Dòng phát ở mức đó vượt giới hạn dòng vào 100 mA của TPS63900 khi nguồn khoảng 3.0 V, nên rail sụt và TPS3839 reset chip. Khởi động bằng 3.3 V thì qua được, rồi chạy tiếp bằng pin ở 5 dBm. Điểm "công suất phát của khung đầu tiên" đã có trong danh sách điểm còn mở từ bản đánh giá 2026-11-10 nhưng chưa được sửa.
 - **Sửa**: tùy chọn liên kết `-Wl,--wrap=esp_ieee802154_enable` (matter_bridge); hàm bọc gọi hàm gốc rồi `esp_ieee802154_set_txpower()` với công suất cấu hình, trước khi OpenThread phát. Đã kiểm trong ELF: `esp_openthread_radio_init` gọi `__wrap_esp_ieee802154_enable`.
 - **Thay cho các giả thuyết trước**: thạch anh 32 kHz (D31), đế pin, F1, tụ C2 đều không phải nguyên nhân. Thời gian chờ ở D32 vẫn giữ.
-- **Chưa xác minh trên bo.**
+- **Đã xác minh trên bo (2026-12-03, người dùng)**: với 0.6.5, máy ghép được và tháo pin lắp lại vẫn chạy.
 
 ## D34. Trả đồng hồ về thạch anh 32 kHz (firmware 0.6.6, 2026-12-02)
 
@@ -254,3 +254,10 @@ Người dùng chọn sửa bốn lỗi trong bản đánh giá mã nguồn ("m�
 - **Lý do ban đầu (sai)**: tôi cho rằng chưa có lần ghép nào thành công từ 0.6.1 nên nghi đồng hồ (RC + BLE LP clock từ thạch anh chính). Người dùng đính chính: **0.6.1–0.6.4 ghép bình thường, chỉ 0.6.5 bị**. Vậy đồng hồ không phải nguyên nhân lỗi ghép.
 - **Quyết định vẫn giữ**: 0.6.6 dùng lại thạch anh 32 kHz cho RTC và BLE LP clock như 0.1.0–0.6.0, theo ý người dùng (thạch anh không phải nguyên nhân lỗi khởi động, D33). D31 được thay bằng mục này.
 - **Nghi vấn lỗi ghép của 0.6.5**: thay đổi duy nhất so với 0.6.4 là hàm bọc `esp_ieee802154_enable` (D33). Chưa tìm ra cơ chế: hàm gốc chỉ được gọi một lần trong `esp_openthread_radio_init`, và hàm bọc chỉ đặt bảng công suất 802.15.4 về đúng giá trị 0.6.4 đặt sau đó. Cũng có thể lần thử đó hỏng vì cửa sổ ghép hết giờ giữa chừng. Cần log một lần ghép bắt đầu ngay sau khi khởi động.
+
+## D35. "Turn On Pairing Mode" trong Apple Home báo timeout (ghi nhận 2026-12-03, chưa sửa)
+
+- **Báo cáo**: với 0.6.5 đã ghép, Apple Home → Turn On Pairing Mode báo "Could not complete operation – Timed out communicating with the accessory"; bấm nút 3 lần thì mở cửa sổ ghép được.
+- **Phân tích**: thiết bị là ICD SIT, slow poll 15 s (`CONFIG_ICD_SLOW_POLL_INTERVAL_MS`, nới từ 5 s của icd_app), active mode threshold 1 s. connectedhomeip cộng slow poll vào khoảng thử lại MRP mà thiết bị công bố (`ReliableMessageProtocolConfig.cpp`: `mIdleRetransTimeout += GetSlowPollingInterval()`), nên mỗi lượt do controller khởi xướng có thể chờ tới khoảng 15 s; lập phiên CASE và gửi lệnh OpenCommissioningWindow cần nhiều lượt, và sau mỗi tin thiết bị chỉ ở fast poll 1 s. Tổng thời gian vượt giới hạn chờ của Apple Home. Dữ liệu do thiết bị tự gửi (nhiệt độ, độ ẩm, pin) không bị ảnh hưởng.
+- **Phương án đưa cho người dùng chọn**: (A) slow poll 5 s + threshold 5 s (như icd_app, ước tính 1.4–1.6 năm pin); (B) 15 s + threshold 5 s; (C) 8–10 s + 5 s. Cách tạm: bấm nút 3 lần.
+
