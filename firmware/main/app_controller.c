@@ -442,6 +442,7 @@ static void handle_matter(mb_event_t ev)
     case MB_EVT_COMMISSIONED:
         /* The battery attributes already hold the last reading; no new sample
          * here, the radio is busy and the cell sags. */
+        board_led_set_window_blink(false);
         board_led_show(BOARD_LED_COMMISSIONED);
         LOCK();
         s_force_publish = true;
@@ -449,7 +450,8 @@ static void handle_matter(mb_event_t ev)
         s_next_meas_us = now_us();
         break;
     case MB_EVT_WINDOW_OPENED:
-        board_led_show(BOARD_LED_WINDOW_OPEN);
+        /* 0.6.7: slow blink for as long as the window is open (was 3 fast blinks). */
+        board_led_set_window_blink(true);
         break;
     case MB_EVT_WINDOW_FAILED:
         board_led_show(BOARD_LED_ERROR);
@@ -464,6 +466,7 @@ static void handle_matter(mb_event_t ev)
         esp_restart();
         break;
     case MB_EVT_WINDOW_CLOSED:
+        board_led_set_window_blink(false);
         ESP_LOGI(TAG, "commissioning window closed");
         break;
     case MB_EVT_FABRIC_REMOVED:

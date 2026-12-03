@@ -75,7 +75,7 @@ docs/                        tài liệu thiết kế (danh sách bên dưới),
 
 ### Phiên bản firmware
 
-Số phiên bản nằm ở một chỗ duy nhất: `PROJECT_VER` / `PROJECT_VER_NUMBER` trong `firmware/CMakeLists.txt` (hiện 0.6.6 / 606). Nó hiện trong app Home ở mục "Firmware" (Matter SoftwareVersionString), trong lệnh console `status`, và trong tên file giao cho người dùng (`th_sensor_h2w123_<profile>_v<phiên bản>_merged.bin`). Tăng số cho mỗi bản build đưa ra ngoài (`PROJECT_VER_NUMBER` = major × 10000 + minor × 100 + patch, luôn tăng) và ghi vào `firmware/CHANGELOG.md`.
+Số phiên bản nằm ở một chỗ duy nhất: `PROJECT_VER` / `PROJECT_VER_NUMBER` trong `firmware/CMakeLists.txt` (hiện 0.6.7 / 607). Nó hiện trong app Home ở mục "Firmware" (Matter SoftwareVersionString), trong lệnh console `status`, và trong tên file giao cho người dùng (`th_sensor_h2w123_<profile>_v<phiên bản>_merged.bin`). Tăng số cho mỗi bản build đưa ra ngoài (`PROJECT_VER_NUMBER` = major × 10000 + minor × 100 + patch, luôn tăng) và ghi vào `firmware/CHANGELOG.md`.
 
 ### Khóa phiên bản
 
@@ -130,7 +130,7 @@ J1 là 6 pad trần ở mặt sau (2 × 3, bước 2.54 mm; nhìn từ mặt sau
 | Thao tác nút USER | Hành động | LED |
 |---|---|---|
 | Nhấn ngắn | đo ngay và gửi lên Matter (tối đa 1 lần / 5 s) | 1 nháy ngắn nếu đo được, 2 nháy dài nếu cảm biến lỗi |
-| Nhấn 3 lần trong 2 s | mở cửa sổ commissioning 180 s, **giữ nguyên các fabric**; nếu thiết bị đã bị gỡ khỏi mọi ứng dụng thì tự khởi động lại rồi quảng bá BLE 180 s | 3 nháy nhanh |
+| Nhấn 3 lần trong 2 s | mở cửa sổ commissioning 180 s, **giữ nguyên các fabric**; nếu thiết bị đã bị gỡ khỏi mọi ứng dụng thì tự khởi động lại rồi quảng bá BLE 180 s. Nhấn 3 lần khi cửa sổ đang mở: đếm lại 180 s | **nháy chậm** (150 ms mỗi 2 s) suốt lúc cửa sổ mở, tắt khi ghép xong hoặc hết giờ |
 | Giữ ≥ 10 s rồi thả | factory reset (fabric, Thread, cấu hình app; không xoá dữ liệu factory, phần trăm pin và bộ đếm của power guard) | sáng liên tục khi đủ 10 s, 8 nháy khi chấp nhận |
 | Giữ ≥ 60 s | coi là kẹt nút, không reset | tắt |
 

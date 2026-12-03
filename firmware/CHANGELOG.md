@@ -5,6 +5,15 @@ It is shown as "Firmware" in Apple Home (Matter SoftwareVersionString), by the c
 and in the names of the delivered files (`th_sensor_<board>_<profile>_v<version>_merged.bin`).
 Bump it for every build handed out, and add a section here.
 
+## 0.6.7 (2026-12-03)
+
+- LED: slow blink (150 ms every 2 s) for as long as a commissioning window is open, including the
+  window opened at boot on an uncommissioned device; off when commissioning completes (then the 2 long
+  "commissioned" blinks) or the window closes. Was 3 fast blinks when the window opened. Other patterns
+  (button acknowledge, identify) interrupt it and it resumes. The chip may light-sleep between blinks.
+- Clocks as 0.6.6 (32.768 kHz crystal). ICD slow poll stays 15 s: Apple Home "Turn On Pairing Mode"
+  times out (decisions D35); a triple press on the button opens the window instead.
+
 ## 0.6.6 (2026-12-02)
 
 - Clocks back to the 0.1.0-0.6.0 configuration: RTC slow clock from the 32.768 kHz crystal Y1, BLE

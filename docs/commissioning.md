@@ -38,7 +38,7 @@ chip-tool powersource read bat-voltage 1 0
 | Tình huống | Hành vi firmware |
 |---|---|
 | Khởi động lần đầu, chưa có fabric | quảng bá BLE + DNS-SD, cửa sổ 180 s (`CONFIG_CHIP_DISCOVERY_TIMEOUT_SECS`) |
-| Nhấn USER 3 lần trong 2 s | `OpenBasicCommissioningWindow(180 s)`; nếu đã có fabric chỉ quảng bá trên mạng (DNS-SD), nếu chưa có thì BLE + mạng. Các fabric hiện có **được giữ nguyên**. LED nháy 3 × 80 ms khi cửa sổ mở |
+| Nhấn USER 3 lần trong 2 s | `OpenBasicCommissioningWindow(180 s)`; nếu đã có fabric chỉ quảng bá trên mạng (DNS-SD), nếu chưa có thì BLE + mạng. Các fabric hiện có **được giữ nguyên**. LED nháy chậm (150 ms mỗi 2 s) suốt lúc cửa sổ mở, tắt khi ghép xong hoặc cửa sổ đóng (firmware 0.6.7). Nhấn 3 lần khi cửa sổ đang mở: đếm lại 180 s |
 | Nhấn USER 3 lần sau khi fabric cuối cùng đã bị gỡ (xóa thiết bị khỏi ứng dụng) | BLE đã bị giải phóng từ lúc ghép xong và không bật lại được trong lần chạy này, nên thiết bị nháy LED 3 × 80 ms rồi **tự khởi động lại**; sau khi khởi động (không còn fabric) nó tự quảng bá BLE + DNS-SD 180 s. Ngay sau khi fabric cuối bị gỡ, thiết bị vẫn mở một cửa sổ chỉ-trên-mạng 180 s như trước |
 | Lệnh console `window` | như trên |
 | Cửa sổ đang mở | nhấn 3 lần không mở thêm; LED vẫn báo đang mở |

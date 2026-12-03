@@ -36,6 +36,9 @@ static const led_pattern_def_t k_patterns[] = {
 };
 
 static QueueHandle_t s_led_queue;
+static volatile bool s_window_blink;
+#define WINDOW_BLINK_ON_MS 150
+#define WINDOW_BLINK_OFF_MS 1850
 static volatile bool s_led_enabled = true;
 #if CONFIG_PM_ENABLE
 static esp_pm_lock_handle_t s_led_pm_lock;
@@ -73,7 +76,20 @@ static void led_task(void *arg)
     (void)arg;
     board_led_pattern_t req;
     for (;;) {
-        if (xQueueReceive(s_led_queue, &req, portMAX_DELAY) != pdTRUE) {
+        if (s_window_blink) {
+            /* One background cycle; any request interrupts it. */
+            led_pm_hold(true);
+            led_write(true);
+            bool got = led_wait(WINDOW_BLINK_ON_MS, &req);
+            led_write(false);
+            led_pm_hold(false);
+            if (!got) {
+                got = led_wait(WINDOW_BLINK_OFF_MS, &req);
+            }
+            if (!got) {
+                continue;
+            }
+        } else if (xQueueReceive(s_led_queue, &req, portMAX_DELAY) != pdTRUE) {
             continue;
         }
 restart:
@@ -210,6 +226,14 @@ void board_led_blink_blocking(uint8_t count, uint16_t on_ms, uint16_t off_ms)
         vTaskDelay(pdMS_TO_TICKS(off_ms));
     }
     led_pm_hold(false);
+}
+
+void board_led_set_window_blink(bool on)
+{
+    s_window_blink = on;
+    /* Wake the LED task: OFF ends a running pattern, then the loop starts or
+     * stops the background blink. */
+    board_led_show(BOARD_LED_OFF);
 }
 
 void board_led_show(board_led_pattern_t pattern)

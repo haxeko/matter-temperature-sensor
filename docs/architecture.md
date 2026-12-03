@@ -111,7 +111,7 @@ firmware/
 | Thao tác (nút USER) | Hành động | LED |
 |---|---|---|
 | Nhấn ngắn | Đo ngay (giới hạn 1 lần / 5 s) | 1 nháy 40 ms nếu đo được, 2 × 150 ms nếu lỗi |
-| Nhấn 3 lần trong 2 s | Mở cửa sổ commissioning 180 s bằng `OpenBasicCommissioningWindow` (giữ nguyên fabric; nếu đã có fabric chỉ quảng bá trên mạng, chưa có thì BLE + mạng). Nếu fabric cuối cùng đã bị gỡ sau khi ghép (BLE đã giải phóng): thiết bị **tự khởi động lại**, sau đó tự quảng bá BLE 180 s | 3 × 80 ms khi mở hoặc trước khi khởi động lại |
+| Nhấn 3 lần trong 2 s | Mở cửa sổ commissioning 180 s bằng `OpenBasicCommissioningWindow` (giữ nguyên fabric; nếu đã có fabric chỉ quảng bá trên mạng, chưa có thì BLE + mạng). Nếu fabric cuối cùng đã bị gỡ sau khi ghép (BLE đã giải phóng): thiết bị **tự khởi động lại**, sau đó tự quảng bá BLE 180 s. Nhấn 3 lần khi cửa sổ đang mở: đếm lại 180 s (firmware 0.6.6) | nháy chậm 150 ms mỗi 2 s suốt lúc cửa sổ mở, kể cả cửa sổ tự mở lúc khởi động (firmware 0.6.7); 3 × 80 ms trước khi khởi động lại |
 | Giữ ≥ 10 s rồi thả | Factory reset (xóa fabric, Thread, KVS, cấu hình app; không xóa `fctry`/`esp_secure_cert`) | sáng liên tục khi đủ 10 s; 8 × 60 ms khi chấp nhận |
 | Giữ ≥ 60 s | Coi là kẹt nút, hủy reset | tắt |
 
