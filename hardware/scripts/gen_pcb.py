@@ -1,6 +1,15 @@
 #!/usr/bin/env python3
 """
-Build hardware/kicad/th_sensor_h2.kicad_pcb from design.py: placement, board
+Shared PCB helpers for gen_pcb_wroom123.py (footprint loading, tracks, vias, zones, rule areas,
+silkscreen placement, the hand-routed converter block). Only the CR123A board is kept
+(docs/decisions.md D28); this module is imported, not run.
+
+Its module-level placement and its __main__ section built the retired Rev B board
+(hardware/kicad/th_sensor_h2.kicad_pcb); they are kept unchanged because the helpers and the
+converter block below are tied to them and the CR123A board could not be regenerated and
+re-checked without KiCad when the other boards were retired. Running this file directly stops.
+
+Original description: build the Rev B board from design.py: placement, board
 outline, rule areas, hand-routed converter blocks, routing (router.py), ground
 planes, stitching vias and silkscreen.
 
@@ -945,6 +954,7 @@ def place_report(board):
 
 
 if __name__ == "__main__":
+    raise SystemExit("gen_pcb.py only provides helpers now: run gen_pcb_wroom123.py (docs/hardware.md)")
     board, nets = build_board()
     hand_routes(board, nets)
     report = []

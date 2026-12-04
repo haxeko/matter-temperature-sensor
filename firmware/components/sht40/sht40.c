@@ -41,7 +41,7 @@ static esp_err_t session_begin(session_t *s)
         .clk_source = I2C_CLK_SRC_DEFAULT,
         .glitch_ignore_cnt = 7,
         .flags = {
-            .enable_internal_pullup = false, /* 10k external pull-ups (R7/R8) */
+            .enable_internal_pullup = false, /* 10k external pull-ups (R26/R27) */
 #if SOC_I2C_SUPPORT_SLEEP_RETENTION
             .allow_pd = true,
 #endif

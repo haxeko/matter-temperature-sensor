@@ -1,40 +1,29 @@
 """
-TH-SENSOR-H2 Rev B - single source of truth for the electrical design.
+TH-SENSOR-H2W-123 Rev A - single source of truth for the electrical design.
 
-Rev B runs from ONE CR2450 (Rev A: two CR2032 with one converter each). The power
-path keeps the Rev A principles: P-MOSFET reverse-polarity protection, one TPS63900
-with a 100 mA input current limit, current-measurement links; the output Schottky is
-gone because there is nothing to OR any more (docs/decisions.md D20).
+ESP32-H2-WROOM-02C-H4S module (bought and hand-soldered by the user, not in the JLC BOM), ONE CR123A
+(IEC CR17345) beside the board, wired to two pads, a resettable fuse at the + pad, P-MOSFET reverse-polarity
+protection, one TPS63900 (3.3 V, 100 mA input current limit), SHT40 on a thermally separated tongue,
+current-measurement links. Outputs: hardware/wroom123/ (docs/hardware.md).
 
-Every part: reference, symbol, footprint, value, sourcing fields and the net of
-every pin. gen_schematic.py draws the schematic from this table and then
-checks the netlist exported by KiCad against it (parity); gen_pcb.py loads the
-nets from the KiCad netlist.
+Every part: reference, symbol, footprint, value, sourcing fields and the net of every pin.
+gen_schematic.py draws the schematic from this table and then checks the netlist exported by KiCad
+against it (parity); gen_pcb_wroom123.py loads the nets from the KiCad netlist.
 
-Sourcing fields were looked up on the JLCPCB parts API on 2026-10-29 / 2026-10-30
-(tools/jlc_lookup.py); stock and Basic/Extended status change daily and must be
-re-checked before ordering (docs/assembly.md).
+Sourcing fields were looked up on the JLCPCB parts API (tools/jlc_lookup.py); stock and Basic/Extended
+status change daily and must be re-checked before ordering (docs/assembly.md).
 
-Four board variants share everything except the radio part and, for the last one, the cell
-(environment variable TH_VARIANT, default "module"):
-  module  TH-SENSOR-H2 Rev B: ESP32-H2-MINI-1-H4S module -> hardware/kicad, production, ...
-  chip    TH-SENSOR-H2C Rev A: bare ESP32-H2FH4S chip (QFN32, 4 MB in-package flash), 32 MHz
-          crystal, RF matching network and a TI DN007 PCB antenna on a 4-layer board
-          -> hardware/chip/kicad, hardware/chip/production, ... (docs/chip_variant.md)
-  wroom   TH-SENSOR-H2W Rev A: ESP32-H2-WROOM-02C-H4S module (bought and hand-soldered by the user, not in
-          the JLC BOM) on a square 4-layer board, the module antenna overhanging the top edge
-          -> hardware/wroom/kicad, hardware/wroom/production, ... (docs/wroom_variant.md)
-  wroom123  TH-SENSOR-H2W-123 Rev A: the wroom circuit for ONE CR123A (IEC CR17345) that sits beside the board and
-          is wired to two pads; no 470 uF bulk capacitor (the cell carries the radio bursts itself), a
-          resettable fuse at the + pad -> hardware/wroom123/... (docs/cr123a_variant.md)
-The firmware is the same for all four (every GPIO keeps its function); the CR123A board is built with the
-sdkconfig.defaults.cr123a overlay (battery table and Power Source texts).
+History: this table once described four boards (Rev B with an ESP32-H2-MINI-1 and a CR2450, a bare-chip
+board, a CR2450 WROOM board and this one). Only the CR123A board is kept (2026-11-30, docs/decisions.md
+D28); the branches for the other boards below are no longer reachable (TH_VARIANT must be "wroom123")
+and are left in place unchanged because the CR123A netlist is built through the same code and could not
+be regenerated and re-checked without KiCad when they were retired.
 """
 import os as _os
 
-VARIANT = _os.environ.get("TH_VARIANT", "module")
-if VARIANT not in ("module", "chip", "wroom", "wroom123"):
-    raise SystemExit("TH_VARIANT must be 'module', 'chip', 'wroom' or 'wroom123', not %r" % VARIANT)
+VARIANT = _os.environ.get("TH_VARIANT", "wroom123")
+if VARIANT != "wroom123":
+    raise SystemExit("only the CR123A board (TH_VARIANT=wroom123) is kept, not %r (docs/decisions.md D28)" % VARIANT)
 WROOM = VARIANT in ("wroom", "wroom123")            # boards with the ESP32-H2-WROOM-02C module
 CR123 = VARIANT == "wroom123"                       # the board with the CR123A cell
 _HW = _os.path.normpath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), ".."))
@@ -62,14 +51,14 @@ elif VARIANT == "wroom":
 else:
     PROJECT = "th_sensor_h2w123"
     TITLE = "TH-SENSOR-H2W-123 thermo-hygrometer (ESP32-H2-WROOM-02C module, CR123A cell)"
-    REV = "A"
-    DATE = "2026-11-11"
+    REV = "C"
+    DATE = "2026-12-04"
     HW_DIR = _os.path.join(_HW, "wroom123")         # hardware/wroom123/kicad, hardware/wroom123/production, ...
     BOARD_NAME = "TH-SENSOR-H2W-123"
 
 KSYM = "/usr/share/kicad/symbols/"
 # Espressif KiCad libraries (github.com/espressif/kicad-libraries, git dd76561812ab300351234ba6e0ec1295641796f0).
-# Only needed to refresh the vendored copies in hardware/kicad/lib; without it the generators use those copies.
+# Only needed to refresh the vendored copies in hardware/wroom123/kicad/lib; without it the generators use those copies.
 ESPRESSIF_LIB = _os.environ.get("ESPRESSIF_KICAD_LIB", "/tmp/claude-0/ext/espressif-kicad-libraries")
 
 # symbol sources: lib_id -> (library file, symbol name in that file, nick)
@@ -86,6 +75,7 @@ SYMBOLS = {
     "Switch:SW_Push": (KSYM + "Switch.kicad_sym", "SW_Push"),
     "Connector:TestPoint": (KSYM + "Connector.kicad_sym", "TestPoint"),
     "Connector_Generic:Conn_01x06": (KSYM + "Connector_Generic.kicad_sym", "Conn_01x06"),
+    "Connector_Generic:Conn_01x05": (KSYM + "Connector_Generic.kicad_sym", "Conn_01x05"),
     "Regulator_Switching:TPS63900": (KSYM + "Regulator_Switching.kicad_sym", "TPS63900"),
     "Power_Supervisor:TPS3839DBZ": (KSYM + "Power_Supervisor.kicad_sym", "TPS3839DBZ"),
     "Sensor_Humidity:SHT4x": (KSYM + "Sensor_Humidity.kicad_sym", "SHT4x"),
@@ -94,7 +84,7 @@ SYMBOLS = {
     "power:GND": (KSYM + "power.kicad_sym", "GND"),
     "power:+3V3": (KSYM + "power.kicad_sym", "+3V3"),
     "power:PWR_FLAG": (KSYM + "power.kicad_sym", "PWR_FLAG"),
-    # project library (hardware/kicad/lib/th_sensor.kicad_sym), written by gen_schematic.py
+    # project library (hardware/wroom123/kicad/lib/th_sensor.kicad_sym), written by gen_schematic.py
     "th_sensor:ESP32-H2-MINI-1": (ESPRESSIF_LIB + "/symbols/Espressif.kicad_sym", "ESP32-H2-MINI-1"),
     "th_sensor:ESP32-H2": (ESPRESSIF_LIB + "/symbols/Espressif.kicad_sym", "ESP32-H2"),
     "Device:Crystal_GND24": (KSYM + "Device.kicad_sym", "Crystal_GND24"),
@@ -106,13 +96,16 @@ SYMBOLS = {
     "th_sensor:ESP32-H2-WROOM-02C": (None, "ESP32-H2-WROOM-02C"),
 }
 _DROP = {"module": ("th_sensor:ESP32-H2", "Device:Crystal_GND24", "Device:Antenna_Shield",
-                    "Connector_Generic:Conn_02x03_Odd_Even", "th_sensor:ESP32-H2-WROOM-02C", "Device:Polyfuse"),
+                    "Connector_Generic:Conn_02x03_Odd_Even", "th_sensor:ESP32-H2-WROOM-02C", "Device:Polyfuse",
+                    "Connector_Generic:Conn_01x05"),
          "chip": ("th_sensor:ESP32-H2-MINI-1", "Connector_Generic:Conn_01x06", "th_sensor:ESP32-H2-WROOM-02C",
-                  "Device:Polyfuse"),
+                  "Device:Polyfuse", "Connector_Generic:Conn_01x05"),
          "wroom": ("th_sensor:ESP32-H2-MINI-1", "th_sensor:ESP32-H2", "Device:Crystal_GND24", "Device:Antenna_Shield",
-                   "Connector_Generic:Conn_01x06", "Device:Polyfuse"),
+                   "Connector_Generic:Conn_01x06", "Device:Polyfuse", "Connector_Generic:Conn_01x05"),
+         # Rev C: J1 is one row of five pads (Conn_01x05), not 2 x 3
          "wroom123": ("th_sensor:ESP32-H2-MINI-1", "th_sensor:ESP32-H2", "Device:Crystal_GND24",
-                      "Device:Antenna_Shield", "Connector_Generic:Conn_01x06")}[VARIANT]
+                      "Device:Antenna_Shield", "Connector_Generic:Conn_01x06",
+                      "Connector_Generic:Conn_02x03_Odd_Even")}[VARIANT]
 for _k in _DROP:
     del SYMBOLS[_k]
 
@@ -138,6 +131,7 @@ SRC = {
     "10u": ("C19702", "Samsung", "CL10A106KP8NNNC"),
     "22u_0805": ("C45783", "Samsung", "CL21A226MAQNNNE"),
     "100u_1206": ("C15008", "Samsung", "CL31A107MQHNNNE"),
+    "47u_0805": ("C16780", "Samsung", "CL21A476MQYNNNE"),
     "22n": ("C21122", "Samsung", "CL10B223KB8NNNC"),
     "18p": ("C1647", "Samsung", "CL10C180JB8NNNC"),
     "AO3401A": ("C15127", "Alpha & Omega", "AO3401A"),
@@ -187,36 +181,52 @@ def part(ref, lib_id, value, footprint, pins, src=None, dnp=False, in_bom=True, 
 # ------------------------------------------------------------------ power path (one CR2450)
 if CR123:
     # The cell is not on the board (user, 2026-11-11: the PCB covers the electronics only, the CR123A sits beside
-    # it): BT1 is two plated holes for the wires from the cell holder. A CR123A can deliver amperes into a short
+    # it): BT1 is two plated holes for the wires from the enclosure's contacts, one at each end of the cell
+    # (2026-12-04: - in the top-right corner, + at the bottom right next to the fuse; short wires). A CR123A can deliver amperes into a short
     # (Energizer 123: 1.5 A continuous, 3.5 A pulse), a coin cell cannot: F1 sits directly at the + pad, before
     # anything else. Its resistance (0.15 .. 0.7 Ohm, JLC listing) drops at most 0.07 V at the converter's
     # 100 mA input limit.
-    part("BT1", "Device:Battery_Cell", "CR123A (off board)", "th_sensor:BatteryWirePads_1x02_P2.54mm_D1.0mm",
+    part("BT1", "Device:Battery_Cell", "CR123A (off board)", "th_sensor:BatteryWirePads_CellEnds_P36.5mm_D1.0mm",
          {"1": "VCELL", "2": "GND"}, in_bom=False,
-         desc="Off-board CR123A: two plated 1.0 mm holes at 2.54 mm for the wires from the cell holder "
-              "(pad 1 = +, square); not a part, nothing to place")
-    part("F1", "Device:Polyfuse", "0.5A", "Fuse:Fuse_1206_3216Metric", {"1": "VCELL", "2": "VBAT"}, src="PTC_0A5",
+         desc="Off-board CR123A: two plated 1.0 mm holes, one at each end of the cell (36.5 mm apart), for "
+              "the wires from the enclosure's contacts (pad 1 = +, square, bottom); not a part, nothing to place")
+    part("F1", "Device:Polyfuse", "0.5A", "Fuse:Fuse_1206_3216Metric", {"1": "VCELL", "2": "VCELL_F"}, src="PTC_0A5",
          spec="PTC 6V hold 0.5A trip 1A 1206",
          desc="Resettable fuse at the cell wires: limits the current into a fault")
 else:
     part("BT1", "Device:Battery_Cell", "CR2450 holder", "th_sensor:BatteryHolder_MYOUNG_BS-24-B4AA016_1x2450",
          {"1": "VBAT", "2": "GND"}, src="BS24SMT",
          desc="CR2450 SMT holder, gold-plated contacts, LCP housing (pad 1 = +)")
-part("R1", "Device:R", "0R", FP_R0805, {"1": "VBAT", "2": "VBAT_L"}, src="0R_0805",
-     desc="Cell current-measurement link (remove, insert ammeter)")
-part("Q1", "th_sensor:AO3401A", "AO3401A", FP_SOT23, {"1": "GND", "2": "VIN", "3": "VBAT_L"}, src="AO3401A",
+if CR123:
+    # Rev C (user, 2026-12-04): the cell-current link is back, right after the fuse, so that the whole cell current
+    # (converter and sense divider) passes it and the ammeter leads stay behind the fuse. Remove R1 and put the
+    # ammeter between test pads IBAT (TP5, fuse side) and VBAT (TP1).
+    part("R1", "Device:R", "0R", FP_R0805, {"1": "VCELL_F", "2": "VBAT"}, src="0R_0805",
+         desc="Cell current-measurement link (remove, ammeter between TP5 IBAT and TP1 VBAT)")
+else:
+    part("R1", "Device:R", "0R", FP_R0805, {"1": "VBAT", "2": "VBAT_L"}, src="0R_0805",
+         desc="Cell current-measurement link (remove, insert ammeter)")
+part("Q1", "th_sensor:AO3401A", "AO3401A", FP_SOT23, {"1": "GND", "2": "VIN", "3": "VBAT" if CR123 else "VBAT_L"},
+     src="AO3401A",
      desc="Reverse-polarity P-MOSFET (body diode forward, Vgs = -Vcell)")
 part("C1", "Device:C", "10uF", FP_C0603, {"1": "VIN", "2": "GND"}, src="10u",
      spec="10V X5R 0603", desc="TPS63900 input cap, next to VIN")
-part("C2", "Device:C", "100uF", FP_C1206, {"1": "VIN", "2": "GND"}, src="100u_1206",
-     spec="6.3V X5R 1206", desc="Input buffer (coin cell pulse support)")
-part("C3", "Device:C", "100uF", FP_C1206, {"1": "VIN", "2": "GND"}, src="100u_1206",
-     spec="6.3V X5R 1206", desc="Input buffer (coin cell pulse support)")
 if CR123:
-    pass    # no C5: the CR123A carries the radio bursts itself (power model, docs/cr123a_variant.md)
+    # Rev B (user, 2026-12-03): one 47 uF 0805 instead of 2 x 100 uF 1206. With the 100 mA input current limit the
+    # converter carries the radio bursts at +5 / +8 dBm for the whole cell life without help from the buffers
+    # (docs/decisions.md D36); TPS63900 SLVSET3D asks for >= 5 uF effective at the input.
+    part("C2", "Device:C", "47uF", FP_C0805, {"1": "VIN", "2": "GND"}, src="47u_0805",
+         spec="6.3V X5R 0805", desc="Input buffer next to the cell side of the converter")
+else:
+    part("C2", "Device:C", "100uF", FP_C1206, {"1": "VIN", "2": "GND"}, src="100u_1206",
+         spec="6.3V X5R 1206", desc="Input buffer (coin cell pulse support)")
+    part("C3", "Device:C", "100uF", FP_C1206, {"1": "VIN", "2": "GND"}, src="100u_1206",
+         spec="6.3V X5R 1206", desc="Input buffer (coin cell pulse support)")
+if CR123:
+    pass    # no C5: the CR123A carries the radio bursts itself (power model, docs/hardware.md)
 elif VARIANT == "wroom":
     # Same 470 uF in a 7.3 x 4.3 mm tantalum (MnO2) case instead of the 7.7 mm tall aluminium can, so that the
-    # front stays as low as the module (docs/wroom_variant.md). MnO2, not polymer: polymer tantalums specify
+    # front stays as low as the module (docs/hardware.md). MnO2, not polymer: polymer tantalums specify
     # ~10x the leakage. The cell (3 V nominal) uses about half of the 6.3 V rating.
     part("C5", "Device:C_Polarized", "470uF", "Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D", {"1": "VIN", "2": "GND"},
          src="470u_tant", spec="6.3V 10% tantalum MnO2 case D 7343-31",
@@ -228,10 +238,12 @@ else:
          desc="Bulk input buffer: reports survive mid-life / cold cells (power model, ESTIMATE); leakage to be measured")
 part("U1", "Regulator_Switching:TPS63900", "TPS63900DSKR", "Package_SON:WSON-10-1EP_2.5x2.5mm_P0.5mm_EP1.2x2mm",
      {"10": "VIN", "1": "VIN", "2": "GND", "9": "LX1", "7": "LX2", "6": "VOUT",
-      "3": "CFG1", "4": "CFG2", "5": "CFG3", "8": "GND", "11": "GND"},
+      "3": "GND" if CR123 else "CFG1", "4": "CFG2", "5": "CFG3", "8": "GND", "11": "GND"},
      src="TPS63900", desc="Buck-boost, SEL=L -> VO(1) = 3.3 V, input current limit 100 mA")
-part("R2", "Device:R", "0R", FP_R0603, {"1": "CFG1", "2": "GND"}, src="0R_0603",
-     desc="RCFG1 (SLVSET3D table 7-2 row RCFG1 = 0 Ohm)")
+if not CR123:
+    part("R2", "Device:R", "0R", FP_R0603, {"1": "CFG1", "2": "GND"}, src="0R_0603",
+         desc="RCFG1 (SLVSET3D table 7-2 row RCFG1 = 0 Ohm)")
+# Rev C (CR123A board): RCFG1 = 0 Ohm is a short, so CFG1 goes to GND directly (SLVSET3D table 7-2, same setting)
 part("R3", "Device:R", "10.5k", FP_R0603, {"1": "CFG2", "2": "GND"}, src="10.5k",
      spec="1% 100ppm 0603", desc="RCFG2: 100 mA input current limit (table 7-2; option 13.3k = 50 mA)")
 part("R4", "Device:R", "16.2k", FP_R0603, {"1": "CFG3", "2": "GND"}, src="16.2k",
@@ -252,10 +264,16 @@ part("C4", "Device:C", "22uF", FP_C0805, {"1": "VOUT", "2": "GND"}, src="22u_080
 
 
 # ------------------------------------------------------------------ 3V3 rail, supervisor, reset
-part("C21", "Device:C", "100uF", FP_C1206, {"1": "VOUT", "2": "GND"}, src="100u_1206",
-     spec="6.3V X5R 1206", desc="Rail bulk")
-part("C22", "Device:C", "100uF", FP_C1206, {"1": "VOUT", "2": "GND"}, src="100u_1206",
-     spec="6.3V X5R 1206", desc="Rail bulk")
+if CR123:
+    # Rev B: one 47 uF 0805 instead of 2 x 100 uF 1206 (D36): C4 + C21 ~ 25 uF effective at 3.3 V, above the
+    # 10 uF minimum of SLVSET3D; the module's TX bursts are carried by the converter, not by this capacitor.
+    part("C21", "Device:C", "47uF", FP_C0805, {"1": "VOUT", "2": "GND"}, src="47u_0805",
+         spec="6.3V X5R 0805", desc="Rail bulk")
+else:
+    part("C21", "Device:C", "100uF", FP_C1206, {"1": "VOUT", "2": "GND"}, src="100u_1206",
+         spec="6.3V X5R 1206", desc="Rail bulk")
+    part("C22", "Device:C", "100uF", FP_C1206, {"1": "VOUT", "2": "GND"}, src="100u_1206",
+         spec="6.3V X5R 1206", desc="Rail bulk")
 part("R21", "Device:R", "0R", FP_R0805, {"1": "VOUT", "2": "+3V3"}, src="0R_0805",
      desc="Load current-measurement link (module, sensor, LED, supervisor)")
 part("U3", "Power_Supervisor:TPS3839DBZ", "TPS3839K33DBZR", FP_SOT23, {"3": "+3V3", "1": "GND", "2": "nRST"},
@@ -264,7 +282,7 @@ part("C26", "Device:C", "100nF", FP_C0603, {"1": "+3V3", "2": "GND"}, src="100n"
 part("R22", "Device:R", "10k", FP_R0603, {"1": "nRST", "2": "EN"}, src="10k",
      desc="Isolates the push-pull supervisor from the RST button / J1")
 part("C25", "Device:C", "1uF", FP_C0603, {"1": "EN", "2": "GND"}, src="1u", desc="EN RC (Espressif reference)")
-if not WROOM:                  # wroom: no RST button (reset = TP6/EN to GND, or the USB-Serial/JTAG reset)
+if not WROOM:                  # wroom: no RST button (reset = EN test pad to GND: TP4 on the CR123A board, TP6 otherwise)
     part("SW2", "Switch:SW_Push", "RST", "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A", {"1": "EN", "2": "GND"},
          src="TS1187A", desc="Reset")
 
@@ -290,8 +308,8 @@ elif WROOM:
          {"1": "+3V3", "2": "EN", "3": None, "4": "VBAT_SENSE", "5": "I2C_SDA", "6": "I2C_SCL", "7": "STRAP_GPIO8",
           "8": "BTN_USER", "9": "GND", "10": "VBAT_MEAS_EN", "11": "XTAL_32K_P", "12": "XTAL_32K_N", "13": "GND",
           "14": "+3V3", "15": "LED", "16": None, "17": None, "18": None, "19": None, "20": None, "21": "U0RXD",
-          "22": "U0TXD", "23": "USB_DM", "24": "USB_DP", "25": None, "26": None, "27": None, "28": None,
-          "29": "GND"},
+          "22": "U0TXD", "23": None if CR123 else "USB_DM", "24": None if CR123 else "USB_DP", "25": None,
+          "26": None, "27": None, "28": None, "29": "GND"},
          in_bom=False, desc="User-supplied, hand-soldered (not in the JLC BOM/CPL): 4 MB flash variant -H4S, PCB antenna "
                             "overhanging the board edge")
     part("C23", "Device:C", "10uF", FP_C0603, {"1": "+3V3", "2": "GND"}, src="10u", spec="10V X5R 0603", desc="Module decoupling")
@@ -336,7 +354,7 @@ else:
     # RF: ANT -> C51 (shunt) -> L4 (series) -> C52 (shunt) -> R41 (series) -> L5 (shunt, not fitted) -> antenna.
     # HDG "CLCCL" network; positions C12/L2/C11/C3/L1 in the HDG figure. Start values from the HDG
     # recommended ranges (C 1.2-1.8 pF, L 2.0-3.0 nH), 0201 as the HDG asks; they must be tuned with a
-    # network analyser (docs/chip_variant.md). R41 0R: Espressif's MINI-1 feeds its PCB antenna without a
+    # network analyser (retired H2C board, git history). R41 0R: Espressif's MINI-1 feeds its PCB antenna without a
     # DC block, so the antenna-side series position starts as a link.
     part("C51", "Device:C", "1.5pF", "Capacitor_SMD:C_0201_0603Metric", {"1": "LNA_IN", "2": "GND"}, src="1p5_0201",
          spec="50V C0G 0201 +-0.1pF", desc="RF match, shunt at the chip (HDG C12), start value: TUNE")
@@ -376,6 +394,13 @@ if VARIANT == "module":
     part("J1", "Connector_Generic:Conn_01x06", "DEBUG", "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical",
          {"1": "U0TXD", "2": "U0RXD", "3": "USB_DP", "4": "USB_DM", "5": "BTN_USER", "6": "GND"}, dnp=True,
          desc="Debug/programming pads (not fitted): 1 TX 2 RX 3 D+ 4 D- 5 BOOT 6 GND; board powered by the cell")
+elif CR123:
+    # Rev C (user, 2026-12-03): one row BOOT, 3V3, GND, RX, TX and no USB pads (D+/D- of the module are left open).
+    # The numbers keep TX = 1, RX = 2 and BOOT = 5 of Rev A/B; 3 and 4 were D+/D- and are now GND and 3V3.
+    part("J1", "Connector_Generic:Conn_01x05", "DEBUG", "th_sensor:TestPads_1x05_P2.54mm_SMD",
+         {"1": "U0TXD", "2": "U0RXD", "3": "GND", "4": "+3V3", "5": "BTN_USER"}, dnp=True,
+         desc="Programming SMD pads on the back (no holes), one row at 2.54 mm: 5 BOOT 4 3V3 3 GND 2 RX 1 TX; 3V3 "
+              "powers the board from the USB-UART adapter, with the cell removed")
 elif WROOM:
     part("J1", "Connector_Generic:Conn_02x03_Odd_Even", "DEBUG", "th_sensor:TestPads_2x03_P2.54mm_SMD",
          {"1": "U0TXD", "2": "U0RXD", "3": "USB_DP", "4": "USB_DM", "5": "BTN_USER", "6": "GND"}, dnp=True,
@@ -405,10 +430,14 @@ part("R35", "Device:R", "1M", FP_R0603, {"1": "VBAT_MEAS_EN", "2": "GND"}, src="
      desc="Keeps the sense switch off in reset/sleep")
 
 # ------------------------------------------------------------------ test points, mechanics
-TEST_PADS = ["VBAT", "VIN", "VOUT", "+3V3", "GND", "EN"]
+# Rev C (CR123A board): +3V3 and GND are on J1, so the test pads keep the four nets J1 does not have
+TEST_PADS = ["VBAT", "VIN", "VOUT", "EN"] if CR123 else ["VBAT", "VIN", "VOUT", "+3V3", "GND", "EN"]
 for i, net in enumerate(TEST_PADS, 1):
     part(f"TP{i}", "Connector:TestPoint", net.replace("+", ""), "TestPoint:TestPoint_Pad_D1.5mm", {"1": net},
          in_bom=False, desc="Test pad")
+if CR123:   # the fuse side of the cell-current link R1, labelled for its use
+    part("TP5", "Connector:TestPoint", "IBAT", "TestPoint:TestPoint_Pad_D1.5mm", {"1": "VCELL_F"},
+         in_bom=False, desc="Test pad: cell side of R1 (ammeter to TP1 with R1 removed)")
 part("FID1", "Mechanical:Fiducial", "FID", "Fiducial:Fiducial_1mm_Mask2mm", {}, in_bom=False)
 part("FID2", "Mechanical:Fiducial", "FID", "Fiducial:Fiducial_1mm_Mask2mm", {}, in_bom=False)
 

@@ -48,7 +48,7 @@ typedef enum {
  * Maintenance only: run one heater pulse. The returned sample was taken with
  * the heater on and MUST NOT be published as room temperature. The 200 mW
  * settings are deliberately not offered: they draw up to 100 mA (datasheet
- * table 4), more than the coin-cell power path is designed for.
+ * table 4), more than the power path (100 mA input limit) is designed for.
  */
 esp_err_t sht40_heater_pulse(sht40_heater_t heater, sht40_sample_t *heated_sample);
 

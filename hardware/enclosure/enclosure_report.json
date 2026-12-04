@@ -1,0 +1,35 @@
+{
+  "overall_mm": {
+    "width_X": 48.5,
+    "height_Y": 52.3,
+    "depth_round_Z": 22.3,
+    "depth_board_part_Z": 11.8
+  },
+  "cell_side": "right",
+  "board_X": [
+    3.7,
+    28.5
+  ],
+  "cell_axis_X": 37.8,
+  "transition": {
+    "concave_radius": 10.0,
+    "flat_ends_at_X": 19.79,
+    "tangent_on_round": [
+      28.49,
+      16.87
+    ]
+  },
+  "cell_to_module_body_mm": 1.6,
+  "cell_bay_mm": 39.1,
+  "interference_mm3": {
+    "cover_base": 0.0,
+    "cover_pcb": 0.0,
+    "cover_cell": 0.0,
+    "base_pcb": 0.0,
+    "base_cell": 0.0
+  },
+  "volume_cm3": {
+    "cover": 9.37,
+    "base": 7.47
+  }
+}

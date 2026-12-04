@@ -1,6 +1,6 @@
 /*
  * TH-SENSOR-H2: Matter-over-Thread temperature/humidity sensor
- * (ESP32-H2 module, SHT40, one Li-MnO2 cell - CR2450 or CR123A - one TPS63900 buck-boost).
+ * (ESP32-H2-WROOM-02C module, SHT40, one CR123A cell, one TPS63900 buck-boost).
  *
  * Boot sequence:
  *   1. NVS, power guard state (reset reason, unstable-boot count)
@@ -12,6 +12,8 @@
  *   7. controller task, maintenance console
  */
 #include <esp_err.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
 #include <esp_log.h>
 #include <esp_pm.h>
 #include <nvs_flash.h>
@@ -22,7 +24,9 @@
 #include "battery.h"
 #include "board.h"
 #include "maint_console.h"
+#include "esp_app_desc.h"
 #include "matter_bridge.h"
+#include "guard_policy.h"
 #include "power_guard.h"
 #include "sht40.h"
 #include "user_button.h"
@@ -45,11 +49,15 @@ static void configure_power_management(void)
         ESP_LOGE(TAG, "esp_pm_configure: %s", esp_err_to_name(err));
     }
 #endif
+#if CONFIG_RTC_CLK_SRC_EXT_CRYS
     if (rtc_clk_slow_src_get() == SOC_RTC_SLOW_CLK_SRC_XTAL32K) {
         ESP_LOGI(TAG, "RTC slow clock: external 32.768 kHz crystal");
     } else {
         ESP_LOGW(TAG, "RTC slow clock: internal RC (32 kHz crystal not running?)");
     }
+#else
+    ESP_LOGI(TAG, "RTC slow clock: internal RC (as in icd_app)");
+#endif
 }
 
 extern "C" void app_main(void)
@@ -68,6 +76,10 @@ extern "C" void app_main(void)
         app_config_defaults(&cfg);
     }
     board_led_set_enabled(cfg.led_enabled);
+#if CONFIG_APP_BOOT_BLINK
+    board_led_blink_blocking(1, 60, 0);         /* diagnostics: one blink per boot */
+    ESP_LOGI(TAG, "firmware %s, boot blink", esp_app_get_description()->version);
+#endif
 
     configure_power_management();
 
@@ -89,6 +101,23 @@ extern "C" void app_main(void)
     err = user_button_init(app_controller_on_button, nullptr);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "button init: %s", esp_err_to_name(err));
+    }
+
+    /* Radio start delay (0.6.4): see APP_RADIO_START_DELAY_MS. The button and
+     * LED already work; the chip light-sleeps while it waits. */
+    power_guard_info_t pg = {};
+    power_guard_get_info(&pg);
+    const uint32_t radio_delay = gp_radio_delay_ms(CONFIG_APP_RADIO_START_DELAY_MS,
+                                                   CONFIG_APP_RADIO_START_DELAY_MAX_MS, pg.unstable_boots);
+    if (pg.unstable_boots >= 2) {
+        ESP_LOGW(TAG, "%u early resets in a row (supply too weak at start?): radio starts in %lu ms",
+                 pg.unstable_boots, (unsigned long)radio_delay);
+        board_led_show(BOARD_LED_ERROR);
+    } else if (radio_delay) {
+        ESP_LOGI(TAG, "radio starts in %lu ms", (unsigned long)radio_delay);
+    }
+    if (radio_delay) {
+        vTaskDelay(pdMS_TO_TICKS(radio_delay));
     }
 
     mb_config_t mcfg = {};

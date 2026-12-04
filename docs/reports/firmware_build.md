@@ -1,4 +1,6 @@
-# Báo cáo build firmware — TH-SENSOR-H2 Rev B
+# Báo cáo build firmware — hồ sơ (2026-10-30 … 2026-11-11)
+
+> **Hồ sơ cũ.** Báo cáo này mô tả các lần build cho bo Rev B (CR2450) và lớp `sdkconfig.defaults.cr123a`, đều đã bỏ (`docs/decisions.md` D28). Kết quả build hiện tại (firmware 0.5.0, chỉ bo CR123A): `docs/reports/firmware_review.md` mục 6.
 
 Ngày: 2026-10-30; build lại ngày 2026-11-11 sau khi sửa firmware và thêm lớp `cr123a` (mục 7). **Build: ĐÃ XÁC MINH. Chạy trên chip/bo thật: CHƯA KIỂM THỬ** (chưa nạp vào thiết bị nào).
 

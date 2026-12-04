@@ -1,114 +1,18 @@
-# Pin map — ESP32-H2-MINI-1-H4S trên TH-SENSOR-H2 Rev B
+# Pin map — ESP32-H2-WROOM-02C-H4S trên TH-SENSOR-H2W-123
 
-Nguồn sự thật duy nhất cho firmware: `firmware/components/board/include/board_pins.h`. Phía phần cứng: `hardware/scripts/design.py` → schematic KiCad. Hai phía được kiểm chéo bằng:
+Nguồn sự thật duy nhất cho firmware: `firmware/components/board/include/board_pins.h`. Phía phần cứng: `hardware/scripts/design.py` → schematic KiCad (`hardware/wroom123/kicad/th_sensor_h2w123.kicad_sch`). Hai phía được kiểm chéo bằng:
 
 ```
-python3 tools/check_pinmap.py            # thoát mã 1 nếu lệch
-python3 tools/check_pinmap.py --markdown # in lại bảng dưới đây
+python3 tools/check_pinmap.py                      # xuất netlist bằng kicad-cli; thoát mã 1 nếu lệch
+python3 tools/check_pinmap.py --netlist board.net  # dùng netlist đã xuất sẵn
+python3 tools/check_pinmap.py --markdown           # in lại bảng dưới đây
 ```
 
-Kết quả lần chạy cuối: `pin map OK: 13 defines, 6 unused GPIOs checked against the schematic` (**ĐÃ XÁC MINH** với netlist xuất từ schematic Rev B).
+Công cụ kiểm: số GPIO trong `board_pins.h` nằm đúng chân module ghi trong chú thích (`module pin N`), chân đó mang đúng net ghi trong chú thích, kênh ADC đúng, các GPIO không dùng không nối gì, và không có chân GPIO nào nối mà header không nhắc. Lần chạy cuối (2026-12-03, Rev C, netlist xuất từ schematic bằng kicad-cli): `pin map OK: 13 defines, 6 unused GPIOs checked against the schematic` (**ĐÃ XÁC MINH**).
 
-Ánh xạ pad module → GPIO lấy từ ESP32-H2-MINI-1 & MINI-1U Datasheet v1.6, bảng 3 "Pin Description"; kênh ADC từ cùng bảng.
+Ánh xạ chân module → GPIO lấy từ *ESP32-H2-WROOM-02C Datasheet* v1.2, bảng 2 "Pin Definitions" (RXD0 = GPIO23, TXD0 = GPIO24, IO26/IO27 = USB D−/D+); kênh ADC từ ESP32-H2 datasheet.
 
 ## GPIO
-
-| Module pad | GPIO | board_pins.h | Net |
-|---|---|---|---|
-| 5 | GPIO2 | `unused (input off, pull-down)` | - |
-| 6 | GPIO3 | `unused (input off, pull-down)` | - |
-| 9 | GPIO0 | `unused (input off, pull-down)` | - |
-| 10 | GPIO1 | `unused (input off, pull-down)` | - |
-| 12 | GPIO13 | `BOARD_GPIO_XTAL32K_P` | XTAL_32K_P |
-| 13 | GPIO14 | `BOARD_GPIO_XTAL32K_N` | XTAL_32K_N |
-| 16 | GPIO12 | `BOARD_GPIO_VBAT_MEAS_EN` | VBAT_MEAS_EN |
-| 18 | GPIO4 | `unused (input off, pull-down)` | - |
-| 19 | GPIO5 | `BOARD_GPIO_VBAT_SENSE` | VBAT_SENSE |
-| 20 | GPIO10 | `BOARD_GPIO_I2C_SDA` | I2C_SDA |
-| 21 | GPIO11 | `BOARD_GPIO_I2C_SCL` | I2C_SCL |
-| 22 | GPIO8 | `BOARD_GPIO_STRAP8` | STRAP_GPIO8 |
-| 23 | GPIO9 | `BOARD_GPIO_USER_BUTTON` | BTN_USER |
-| 24 | GPIO22 | `BOARD_GPIO_LED` | LED |
-| 25 | GPIO25 | `unused (input off, pull-down)` | - |
-| 26 | GPIO26 | `BOARD_GPIO_USB_DM` | USB_DM |
-| 27 | GPIO27 | `BOARD_GPIO_USB_DP` | USB_DP |
-| 30 | GPIO23 | `BOARD_GPIO_UART0_RX` | U0RXD |
-| 31 | GPIO24 | `BOARD_GPIO_UART0_TX` | U0TXD |
-
-## Nguồn, EN và GND
-
-| Pad module | Tên | Net | Ghi chú |
-|---|---|---|---|
-| 3 | 3V3 | +3V3 | C24 100 nF đặt sát trong dải 2 mm bên trái module |
-| 15 | VBAT (tên chân của module) | +3V3 | nội bộ module nối 3V3 mặc định; nối thêm ở ngoài; không liên quan tới net VBAT của cell |
-| 8 | EN | EN | R22 10 kΩ từ TPS3839 (nRST), C25 1 µF, nút RST (SW2), test pad TP6 |
-| 1, 2, 11, 14, 36–53 | GND | GND | 3 × 3 ô pad 49 ở giữa có 4 via GND giữa các ô |
-| 4, 7, 17, 28, 29, 32–35 | NC | — | không nối |
-
-## Ghi chú
-
-- **GPIO8, GPIO9, GPIO25 là chân strap** (ESP32-H2 datasheet v1.3 mục 3). GPIO9 = nút USER/BOOT (10 kΩ kéo lên): giữ khi reset ⇒ download mode. GPIO8 kéo lên 10 kΩ (cần mức cao để download mode hoạt động). GPIO25 không có điện trở kéo nội và chỉ có tác dụng strap khi eFuse `EFUSE_STRAP_JTAG_SEL_ENABLE` được đốt (mặc định không) — để hở, firmware tắt bộ đệm vào.
-- Chân không dùng (GPIO0, 1, 2, 3, 4, 25): firmware cấu hình tắt input, bật pull-down (GPIO25 không có pull nội, chỉ tắt input). GPIO4 (ADC1_CH3) là chân đo cell thứ hai ở Rev A.
-- Rev A đổi ba chân so với bản trước để dải 2 mm cạnh trái module (yêu cầu vị trí anten của Espressif) chỉ còn 3V3 và EN: VBAT_MEAS_EN GPIO0 → GPIO12, VBAT1_SENSE GPIO1/ADC1_CH0 → GPIO5/ADC1_CH4, LED GPIO12 → GPIO22 (`docs/decisions.md` D13). Rev B giữ GPIO5/ADC1_CH4 cho cell duy nhất (net VBAT_SENSE).
-- I2C: SDA GPIO10, SCL GPIO11, 100 kHz, kéo lên 10 kΩ (R26/R27) đặt ở phía bo chính của cầu nối sang lưỡi cảm biến; SHT40 địa chỉ 0x44.
-- USB D−/D+ (GPIO26/27) nối thẳng tới J1 pin 4/3, không có điện trở nối tiếp (R28/R29 22 Ω đã bỏ ngày 2026-11-05, `docs/decisions.md` D14). UART0 TX/RX (GPIO24/23) tới J1 pin 1/2.
-
-## J1 (debug, không lắp, 1×6 pad 2.54 mm)
-
-| Chân | Tín hiệu |
-|---|---|
-| 1 | U0TXD (GPIO24) |
-| 2 | U0RXD (GPIO23) |
-| 3 | USB D+ (GPIO27) |
-| 4 | USB D− (GPIO26) |
-| 5 | BOOT = BTN_USER (GPIO9) |
-| 6 | GND |
-
-J1 không có chân nguồn: bo chạy bằng pin, hoặc nguồn bench vào TP1 (VBAT) sau khi tháo pin. Cắm USB vào J1 không cấp điện cho bo.
-
-## Biến thể chip rời (TH-SENSOR-H2C)
-
-Cùng `board_pins.h` (firmware dùng chung). Số chân là chân của chip ESP32-H2 vỏ QFN32 theo bảng chân trong ESP32-H2 Series Datasheet v1.3; kiểm bằng:
-
-```
-python3 tools/check_pinmap.py --variant chip
-```
-
-Kết quả lần chạy cuối: `pin map OK (chip): 13 defines, 6 unused GPIOs checked against the chip schematic` (**ĐÃ XÁC MINH** với netlist xuất từ schematic H2C).
-
-| Chip pin | GPIO | board_pins.h | Net |
-|---|---|---|---|
-| 3 | GPIO0 | `unused (input off, pull-down)` | - |
-| 4 | GPIO1 | `unused (input off, pull-down)` | - |
-| 5 | GPIO2 | `unused (input off, pull-down)` | - |
-| 6 | GPIO3 | `unused (input off, pull-down)` | - |
-| 7 | GPIO4 | `unused (input off, pull-down)` | - |
-| 8 | GPIO5 | `BOARD_GPIO_VBAT_SENSE` | VBAT_SENSE |
-| 10 | GPIO8 | `BOARD_GPIO_STRAP8` | STRAP_GPIO8 |
-| 11 | GPIO9 | `BOARD_GPIO_USER_BUTTON` | BTN_USER |
-| 12 | GPIO10 | `BOARD_GPIO_I2C_SDA` | I2C_SDA |
-| 13 | GPIO11 | `BOARD_GPIO_I2C_SCL` | I2C_SCL |
-| 14 | GPIO12 | `BOARD_GPIO_VBAT_MEAS_EN` | VBAT_MEAS_EN |
-| 15 | GPIO13 | `BOARD_GPIO_XTAL32K_P` | XTAL_32K_P |
-| 16 | GPIO14 | `BOARD_GPIO_XTAL32K_N` | XTAL_32K_N |
-| 21 | GPIO22 | `BOARD_GPIO_LED` | LED |
-| 22 | GPIO23 | `BOARD_GPIO_UART0_RX` | U0RXD |
-| 23 | GPIO24 | `BOARD_GPIO_UART0_TX` | U0TXD |
-| 24 | GPIO25 | `unused (input off, pull-down)` | - |
-| 25 | GPIO26 | `BOARD_GPIO_USB_DM` | USB_DM |
-| 26 | GPIO27 | `BOARD_GPIO_USB_DP` | USB_DP |
-
-Chân nguồn và chân khác của chip (không phải GPIO): 1, 2, 27, 30, 31 VDD3P3; 9 VDDPST1; 18 VBAT; 19 VDDA_PMU; 20 VDDPST2 (đều +3V3); 17 CHIP_EN (EN); 28 XTAL_N, 29 XTAL_P (qua L3 24 nH); 32 ANT (LNA_IN); 33 pad đáy = GND. J1 của H2C là 2 × 3 (không lắp) với cùng thứ tự chân 1 TX, 2 RX, 3 D+, 4 D−, 5 BOOT, 6 GND.
-
-## Biến thể WROOM-02C (TH-SENSOR-H2W)
-
-Cùng `board_pins.h` (firmware dùng chung). Số chân là chân của module ESP32-H2-WROOM-02C theo bảng 2 "Pin Definitions" của datasheet v1.2 (RXD0 = GPIO23, TXD0 = GPIO24, IO26/IO27 = USB D−/D+); kiểm bằng:
-
-```sh
-python3 tools/check_pinmap.py --variant wroom
-```
-
-Kết quả lần chạy cuối: `pin map OK (wroom): 13 defines, 6 unused GPIOs checked against the wroom schematic` (**ĐÃ XÁC MINH** với netlist xuất từ schematic H2W).
 
 | Module pin | GPIO | board_pins.h | Net |
 |---|---|---|---|
@@ -125,21 +29,41 @@ Kết quả lần chạy cuối: `pin map OK (wroom): 13 defines, 6 unused GPIOs
 | 20 | GPIO25 | `unused (input off, pull-down)` | - |
 | 21 | GPIO23 | `BOARD_GPIO_UART0_RX` | U0RXD |
 | 22 | GPIO24 | `BOARD_GPIO_UART0_TX` | U0TXD |
-| 23 | GPIO26 | `BOARD_GPIO_USB_DM` | USB_DM |
-| 24 | GPIO27 | `BOARD_GPIO_USB_DP` | USB_DP |
+| 23 | GPIO26 | `BOARD_GPIO_USB_DM` | - (open) |
+| 24 | GPIO27 | `BOARD_GPIO_USB_DP` | - (open) |
 | 25 | GPIO3 | `unused (input off, pull-down)` | - |
 | 26 | GPIO2 | `unused (input off, pull-down)` | - |
 | 27 | GPIO1 | `unused (input off, pull-down)` | - |
 | 28 | GPIO0 | `unused (input off, pull-down)` | - |
 
-Chân khác của module: 1 3V3 và 14 VBAT (đều +3V3; VBAT đã nối 3V3 trong module qua 0 Ω), 2 EN, 9, 13 và 29 (EPAD) GND, 16–19 NC. J1 của H2W là 6 pad dán (không lỗ) xếp 2 × 3 bước 2.54 mm, cùng thứ tự chân 1 TX, 2 RX, 3 D+, 4 D−, 5 BOOT, 6 GND. H2W không có nút RST (EN chỉ ra TP6).
+## Nguồn, EN và GND
 
-## Biến thể CR123A (TH-SENSOR-H2W-123)
+| Chân module | Tên | Net | Ghi chú |
+|---|---|---|---|
+| 1 | 3V3 | +3V3 | C24 100 nF sát chân |
+| 14 | VBAT (tên chân của module) | +3V3 | nối 3V3 bên trong module qua 0 Ω; nối thêm ở ngoài, C23 10 µF sát chân; không liên quan tới net VBAT của pin |
+| 2 | EN | EN | R22 10 kΩ từ TPS3839 (nRST), C25 1 µF, test pad TP4 (không có nút RST) |
+| 9, 13, 29 (EPAD) | GND | GND | EPAD hàn qua lỗ 0.8 mm từ mặt sau (`docs/hardware.md` mục 3) |
+| 16–19 | NC | — | không nối |
 
-Cùng module và cùng bảng chân như H2W ở trên; chỉ khác phần nguồn trước `VBAT` (hai lỗ hàn dây pin BT1 → F1 → VBAT; net mới `VCELL` giữa lỗ + và F1, không tới chân nào của module). J1 (cùng thứ tự chân) và các test pad là pad trần ở mặt sau. Kiểm bằng:
+## Ghi chú
 
-```sh
-python3 tools/check_pinmap.py --variant wroom123
-```
+- **GPIO8, GPIO9, GPIO25 là chân strap** (ESP32-H2 datasheet mục "Boot Configurations"). GPIO9 = nút USER/BOOT (R23 10 kΩ kéo lên): thấp khi reset (với GPIO8 cao) ⇒ chế độ download (Joint Download Boot: USB-Serial/JTAG và UART0). GPIO8 kéo lên bằng R24 10 kΩ. GPIO25 không có điện trở kéo nội và chỉ có tác dụng strap khi eFuse `EFUSE_STRAP_JTAG_SEL_ENABLE` được đốt (mặc định không) — để hở, firmware tắt bộ đệm vào.
+- Chân không dùng (GPIO0, 1, 2, 3, 4, 25): firmware cấu hình tắt input, bật pull-down (GPIO25 không có pull nội, chỉ tắt input).
+- I2C: SDA GPIO10, SCL GPIO11, 100 kHz, kéo lên 10 kΩ (R26/R27) ngay sau cầu nối sang lưỡi cảm biến; SHT40 địa chỉ 0x44.
+- GPIO9 là chân LP IO của ESP32-H2 (GPIO7…14), nên đánh thức được chip cả từ light sleep (khi đã tắt nguồn ngoại vi) lẫn deep sleep (ext1).
+- USB D−/D+ (GPIO26/27): **để hở trên Rev C** (người dùng không cần pad USB; Rev A/B đưa ra J1). `board_pins.h` vẫn ghi hai chân này vì firmware dùng chung; bản `battery` vẫn để console mặc định ở USB-Serial/JTAG, nên trên Rev C cần bản `uartlog` để có log. UART0 TX/RX (GPIO24/23) tới J1 chân 1/2; TXD0 đã có 499 Ω nối tiếp trong module.
 
-Kết quả lần chạy cuối: `pin map OK (wroom123): 13 defines, 6 unused GPIOs checked against the wroom123 schematic` (**ĐÃ XÁC MINH** với netlist xuất từ schematic H2W-123). Cầu đo pin vẫn đo net `VBAT` (sau F1 và trước Q1), nên số đo thấp hơn điện áp cực pin một khoảng I × R của F1 (cỡ 10 mV hoặc ít hơn ở dòng lúc đo, ƯỚC TÍNH).
+## J1 (debug/nạp, không lắp; 1 × 5 pad trần ở mặt sau, bước 2.54 mm)
+
+| Chân | Tín hiệu |
+|---|---|
+| 1 (pad vuông) | TX = U0TXD (GPIO24) |
+| 2 | RX = U0RXD (GPIO23) |
+| 3 | GND |
+| 4 | 3V3 = rail +3V3 (sau R21) |
+| 5 | BOOT = BTN_USER (GPIO9) |
+
+Rev C: một cột sau module, nhìn từ mặt trước từ mép trên xuống TX, RX, GND, 3V3, BOOT (thứ tự người dùng yêu cầu "boot 3.3v gnd rx tx", đọc từ dưới lên); tên in cạnh từng pad ở mặt sau. (Rev B: 2 × 3 pad TX RX D+ D− BOOT GND; Rev A: ba hàng.)
+
+**Pad 3V3** nối thẳng rail +3V3: mạch USB-TTL 3.3 V cấp nguồn cho bo qua đây **chỉ khi đã tháo pin**. Khi đó rail đẩy ngược qua R21 vào đầu ra của TPS63900 đang tắt (ƯỚC TÍNH không hại, CHƯA KIỂM THỬ: `docs/hardware.md` K-10). Khi bo chạy bằng pin, chỉ nối TX, RX, GND (và BOOT nếu cần), để hở 3V3.

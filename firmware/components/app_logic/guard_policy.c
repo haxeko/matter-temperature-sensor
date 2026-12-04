@@ -28,7 +28,7 @@ gp_decision_t gp_decide(gp_state_t *st, const gp_config_t *cfg, gp_reset_t reset
         d.sleep_s = backoff_for_attempt(cfg->backoff_min_s, cfg->backoff_max_s, st->unstable_boots);
         return d;
     }
-    if (st->unstable_boots >= free_boots && reset != GP_RESET_SLEEP_WAKE) {
+    if (cfg->loop_check && st->unstable_boots >= free_boots && reset != GP_RESET_SLEEP_WAKE) {
         d.action = GP_SLEEP_UNSTABLE;
         d.sleep_s = backoff_for_attempt(cfg->backoff_min_s, cfg->backoff_max_s,
                                         (uint32_t)st->unstable_boots - free_boots + 1u);
@@ -39,6 +39,18 @@ gp_decision_t gp_decide(gp_state_t *st, const gp_config_t *cfg, gp_reset_t reset
         st->last_best_mv = best_mv;
     }
     return d;
+}
+
+uint32_t gp_radio_delay_ms(uint32_t base_ms, uint32_t max_ms, uint8_t unstable_boots)
+{
+    if (base_ms == 0) {
+        return 0;
+    }
+    uint64_t d = base_ms;
+    for (uint8_t i = 1; i < unstable_boots && d < max_ms; i++) {
+        d *= 3u;
+    }
+    return d > max_ms ? max_ms : (uint32_t)d;
 }
 
 bool gp_mark_stable(gp_state_t *st)

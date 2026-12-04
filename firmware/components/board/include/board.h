@@ -36,6 +36,12 @@ bool board_led_get_enabled(void);
  * Light sleep is blocked only while a pattern is running. */
 void board_led_show(board_led_pattern_t pattern);
 
+/* Background slow blink while a commissioning window is open (firmware 0.6.7):
+ * 150 ms on every 2 s until switched off; shown even with LED feedback
+ * disabled. Other patterns interrupt it and it resumes afterwards. The chip
+ * may light-sleep between blinks. */
+void board_led_set_window_blink(bool on);
+
 /* Blink the LED from the calling task and return when done. For the moment just
  * before deep sleep, when no pattern task can finish its work. Shown even when
  * LED feedback is disabled (it explains why the device goes dark). */

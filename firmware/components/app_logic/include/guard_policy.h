@@ -1,7 +1,7 @@
 /*
  * Boot guard decision logic (pure C, unit tested on the host).
  *
- * Why it exists: near end of life the coin cell can power the idle chip but
+ * Why it exists: near end of life a weak cell can power the idle chip but
  * collapse during radio bursts. The 3V3 supervisor (TPS3839) then pulls EN low,
  * which is a full power-on reset: RTC memory is lost and the reset reason reads
  * "power-on". Without persistent state the device would boot, attach, brown
@@ -20,8 +20,8 @@
  *      alone is what a worn cell shows after resting, and a high reading alone
  *      is what a new but cold cell shows on every boot of a brown-out loop.
  *   3. Cell below boot_min_mv: count an attempt and sleep (backoff).
- *   4. free_boots or more attempts did not reach "stable" and this is not the
- *      wake from a guard sleep: sleep (backoff). The first free_boots - 1
+ *   4. Only with loop_check: free_boots or more attempts did not reach
+ *      "stable" and this is not the wake from a guard sleep: sleep (backoff). The first free_boots - 1
  *      early resets run normally: re-seating the cell, a reset button or a
  *      programmer reset look exactly like a supervisor reset.
  *   5. Otherwise run, counting this boot as an attempt until marked stable.
@@ -53,6 +53,7 @@ typedef struct {
     uint16_t boot_min_mv;
     uint16_t fresh_mv;     /* readings at or above this are in the new-cell range */
     uint16_t recovery_mv;  /* ... and must exceed the last attempt by this much */
+    bool loop_check;       /* rule 4 on; off: early resets are only counted */
     uint8_t free_boots;    /* attempts allowed before rule 4 backs off (>= 1) */
     uint32_t backoff_min_s;
     uint32_t backoff_max_s;
@@ -76,6 +77,14 @@ gp_decision_t gp_decide(gp_state_t *st, const gp_config_t *cfg, gp_reset_t reset
 
 /* Call once the device has run for the stable period. Returns true if *st changed. */
 bool gp_mark_stable(gp_state_t *st);
+
+/* Delay before the radio (Matter/Thread) is started at boot (firmware 0.6.4).
+ * unstable_boots is the count after gp_decide() for this boot (1 = the last run
+ * reached "stable"). Each further early reset multiplies the wait by 3, up to
+ * max_ms: a cold start on the cell that cannot carry the first Thread attach
+ * (seen on the first H2W-123 board) gets more time to settle every round
+ * instead of looping at full speed. base_ms = 0 disables the delay. */
+uint32_t gp_radio_delay_ms(uint32_t base_ms, uint32_t max_ms, uint8_t unstable_boots);
 
 #ifdef __cplusplus
 }

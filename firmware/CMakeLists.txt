@@ -1,10 +1,15 @@
-# ESP-IDF project: Matter-over-Thread temperature/humidity sensor (ESP32-H2, 1x CR2450).
+# ESP-IDF project: Matter-over-Thread temperature/humidity sensor (ESP32-H2-WROOM-02C, 1x CR123A).
 # ESP-Matter is consumed as a managed component (see main/idf_component.yml), so no
 # ESP_MATTER_PATH checkout is needed to build.
 cmake_minimum_required(VERSION 3.16)
 
-set(PROJECT_VER "0.1.0")
-set(PROJECT_VER_NUMBER 1)
+# Firmware version: the only place to change it (see CHANGELOG.md). Bump it for
+# every build that leaves the developer's machine. PROJECT_VER is the Matter
+# Basic Information SoftwareVersionString (Apple Home: "Firmware") and the
+# esp_app_desc version printed by `status`; PROJECT_VER_NUMBER is the Matter
+# SoftwareVersion and must always increase: major * 10000 + minor * 100 + patch.
+set(PROJECT_VER "0.6.9")
+set(PROJECT_VER_NUMBER 609)
 
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 

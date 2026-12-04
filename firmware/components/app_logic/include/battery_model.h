@@ -1,5 +1,5 @@
 /*
- * Battery state estimation for one Li-MnO2 cell (CR2450 or CR123A) behind one
+ * Battery state estimation for one CR123A (Li-MnO2, IEC CR17345) behind one
  * TPS63900 (pure C).
  *
  * What is measured: the cell's terminal voltage (VBAT) through a switched
@@ -9,19 +9,14 @@
  * The estimate below is therefore an indication, not a fuel gauge, and its
  * thresholds are bring-up tunables (Kconfig).
  *
- * Li-MnO2 coin cells have a flat voltage curve; end of life under radio
- * bursts is set by internal resistance (TI SWRA349), which a voltage reading
- * does not see. The power model (docs/power_budget.md) predicts that reports
- * start to fail while a large part of the capacity is still left, so the
- * Warning/Critical thresholds are deliberately high.
+ * The CR123A carries the radio bursts down to nearly empty (power model,
+ * hardware/analysis/results/cr123a_summary.md), but its voltage is very flat:
+ * about 2.92 V from a few percent used to more than half used (Panasonic,
+ * 20 mA, 20 degC). The table therefore reads 100 % on the whole plateau and
+ * counts down only below the 2900 mV knee (battery_model.c, firmware 0.6.0);
+ * battery_pct.h keeps the published value from jumping.
  *
- * A CR123A does not have that problem (its internal resistance is some twenty
- * times lower), but its voltage is even flatter: about 2.92 V from a few
- * percent used to more than half used (Panasonic, 20 mA, 20 degC). Its
- * percentage is therefore coarse in the upper half and only becomes meaningful
- * in the last third.
- *
- * The logic keeps per-position arrays (BAT_CELL_COUNT; Rev A had two cells).
+ * The logic keeps per-position arrays (BAT_CELL_COUNT; an early design had two cells).
  * With one cell the pack is that cell.
  */
 #pragma once
@@ -42,12 +37,6 @@ typedef enum {
     BAT_LEVEL_CRITICAL = 2,
 } bat_level_t;
 
-/* Cell families with their own voltage-to-charge table. */
-typedef enum {
-    BAT_CELL_CR2450 = 0,       /* coin cell (also the default of BAT_POLICY_INIT) */
-    BAT_CELL_CR123A = 1,       /* spiral cell, IEC CR17345 */
-} bat_cell_type_t;
-
 typedef struct {
     uint16_t present_mv;       /* a cell is present above this voltage */
     uint8_t warn_enter_half;   /* pack charge (half-percent) below which -> WARNING */
@@ -56,22 +45,15 @@ typedef struct {
     uint8_t crit_exit_half;    /* CRITICAL -> WARNING at/above this */
     uint16_t crit_cell_mv;     /* best cell below this -> CRITICAL regardless of charge */
     uint16_t crit_cell_exit_mv;
-    bat_cell_type_t cell;      /* selects the voltage-to-charge table */
 } bat_policy_t;
 
-/* warn/crit in percent; exit thresholds add 5 % / 50 mV of hysteresis. */
+/* warn/crit in percent; exit thresholds add 5 % / 50 mV of hysteresis. The
+ * absolute Critical voltage, 2.5 V, is about 5 % left on the 20 mA curve
+ * (14 % on the rescaled 0.6.0 table). */
 #define BAT_POLICY_INIT(present, warn_pct, crit_pct)                                         \
     { .present_mv = (present), .warn_enter_half = (uint8_t)((warn_pct) * 2),               \
       .warn_exit_half = (uint8_t)((warn_pct) * 2 + 10), .crit_enter_half = (uint8_t)((crit_pct) * 2), \
-      .crit_exit_half = (uint8_t)((crit_pct) * 2 + 10), .crit_cell_mv = 2600, .crit_cell_exit_mv = 2650 }
-
-/* Same for a CR123A: its table, and a lower absolute Critical voltage (2.5 V is
- * about 5 % left on the 20 mA curve). */
-#define BAT_POLICY_INIT_CR123A(present, warn_pct, crit_pct)                                  \
-    { .present_mv = (present), .warn_enter_half = (uint8_t)((warn_pct) * 2),               \
-      .warn_exit_half = (uint8_t)((warn_pct) * 2 + 10), .crit_enter_half = (uint8_t)((crit_pct) * 2), \
-      .crit_exit_half = (uint8_t)((crit_pct) * 2 + 10), .crit_cell_mv = 2500, .crit_cell_exit_mv = 2550, \
-      .cell = BAT_CELL_CR123A }
+      .crit_exit_half = (uint8_t)((crit_pct) * 2 + 10), .crit_cell_mv = 2500, .crit_cell_exit_mv = 2550 }
 
 typedef struct {
     uint16_t cell_mv[BAT_CELL_COUNT];
@@ -87,21 +69,11 @@ typedef struct {
     bat_level_t level;
 } bat_state_t;
 
-/* Piece-wise voltage table of the given cell type, result in Matter
- * half-percent units (0..200). */
-uint8_t bat_half_percent(bat_cell_type_t cell, uint32_t cell_mv);
+/* Piece-wise CR123A voltage table, result in Matter half-percent units (0..200). */
+uint8_t bat_half_percent(uint32_t cell_mv);
 
-/* The CR2450 table (same as bat_half_percent(BAT_CELL_CR2450, ...)). */
-uint8_t bat_half_percent_from_cell_mv(uint32_t cell_mv);
-
-/* Hysteresis on downward/upward percentage changes (jitter suppression). */
-uint8_t bat_filter_half_percent(bool have_last, uint8_t last, uint8_t fresh);
-
-/* Per-cell presence and percentage, pack aggregate (CR2450 table). */
-void bat_pack_from_cells(bat_pack_t *out, const uint32_t cell_mv[BAT_CELL_COUNT], uint16_t present_mv);
-
-/* Same with the present threshold and the cell type taken from the policy. */
-void bat_pack_from_cells_for(bat_pack_t *out, const uint32_t cell_mv[BAT_CELL_COUNT], const bat_policy_t *pol);
+/* Per-cell presence and percentage, pack aggregate. */
+void bat_pack_from_cells(bat_pack_t *out, const uint32_t cell_mv[BAT_CELL_COUNT], const bat_policy_t *pol);
 
 /* Charge level of the pack with hysteresis; the first call classifies directly.
  * No cell present is CRITICAL; with BAT_CELL_COUNT > 1 a missing cell is at least

@@ -1,0 +1,17 @@
+# Diagnostic overlay "uartlog" (firmware 0.6.3): read the full log with a
+# 3.3 V USB-TTL adapter on J1 pin 1 (U0TXD) + GND, 115200 8N1.
+# Use on top of the battery profile so the device behaves as in the field
+# (power guard on, automatic light sleep):
+#   SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.battery;sdkconfig.defaults.uartlog"
+# - console, ROM/bootloader/app logs on UART0 (GPIO24 TX / GPIO23 RX)
+# - INFO logs from the application, Matter, OpenThread (NOTE), bootloader
+# - one LED blink at every boot (a reset loop becomes visible)
+# Logs keep the chip awake a little longer than the field build: current
+# numbers taken with this build are not representative.
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=115200
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+CONFIG_BOOTLOADER_LOG_LEVEL_INFO=y
+CONFIG_OPENTHREAD_LOG_LEVEL_NOTE=y
+CONFIG_APP_BOOT_BLINK=y
