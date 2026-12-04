@@ -625,9 +625,12 @@ def power_block(yc):
             "CR2450 -> P-MOSFET -> TPS63900 (3.3 V) -> VOUT")
     c_in = ["C1", "C2"] if D.CR123 else ["C1", "C2", "C3", "C5"]     # Rev B CR123A board: C3 dropped
     rcfg = ["R3", "R4"] if D.CR123 else ["R2", "R3", "R4"]     # Rev C CR123A board: CFG1 straight to GND
-    tp1_x = 35.56 if D.CR123 else 30.48       # the VBAT node: after the fuse on the CR123A board
+    tp1_x = 52.07 if D.CR123 else 30.48       # the VBAT node: after the fuse and R1 on the CR123A board
+    tp5_x = 35.56                             # CR123A board: the fuse side of R1 (IBAT)
     S.place("BT1", 22.86, yc + 5.08, 0, ref_off=(3.81, -1.27), val_off=(3.81, 1.27))
-    if not D.CR123:                           # Rev C CR123A board: no cell link R1
+    if D.CR123:                               # Rev C CR123A board: cell link R1 after the fuse
+        S.place("R1", 43.18, yc, 90, ref_off=(-1.27, -2.54), val_off=(-1.27, 3.81))
+    else:
         S.place("R1", 40.64, yc, 90, ref_off=(-1.27, -2.54), val_off=(-1.27, 3.81))
     S.place("Q1", 63.5, yc + 2.54, 90, ref_off=(3.81, 2.54), val_off=(3.81, 5.08))
     for i, c in enumerate(c_in):
@@ -637,17 +640,21 @@ def power_block(yc):
     S.place("C4", 165.1 + dx, yc + 3.81, 0, ref_off=(1.27, -1.27), val_off=(1.27, 1.27))
     for i, rr in enumerate(rcfg):
         S.place(rr, 162.56 + dx + i * 10.16, yc + 26.67, 0, ref_off=(1.27, -1.27), val_off=(1.27, 1.27))
-    for tp, x in (("TP1", tp1_x), ("TP2", 116.84 + dx)):
+    for tp, x in (("TP1", tp1_x), ("TP2", 116.84 + dx)) + ((("TP5", tp5_x),) if D.CR123 else ()):
         S.place(tp, x, yc - 5.08, 0, ref_off=(1.27, -3.81), val_off=(1.27, -6.35))
     # main chain along y = yc, split at every connection point
     if D.CR123:
         S.place("F1", 29.21, yc, 90, ref_off=(-1.27, 2.54), val_off=(-1.27, 5.08))
         S.wire(S.pin("BT1", "1"), S.pin("F1", "1"))
         S.label("VCELL", (24.13, yc), 0)
-        S.wire(S.pin("F1", "2"), (tp1_x, yc), S.pin("Q1", "3"))
+        S.wire(S.pin("F1", "2"), (tp5_x, yc), S.pin("R1", "1"))
+        S.wire(S.pin("TP5", "1"), (tp5_x, yc))
+        S.junction((tp5_x, yc))
+        S.label("VCELL_F", (38.1, yc), 0)
+        S.wire(S.pin("R1", "2"), (tp1_x, yc), S.pin("Q1", "3"))
         S.wire(S.pin("TP1", "1"), (tp1_x, yc))
         S.junction((tp1_x, yc))
-        S.label("VBAT", (40.64, yc), 0)
+        S.label("VBAT", (49.53, yc), 0)
     else:
         S.wire(S.pin("BT1", "1"), (30.48, yc), S.pin("R1", "1"))
         S.wire(S.pin("TP1", "1"), (30.48, yc))
@@ -694,7 +701,7 @@ def power_block(yc):
            "(table 7-2; 13.3k = 50 mA option). TI SLVSET3D, +-1 %% resistors. %s"
            % ("0 Ohm = CFG1 to GND" if D.CR123 else "0R",
               "BT1: CR123A beside the board in the enclosure's contacts, wired to two pads.\n"
-              "F1: resettable fuse; no 470 uF buffer. Cell current: ammeter in one cell wire (no R1 link)."
+              "F1: resettable fuse; no 470 uF buffer. Cell current: remove R1, ammeter TP5 (IBAT) - TP1 (VBAT)."
               if D.CR123 else "C5: 470 uF electrolytic buffer."),
            (x0 + 1.27, yc + 41.91), size=1.27)
 
@@ -1068,7 +1075,7 @@ def sense_block():
     S.place("R35", 121.92, 137.16, 0, ref_off=(1.27, -1.27), val_off=(1.27, 1.27))
     S.stubs("R35")
     S.text("Switch open: no divider current. GPIO12 high for ~30 ms every 6 h: 470k/470k -> ~3.2 uA while on.\n" +
-           ("The divider top is at VBAT (after the fuse), so a missing cell reads ~0 V." if D.CR123 else
+           ("The divider top is at VBAT (after the fuse and R1), so a missing cell reads ~0 V." if D.CR123 else
             "The divider top is at the holder terminal (before the 0R link), so a missing cell reads ~0 V."),
            (x1 + 1.27, 148.59))
 
@@ -1089,7 +1096,7 @@ def misc_block():
             if D.CR123 else
             "CR2450 ONLY - NOT RECHARGEABLE. No other supply can reach the rail: the cell is the only energy source.\n") +
            "Power-path decision and its limits: docs/decisions.md, docs/power_budget.md (ESTIMATE until measured).\n" +
-           ("Current measurement: ammeter in one cell wire (cell), or remove R21 (load) and insert the ammeter.\n"
+           ("Current measurement: remove R1 (cell: ammeter TP5 IBAT - TP1 VBAT) or R21 (load) and insert the ammeter.\n"
             if D.CR123 else "Current measurement: remove R1 (cell) or R21 (load) and insert the ammeter.\n") +
            "U3 TPS3839K33: 2.93 V typ (2.857-2.974 V), push-pull ~RESET, 200 ms delay; R22 keeps it from fighting %s."
            % ("a short of TP4 (EN) to GND" if D.CR123 else "SW2 / TP6 (EN)"),

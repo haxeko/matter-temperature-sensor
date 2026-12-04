@@ -7,7 +7,7 @@ Firmware và phần cứng cho một nhiệt ẩm kế không màn hình:
 - nguồn **1 × CR123A** (1550 mAh) nằm **bên phải bo**, giữ bằng tiếp điểm của vỏ, xa ăng-ten và cảm biến, nối bằng hai dây; bo + pin vuông **42 × 42 mm**: cầu chì tự phục hồi, P-MOSFET chống ngược cực, buck-boost TPS63900 ra 3.3 V;
 - một nút USER/BOOT bấm cạnh, một LED; nạp/debug và test pad là pad trần ở mặt sau.
 
-Bo **Rev C 24.5 × 42.0 mm** tính cả ăng-ten (ăng-ten nằm trên hốc ở góc trên trái, phần bo dưới nó là FR-4 trần), **2 lớp**, KiCad 9, sinh hoàn toàn bằng script trong `hardware/scripts/`. Firmware dùng ESP-IDF thuần (ESP-Matter chính thức, FreeRTOS, `i2c_master`, ADC có hiệu chuẩn, NVS, power management). Mô tả phần cứng đầy đủ: `docs/hardware.md`. Rev C (2026-12-03) thay Rev B: bo + pin thành hình vuông 42 × 42 mm, J1 một hàng BOOT/3V3/GND/RX/TX (không còn pad USB), bỏ R1 và R2; chưa đặt làm (`docs/decisions.md` D37). Rev B (commit `efb9e81`) đã thay Rev A: hai tụ 47 µF 0805, module xoay 90°, pin bên phải. Rev A (bo đang chạy của người dùng) còn trong lịch sử git, commit `eeb2ddb` (`docs/decisions.md` D36).
+Bo **Rev C 25.5 × 42.0 mm** tính cả ăng-ten và lưỡi cảm biến (ăng-ten nhô ra khỏi mép trái của bo, bên dưới nó không có bo), **2 lớp**, KiCad 9, sinh hoàn toàn bằng script trong `hardware/scripts/`. Firmware dùng ESP-IDF thuần (ESP-Matter chính thức, FreeRTOS, `i2c_master`, ADC có hiệu chuẩn, NVS, power management). Mô tả phần cứng đầy đủ: `docs/hardware.md`. Rev C (2026-12-03, sửa 2026-12-04) thay Rev B: bo + pin thành hình vuông 42 × 42 mm, J1 một hàng BOOT/3V3/GND/RX/TX (không còn pad USB), bỏ R2, link đo dòng pin R1 nằm sau cầu chì với pad đo IBAT; chưa đặt làm (`docs/decisions.md` D37, D38). Rev B (commit `efb9e81`) đã thay Rev A: hai tụ 47 µF 0805, module xoay 90°, pin bên phải. Rev A (bo đang chạy của người dùng) còn trong lịch sử git, commit `eeb2ddb` (`docs/decisions.md` D36).
 
 Repo từng có thêm ba bo khác (TH-SENSOR-H2 Rev B với ESP32-H2-MINI-1 và pin CR2450, bo chip rời H2C, bo WROOM-02C chạy CR2450); chúng đã bị bỏ ngày 2026-11-30 theo yêu cầu, chỉ còn trong lịch sử git (`docs/decisions.md` D28).
 
@@ -25,7 +25,7 @@ Nhãn dùng trong toàn bộ repo: **ĐÃ XÁC MINH** (kiểm bằng công cụ 
 | Gerber, drill, BOM, CPL (định dạng JLC) | ĐÃ XÁC MINH là sinh được từ board (Rev C) | `hardware/wroom123/production/` |
 | Bo Rev C | **chưa đặt làm, chưa lắp** | `docs/decisions.md` D37 |
 | Khả năng cấp xung của pin, tuổi thọ 2.3–2.6 năm | ƯỚC TÍNH (mô hình khớp theo đồ thị datasheet) | `docs/power_budget.md`, `hardware/analysis/results/cr123a_summary.md` |
-| Dòng ngủ, dòng trung bình, tầm phủ (Rev C: pin cách vùng ăng-ten 19 mm, FR-4 trần cạnh ăng-ten), độ chính xác cảm biến trên bo | **CHƯA KIỂM THỬ** | `docs/test_plan.md`, `docs/hardware.md` mục 9 |
+| Dòng ngủ, dòng trung bình, tầm phủ (Rev C: pin cách vùng ăng-ten 19 mm, không có bo dưới ăng-ten), độ chính xác cảm biến trên bo | **CHƯA KIỂM THỬ** | `docs/test_plan.md`, `docs/hardware.md` mục 9 |
 | OTA | Matter OTA Requestor bật từ firmware 0.6.8; file `.ota` tạo bằng `tools/make_ota.sh`. **CHƯA KIỂM THỬ** với OTA provider. Apple Home không cập nhật thiết bị VID thử nghiệm | `firmware/CHANGELOG.md` |
 | Chứng nhận (Matter, FCC/CE, an toàn pin) | **không tuyên bố** | |
 
@@ -40,9 +40,9 @@ Nhãn dùng trong toàn bộ repo: **ĐÃ XÁC MINH** (kiểm bằng công cụ 
 ## Sơ đồ khối
 
 ```
-CR123A ─ dây ─ BT1 (+) ─ F1 0.5 A ─ VBAT ─ Q1 AO3401A ─ VIN ─ U1 TPS63900 (3.3 V) ─ VOUT ─ R21 0R ─ +3V3
-(ngoài bo)                                  (chống ngược)  │                        │      (đo dòng tải)
-                                                 10 µF + 47 µF               22 µF + 47 µF
+CR123A ─ dây ─ BT1 (+) ─ F1 0.5 A ─ IBAT ─ R1 0R ─ VBAT ─ Q1 AO3401A ─ VIN ─ U1 TPS63900 (3.3 V) ─ VOUT ─ R21 0R ─ +3V3
+(ngoài bo)                             (đo dòng pin)     (chống ngược)  │                        │      (đo dòng tải)
+                                                                 10 µF + 47 µF               22 µF + 47 µF
 
 +3V3 ─┬─ U4 ESP32-H2-WROOM-02C-H4S ── I2C (GPIO10/11) ── U5 SHT40 (trên lưỡi tách nhiệt)
       ├─ U3 TPS3839K33 (2.93 V) ─ R22 ─ EN ── TP4

@@ -52,7 +52,7 @@ else:
     PROJECT = "th_sensor_h2w123"
     TITLE = "TH-SENSOR-H2W-123 thermo-hygrometer (ESP32-H2-WROOM-02C module, CR123A cell)"
     REV = "C"
-    DATE = "2026-12-03"
+    DATE = "2026-12-04"
     HW_DIR = _os.path.join(_HW, "wroom123")         # hardware/wroom123/kicad, hardware/wroom123/production, ...
     BOARD_NAME = "TH-SENSOR-H2W-123"
 
@@ -189,18 +189,22 @@ if CR123:
          {"1": "VCELL", "2": "GND"}, in_bom=False,
          desc="Off-board CR123A: two plated 1.0 mm holes at 2.54 mm for the wires from the cell holder "
               "(pad 1 = +, square); not a part, nothing to place")
-    part("F1", "Device:Polyfuse", "0.5A", "Fuse:Fuse_1206_3216Metric", {"1": "VCELL", "2": "VBAT"}, src="PTC_0A5",
+    part("F1", "Device:Polyfuse", "0.5A", "Fuse:Fuse_1206_3216Metric", {"1": "VCELL", "2": "VCELL_F"}, src="PTC_0A5",
          spec="PTC 6V hold 0.5A trip 1A 1206",
          desc="Resettable fuse at the cell wires: limits the current into a fault")
 else:
     part("BT1", "Device:Battery_Cell", "CR2450 holder", "th_sensor:BatteryHolder_MYOUNG_BS-24-B4AA016_1x2450",
          {"1": "VBAT", "2": "GND"}, src="BS24SMT",
          desc="CR2450 SMT holder, gold-plated contacts, LCP housing (pad 1 = +)")
-if not CR123:
+if CR123:
+    # Rev C (user, 2026-12-04): the cell-current link is back, right after the fuse, so that the whole cell current
+    # (converter and sense divider) passes it and the ammeter leads stay behind the fuse. Remove R1 and put the
+    # ammeter between test pads IBAT (TP5, fuse side) and VBAT (TP1).
+    part("R1", "Device:R", "0R", FP_R0805, {"1": "VCELL_F", "2": "VBAT"}, src="0R_0805",
+         desc="Cell current-measurement link (remove, ammeter between TP5 IBAT and TP1 VBAT)")
+else:
     part("R1", "Device:R", "0R", FP_R0805, {"1": "VBAT", "2": "VBAT_L"}, src="0R_0805",
          desc="Cell current-measurement link (remove, insert ammeter)")
-# Rev C (CR123A board, user 2026-12-03): no R1. The cell is off the board, so its current is measured with the
-# ammeter in one of the cell wires; the FET drain sits on VBAT directly.
 part("Q1", "th_sensor:AO3401A", "AO3401A", FP_SOT23, {"1": "GND", "2": "VIN", "3": "VBAT" if CR123 else "VBAT_L"},
      src="AO3401A",
      desc="Reverse-polarity P-MOSFET (body diode forward, Vgs = -Vcell)")
@@ -430,6 +434,9 @@ TEST_PADS = ["VBAT", "VIN", "VOUT", "EN"] if CR123 else ["VBAT", "VIN", "VOUT", 
 for i, net in enumerate(TEST_PADS, 1):
     part(f"TP{i}", "Connector:TestPoint", net.replace("+", ""), "TestPoint:TestPoint_Pad_D1.5mm", {"1": net},
          in_bom=False, desc="Test pad")
+if CR123:   # the fuse side of the cell-current link R1, labelled for its use
+    part("TP5", "Connector:TestPoint", "IBAT", "TestPoint:TestPoint_Pad_D1.5mm", {"1": "VCELL_F"},
+         in_bom=False, desc="Test pad: cell side of R1 (ammeter to TP1 with R1 removed)")
 part("FID1", "Mechanical:Fiducial", "FID", "Fiducial:Fiducial_1mm_Mask2mm", {}, in_bom=False)
 part("FID2", "Mechanical:Fiducial", "FID", "Fiducial:Fiducial_1mm_Mask2mm", {}, in_bom=False)
 

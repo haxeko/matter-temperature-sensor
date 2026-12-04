@@ -235,10 +235,10 @@ def blockers(rows, snap):
                         "the left edge (routed, not V-cut).",
                "wroom123": "- PCB options: 2 layers, 1.6 mm FR-4, 1 oz, standard process (0.3 mm via holes; no "
                            "impedance control needed: no RF line on this board), tented vias (set in the board "
-                           "file), lead-free HASL or ENIG. The outline has a 6 x 20.5 mm notch for the module "
-                           "antenna (routed, 1 mm inner radius); the board below it is bare FR-4 on purpose (no "
-                           "copper, no parts). The SHT40 tongue is cut free by a 1 mm L-shaped slot from the left "
-                           "edge (routed, not V-cut)."}[D.VARIANT],
+                           "file), lead-free HASL or ENIG. The left 6 mm of the outline are open from the top "
+                           "edge down to the SHT40 tongue (no board under or below the module antenna; routed). "
+                           "The SHT40 tongue is cut free by a 1 mm slot along its right side (routed, not "
+                           "V-cut)."}[D.VARIANT],
               *(["- U4 (QFN32, 0.4 mm pitch) has 9 GND vias in its exposed pad (HDG minimum): ask for via "
                  "filling/plugging or accept some solder wicking.",
                  "- RF parts C51/L4/C52/R41 are 0201 and only start values; L5 is not fitted. The PCB antenna "
@@ -254,8 +254,10 @@ def blockers(rows, snap):
                  "silkscreen)."] if D.VARIANT == "wroom" else []),
               *(["- U4 (ESP32-H2-WROOM-02C-H4S) is NOT in this BOM/CPL: the user buys it and solders it by hand "
                  "(castellated pads with an iron; the thermal pad from the back through the 0.8 mm hole, "
-                 "docs/hardware.md). It is turned 90 degrees: its PCB antenna lies in the notch of the top-left "
-                 "corner, over no board.",
+                 "docs/hardware.md). It is turned 90 degrees: its PCB antenna overhangs the left edge of the "
+                 "board proper, over no board.",
+                 "- R1 (0 Ohm 0805) is the cell-current link: fit it (the board does not run without it); it is "
+                 "removed by hand only to measure the cell current (ammeter between TP5 IBAT and TP1 VBAT).",
                  "- One-sided assembly: every part is on the top side; the back carries only bare pads (J1, "
                  "TP1..TP%d) and the two wire holes." % n_tp,
                  "- Firmware for this board: `firmware/` builds for it by default (0.5.0 and later; README)."]
