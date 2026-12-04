@@ -4,7 +4,7 @@
 
 Dụng cụ cần: nguồn bench có giới hạn dòng, đồng hồ vạn năng, máy đo dòng có dải µA và lấy mẫu nhanh (ví dụ Nordic PPK2, Joulescope hoặc tương đương), oscilloscope, vài CR123A mới cùng lô và vài pin đã xả có kiểm soát (tải 20 mA) tới ~50 % và ~80 % dung lượng, tủ lạnh/tủ nhiệt (0 °C và −10 °C), cảm biến tham chiếu nhiệt ẩm, một Thread Border Router + Matter controller (xem `docs/commissioning.md`).
 
-Điểm đo (pad trần ở mặt sau, silkscreen ghi tên net, không ghi số TP): TP1 VBAT, TP2 VIN, TP3 VOUT, TP4 EN; J1 (một hàng): chân 1 TX, 2 RX, 3 GND, 4 3V3 (rail +3V3), 5 BOOT. Đo dòng: dòng pin bằng ampe kế nối vào dây + của pin (Rev C không còn R1), dòng tải sau bộ chuyển đổi ở R21. Pin nối bằng dây vào hai lỗ BT1 ở mép phải (pad vuông = +). Trên Rev C console bảo trì chỉ có ở bản firmware `uartlog` (UART0 qua J1; bo không còn pad USB).
+Điểm đo (pad trần ở mặt sau, silkscreen ghi tên net, không ghi số TP): TP1 VBAT, TP2 VIN, TP3 VOUT, TP4 EN, TP5 IBAT; J1 (một hàng): chân 1 TX, 2 RX, 3 GND, 4 3V3 (rail +3V3), 5 BOOT. Đo dòng: dòng pin bằng cách tháo R1 (0 Ω, sau F1) và nối ampe kế giữa TP5 (IBAT) và TP1 (VBAT); dòng tải sau bộ chuyển đổi ở R21. Đo xong hàn lại link. Pin nối bằng dây vào hai lỗ BT1 ở mép phải (pad vuông = +). Trên Rev C console bảo trì chỉ có ở bản firmware `uartlog` (UART0 qua J1; bo không còn pad USB).
 
 **Quy tắc an toàn cho cả tài liệu: không bao giờ cấp nguồn bench khi pin đang nối vào bo.** Bo không có rào cản phần cứng nào chống nạp ngược ngoài bản thân bộ chuyển đổi (`docs/limitations.md` mục 3).
 
@@ -52,7 +52,7 @@ Dụng cụ cần: nguồn bench có giới hạn dòng, đồng hồ vạn năn
 
 ## D. Năng lượng (thay ƯỚC TÍNH bằng số đo)
 
-Đo bằng máy đo dòng ở vị trí R21 (dòng tải 3V3) và ở dây + của pin (dòng cell), mạch nạp tháo khỏi J1. T-35 và T-37 kiểm lại kết luận của mô hình (CR123A cấp được mọi xung, `docs/power_budget.md` mục 4).
+Đo bằng máy đo dòng ở vị trí R21 (dòng tải 3V3) và ở vị trí R1 (dòng cell: R1 tháo, ampe kế giữa TP5 IBAT và TP1 VBAT), mạch nạp tháo khỏi J1. Dùng PPK2, Joulescope hoặc µCurrent: thang µA của đồng hồ vạn năng làm sụt áp ở xung 100 mA. T-35 và T-37 kiểm lại kết luận của mô hình (CR123A cấp được mọi xung, `docs/power_budget.md` mục 4).
 
 | ID | Đại lượng | Ước tính hiện tại | Ghi kết quả |
 |---|---|---|---|
