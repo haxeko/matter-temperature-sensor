@@ -4,7 +4,7 @@
 
 Dụng cụ cần: nguồn bench có giới hạn dòng, đồng hồ vạn năng, máy đo dòng có dải µA và lấy mẫu nhanh (ví dụ Nordic PPK2, Joulescope hoặc tương đương), oscilloscope, vài CR123A mới cùng lô và vài pin đã xả có kiểm soát (tải 20 mA) tới ~50 % và ~80 % dung lượng, tủ lạnh/tủ nhiệt (0 °C và −10 °C), cảm biến tham chiếu nhiệt ẩm, một Thread Border Router + Matter controller (xem `docs/commissioning.md`).
 
-Điểm đo (pad trần ở mặt sau, silkscreen ghi tên net, không ghi số TP): TP1 VBAT, TP2 VIN, TP3 VOUT, TP4 EN, TP5 IBAT; J1 (một hàng): chân 1 TX, 2 RX, 3 GND, 4 3V3 (rail +3V3), 5 BOOT. Đo dòng: dòng pin bằng cách tháo R1 (0 Ω, sau F1) và nối ampe kế giữa TP5 (IBAT) và TP1 (VBAT); dòng tải sau bộ chuyển đổi ở R21. Đo xong hàn lại link. Pin nối bằng dây vào hai lỗ BT1 ở mép phải (pad vuông = +). Trên Rev C console bảo trì chỉ có ở bản firmware `uartlog` (UART0 qua J1; bo không còn pad USB).
+Điểm đo (pad trần ở mặt sau, silkscreen ghi tên net, không ghi số TP): TP1 VBAT, TP2 VIN, TP3 VOUT, TP4 EN, TP5 IBAT; J1 (một hàng): chân 1 TX, 2 RX, 3 GND, 4 3V3 (rail +3V3), 5 BOOT. Đo dòng: dòng pin bằng cách tháo R1 (0 Ω, sau F1) và nối ampe kế giữa TP5 (IBAT) và TP1 (VBAT); dòng tải sau bộ chuyển đổi ở R21. Đo xong hàn lại link. Pin nối bằng dây vào hai lỗ BT1 ở mép phải, mỗi lỗ ngang một đầu pin: pad vuông = + ở góc dưới phải, pad tròn = − ở góc trên phải. Trên Rev C console bảo trì chỉ có ở bản firmware `uartlog` (UART0 qua J1; bo không còn pad USB).
 
 **Quy tắc an toàn cho cả tài liệu: không bao giờ cấp nguồn bench khi pin đang nối vào bo.** Bo không có rào cản phần cứng nào chống nạp ngược ngoài bản thân bộ chuyển đổi (`docs/limitations.md` mục 3).
 
@@ -19,7 +19,7 @@ Dụng cụ cần: nguồn bench có giới hạn dòng, đồng hồ vạn năn
 | T-05 | Dòng ngược vào nguồn cell | Nguồn 2.6 V vào TP1 qua ampe kế (không pin); ép VOUT (TP3) lên 3.45 V bằng nguồn thứ hai (cao hơn điểm đặt 3.3 V). Đo ở 25 °C và 60 °C | dòng chảy vào phía pin ≤ 2 µA (đề xuất; pin lithium sơ cấp không được nạp) |
 | T-06 | Giới hạn dòng vào | Nguồn 2.9 V nối tiếp 1 Ω (giả lập CR123A cuối đời, khắt khe hơn mô hình) vào TP1, tải xung 60 mA / 5 ms ở TP3 | dòng vào trung bình không vượt ~100 mA; rail không sụt dưới 3.0 V |
 | T-07 | Supervisor | R21 tháo, U4 chưa lắp; cấp nguồn ngoài vào J1 chân 4 (3V3) rồi hạ dần; đo nRST (pad R22 phía U3) và EN (TP4) | nRST xuống thấp tại 2.86–2.97 V (VIT− của TPS3839K33); lên lại sau 120–350 ms; EN theo sau qua RC 10 kΩ / 1 µF (τ ≈ 10 ms) |
-| T-08 | Cực dây pin | Như K-01 (`docs/hardware.md` mục 9): đo thông mạch từ tiếp điểm + / − của vỏ tới pad vuông / tròn của BT1, rồi lắp pin (R21 tháo, không nguồn bench) | TP1 = +2.9…3.3 V so với GND (J1 chân 3) (không phải âm); tháo pin ra trước bước tiếp theo |
+| T-08 | Cực dây pin | Như K-01 (`docs/hardware.md` mục 9): đo thông mạch từ tiếp điểm + (đầu dưới) / − (đầu trên) của vỏ tới pad vuông (góc dưới phải) / tròn (góc trên phải) của BT1, rồi lắp pin (R21 tháo, không nguồn bench) | TP1 = +2.9…3.3 V so với GND (J1 chân 3) (không phải âm); tháo pin ra trước bước tiếp theo |
 
 ## B. Module, firmware, cảm biến
 

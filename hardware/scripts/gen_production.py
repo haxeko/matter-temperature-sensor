@@ -205,9 +205,10 @@ def blockers(rows, snap):
               "- Placement preview: every line of `orientation_check.md` (%sLED, ICs, "
               "MOSFETs)." % ("" if D.CR123 else "holder, tantalum C5, " if D.VARIANT == "wroom" else
                              "holder, electrolytic, "),
-              ("- The cell is NOT on this board. BT1 is two plated 1.0 mm holes at the right edge for the wires "
-               "from the enclosure's own cell contacts (the cell lies beside the board): square pad = + (marked "
-               "'+' on both sides), round pad = -. No holder or contact is in the BOM/CPL (docs/hardware.md)."
+              ("- The cell is NOT on this board. BT1 is two plated 1.0 mm holes on the right edge, one at each end of "
+               "the cell that lies beside the board, for short wires from the enclosure's own cell contacts: "
+               "square pad = + at the bottom right next to F1, round pad = - in the top-right corner (both marked "
+               "on both sides). No holder or contact is in the BOM/CPL (docs/hardware.md)."
                if D.CR123 else
                "- Holder BT1 (MYOUNG BS-24-B4AA016): its + terminal must sit on pad 1, at the silkscreen '+' "
                "(%s). The footprint is drawn from the LCSC datasheet; compare it with a real part first "

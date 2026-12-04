@@ -181,14 +181,15 @@ def part(ref, lib_id, value, footprint, pins, src=None, dnp=False, in_bom=True, 
 # ------------------------------------------------------------------ power path (one CR2450)
 if CR123:
     # The cell is not on the board (user, 2026-11-11: the PCB covers the electronics only, the CR123A sits beside
-    # it): BT1 is two plated holes for the wires from the cell holder. A CR123A can deliver amperes into a short
+    # it): BT1 is two plated holes for the wires from the enclosure's contacts, one at each end of the cell
+    # (2026-12-04: - in the top-right corner, + at the bottom right next to the fuse; short wires). A CR123A can deliver amperes into a short
     # (Energizer 123: 1.5 A continuous, 3.5 A pulse), a coin cell cannot: F1 sits directly at the + pad, before
     # anything else. Its resistance (0.15 .. 0.7 Ohm, JLC listing) drops at most 0.07 V at the converter's
     # 100 mA input limit.
-    part("BT1", "Device:Battery_Cell", "CR123A (off board)", "th_sensor:BatteryWirePads_1x02_P2.54mm_D1.0mm",
+    part("BT1", "Device:Battery_Cell", "CR123A (off board)", "th_sensor:BatteryWirePads_CellEnds_P36.5mm_D1.0mm",
          {"1": "VCELL", "2": "GND"}, in_bom=False,
-         desc="Off-board CR123A: two plated 1.0 mm holes at 2.54 mm for the wires from the cell holder "
-              "(pad 1 = +, square); not a part, nothing to place")
+         desc="Off-board CR123A: two plated 1.0 mm holes, one at each end of the cell (36.5 mm apart), for "
+              "the wires from the enclosure's contacts (pad 1 = +, square, bottom); not a part, nothing to place")
     part("F1", "Device:Polyfuse", "0.5A", "Fuse:Fuse_1206_3216Metric", {"1": "VCELL", "2": "VCELL_F"}, src="PTC_0A5",
          spec="PTC 6V hold 0.5A trip 1A 1206",
          desc="Resettable fuse at the cell wires: limits the current into a fault")

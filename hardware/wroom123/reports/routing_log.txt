@@ -29,8 +29,8 @@ ok /BTN_USER: R23.2 -> U4.8                 len    0.7 mm  vias 0
 ok /BTN_USER: SW1.1 -> R23.2                len   21.3 mm  vias 2
 ok /BTN_USER: SW1.1 -> SW1.1                len    2.4 mm  vias 0
 one-sided signal vias removed: 0; dangling stub segments trimmed or removed: 0
-references hidden (back side, module, or no room): BT1, C21, C23, C24, C25, C26, C28, C29, C31, C4, D3, FID1, J1, Q1, Q3, R22, R23, R25, R31, R32, R35, R4, TP1, TP2, TP3, TP4, TP5, U1, U3, U4
-stitching vias: 39 placed, 0 removed (fill on one side only)
+references hidden (back side, module, or no room): BT1, C21, C23, C24, C25, C26, C28, C29, C31, C4, D3, FID1, FID2, J1, Q1, Q3, R22, R23, R25, R31, R32, R35, R4, TP1, TP2, TP3, TP4, TP5, U1, U3, U4
+stitching vias: 38 placed, 0 removed (fill on one side only)
 ground fill pockets closed (narrow necks): 0
 vias joining enclosed ground pockets to the main pour: 0 at 
 ground fill pockets closed (narrow necks, after the joining vias): 0

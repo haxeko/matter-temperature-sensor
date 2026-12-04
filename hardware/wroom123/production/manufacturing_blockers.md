@@ -25,7 +25,7 @@ Nothing here has been ordered. Re-run `tools/jlc_lookup.py` and this script befo
 ## Checks that need a person
 
 - Placement preview: every line of `orientation_check.md` (LED, ICs, MOSFETs).
-- The cell is NOT on this board. BT1 is two plated 1.0 mm holes at the right edge for the wires from the enclosure's own cell contacts (the cell lies beside the board): square pad = + (marked '+' on both sides), round pad = -. No holder or contact is in the BOM/CPL (docs/hardware.md).
+- The cell is NOT on this board. BT1 is two plated 1.0 mm holes on the right edge, one at each end of the cell that lies beside the board, for short wires from the enclosure's own cell contacts: square pad = + at the bottom right next to F1, round pad = - in the top-right corner (both marked on both sides). No holder or contact is in the BOM/CPL (docs/hardware.md).
 - No bulk capacitor C5 on this board (the CR123A supplies the radio bursts); F1 (resettable fuse) is not polarised.
 - J1 is not fitted / not in the BOM (debug pads only, on the back).
 - Test pads TP1..TP5 (silkscreen shows their net names; on the back) and fiducials have no parts.

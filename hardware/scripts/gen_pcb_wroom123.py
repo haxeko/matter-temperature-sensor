@@ -16,7 +16,9 @@ efb9e81); the first Rev C layout (bare FR-4 below the antenna, no R1): commit c9
 The module is turned 90 degrees anticlockwise in the top-left corner with its antenna over the open left strip
 (ESP32-H2 Hardware Design Guidelines, "Positioning a Module on a Base Board": antenna outside the base board, feed
 point next to the top edge). The SHT40 tongue is in the bottom-left corner, 17 mm below the antenna, the
-side-push button on the bottom edge, the cell wire pads BT1 on the right edge below the fuse.
+side-push button on the bottom edge. The cell wire pads BT1 are at the two ends of the cell (2026-12-04, user):
++ on the right edge below the fuse, - in the top-right corner (a ground pad, nothing to route); each contact of
+the enclosure needs only a short wire.
 
 Size: 25.5 x 42.0 mm with the antenna and the tongue; the board proper is x 6.0 .. 25.5 (the module body 6.0 ..
 20.0 plus a column at its right pins). With the cell beside it (its side at x 25.0, 0.5 mm over the board edge
@@ -115,7 +117,7 @@ at("R35", 19.3, ROW_Y, 270)             # pad 1 (VBAT_MEAS_EN) up, towards pin 1
 # column at the module's right pins (10-19), x 20.8 .. 24.5: LED at pin 15, 10 uF at pin 14, the 32.768 kHz
 # crystal at pins 11/12 with a load cap above and below it, the sense switch below the column
 COL_X = 22.6
-at("FID2", 22.4, 3.2, 0)
+at("FID2", 22.3, 4.2, 0)                # below the cell's - pad in the corner, above the LED
 at("D3", COL_X, 6.6, 0)                 # pad 1 (cathode, GND) left, pad 2 (LED_A) right, above R25's pad 2
 at("R25", COL_X, 8.2, 0)                # pad 1 (LED) towards pin 15
 at("C23", COL_X, 9.8, 0)                # pad 1 (+3V3) towards pin 14
@@ -141,7 +143,8 @@ for ref, x, y, rot in BLOCK_PLACE:
 # between the fuse and Q1's drain (R1 to the left of the fuse, its VBAT pad up towards the drain)
 at("R1", 21.9, 32.6, 90)                # pad 2 (VBAT) up, pad 1 (VCELL_F) down, next to the fuse's pad 2
 at("F1", 24.1, 34.35, 90)               # pad 2 (VCELL_F) up, pad 1 (VCELL) down
-at("BT1", 24.1, 38.0, 0)                # pad 1 (+, square) up, pad 2 (-) below
+at("BT1", 24.1, 38.0, 0)                # pad 1 (+, square) here; pad 2 (-) 36.5 mm up, in the top-right corner
+                                        # (0.4 mm from the corner arc and the right edge, 0.5 mm from the top)
 # supervisor below the converter output (R21 is the start of the +3V3 rail): EN leaves its series resistor on the
 # left through a via and runs up on the back to the escape via of module pin 2
 at("U3", 9.6, 32.6, 0)                  # pins 1 (GND) / 2 (nRST) left, 3 (+3V3) right
@@ -952,9 +955,11 @@ def silkscreen(board):
                 missing.append(fp.GetReference() + " " + fp.GetValue())
     for pd in bt.Pads():
         q = pd.GetPosition()
-        # a little above the pad's level: the "-" box would reach the bottom-edge margin, the "+" makes room for it
-        if not any(bs.text("+" if pd.GetNumber() == "1" else "-", pcbnew.ToMM(q.x) - OX - 2.2,
-                           pcbnew.ToMM(q.y) - OY + dy, 1.2, True) for dy in (-0.3, -0.15, 0.0)):
+        # "+" at or a little above the pad's level; "-" (top-right corner) a little below it: its text box would
+        # reach the top-edge margin
+        plus = pd.GetNumber() == "1"
+        if not any(bs.text("+" if plus else "-", pcbnew.ToMM(q.x) - OX - 2.2, pcbnew.ToMM(q.y) - OY + dy, 1.2, True)
+                   for dy in ((-0.3, -0.15, 0.0) if plus else (0.15, 0.3, 0.45))):
             missing.append("BT1 back mark")
     for lines, region in BACK_BLOCKS:
         if not bs.block(lines, region):

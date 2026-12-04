@@ -89,7 +89,10 @@ def write_project_libs():
         else:
             open(os.path.join(LIB, "th_sensor.pretty", TESTPADS_FP + ".kicad_mod"), "w").write(testpads_2x03())
     open(os.path.join(LIB, "th_sensor.pretty", "L_Murata_DFE201612E.kicad_mod"), "w").write(murata_dfe201612e())
-    if D.CR123:
+    if D.CR123:          # 2026-12-04: one pad at each end of the cell; the 2.54 mm pair leaves the library
+        old = os.path.join(LIB, "th_sensor.pretty", "BatteryWirePads_1x02_P2.54mm_D1.0mm.kicad_mod")
+        if os.path.exists(old):
+            os.remove(old)
         open(os.path.join(LIB, "th_sensor.pretty", BATPADS_FP + ".kicad_mod"), "w").write(battery_wire_pads())
     else:
         open(os.path.join(LIB, "th_sensor.pretty", "BatteryHolder_MYOUNG_BS-24-B4AA016_1x2450.kicad_mod"), "w").write(
@@ -445,28 +448,33 @@ def myoung_bs24_b4aa016():
 '''
 
 
-BATPADS_FP = "BatteryWirePads_1x02_P2.54mm_D1.0mm"
+BATPADS_FP = "BatteryWirePads_CellEnds_P36.5mm_D1.0mm"
+BATPADS_SPAN = 36.5     # pad 1 (+) to pad 2 (-): the two ends of the CR123A beside the board (Rev C, 2026-12-04)
 
 
 def battery_wire_pads():
-    """Connection of an off-board cell: two plated holes (1.0 mm drill, 2.0 mm pad) 2.54 mm apart, for wires up to
-    about 0.8 mm conductor diameter or a 2-pin 2.54 mm header. Pad 1 = + (square), pad 2 = -. Origin = pad 1.
+    """Connection of an off-board cell lying along the board edge: two plated holes (1.0 mm drill, 2.0 mm pad), one
+    at each end of the cell, so that each contact of the enclosure needs only a short wire (or its own solder tab).
+    Pad 1 = + (square) at the origin, pad 2 = - BATPADS_SPAN mm above it (y up in the board's top view).
     The polarity marks are placed on both silkscreens by the PCB script (wires can enter from either side)."""
     u = lambda s_: new_uuid("fp-batpads-" + s_)
+    d = BATPADS_SPAN
     return f'''(footprint "{BATPADS_FP}"
 	(version 20241229)
 	(generator "th_sensor_gen")
 	(layer "F.Cu")
-	(descr "Wire pads for an off-board battery: two plated 1.0 mm holes at 2.54 mm, 2.0 mm pads, pad 1 = + (square)")
+	(descr "Wire pads for an off-board battery, one at each end of the cell: two plated 1.0 mm holes {d} mm apart, 2.0 mm pads, pad 1 = + (square)")
 	(tags "battery wire pads tht")
-	(property "Reference" "REF**" (at 0 -2.0 0) (layer "F.SilkS") (uuid "{u('ref')}") (effects (font (size 0.8 0.8) (thickness 0.15))))
-	(property "Value" "{BATPADS_FP}" (at 0 4.6 0) (layer "F.Fab") (uuid "{u('val')}") (effects (font (size 0.8 0.8) (thickness 0.12))))
+	(property "Reference" "REF**" (at 0 2.0 0) (layer "F.SilkS") (uuid "{u('ref')}") (effects (font (size 0.8 0.8) (thickness 0.15))))
+	(property "Value" "{BATPADS_FP}" (at 0 -{d / 2} 90) (layer "F.Fab") (uuid "{u('val')}") (effects (font (size 0.8 0.8) (thickness 0.12))))
 	(attr through_hole exclude_from_pos_files exclude_from_bom)
-	(fp_rect (start -1.0 -1.0) (end 1.0 3.54) (stroke (width 0.1) (type solid)) (fill no) (layer "F.Fab") (uuid "{u('fab')}"))
-	(fp_rect (start -1.25 -1.25) (end 1.25 3.79) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd") (uuid "{u('crt')}"))
-	(fp_text user "${{REFERENCE}}" (at 0 1.27 90) (layer "F.Fab") (uuid "{u('fabref')}") (effects (font (size 0.8 0.8) (thickness 0.12))))
+	(fp_rect (start -1.0 -1.0) (end 1.0 1.0) (stroke (width 0.1) (type solid)) (fill no) (layer "F.Fab") (uuid "{u('fab')}"))
+	(fp_rect (start -1.0 -{d + 1.0}) (end 1.0 -{d - 1.0}) (stroke (width 0.1) (type solid)) (fill no) (layer "F.Fab") (uuid "{u('fab2')}"))
+	(fp_rect (start -1.25 -1.25) (end 1.25 1.25) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd") (uuid "{u('crt')}"))
+	(fp_rect (start -1.25 -{d + 1.25}) (end 1.25 -{d - 1.25}) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd") (uuid "{u('crt2')}"))
+	(fp_text user "${{REFERENCE}}" (at 0 -2.0 0) (layer "F.Fab") (uuid "{u('fabref')}") (effects (font (size 0.8 0.8) (thickness 0.12))))
 	(pad "1" thru_hole rect (at 0 0) (size 2 2) (drill 1) (layers "*.Cu" "*.Mask") (uuid "{u('pad1')}"))
-	(pad "2" thru_hole circle (at 0 2.54) (size 2 2) (drill 1) (layers "*.Cu" "*.Mask") (uuid "{u('pad2')}"))
+	(pad "2" thru_hole circle (at 0 -{d}) (size 2 2) (drill 1) (layers "*.Cu" "*.Mask") (uuid "{u('pad2')}"))
 	(embedded_fonts no)
 )
 '''
@@ -700,7 +708,7 @@ def power_block(yc):
     S.text("SEL = L: VO(1) = 3.3 V (RCFG3 16.2k, table 7-3). Input current limit 100 mA from RCFG1 %s / RCFG2 10.5k\n"
            "(table 7-2; 13.3k = 50 mA option). TI SLVSET3D, +-1 %% resistors. %s"
            % ("0 Ohm = CFG1 to GND" if D.CR123 else "0R",
-              "BT1: CR123A beside the board in the enclosure's contacts, wired to two pads.\n"
+              "BT1: CR123A beside the board in the enclosure's contacts, wired to a pad at each end (- top, + bottom).\n"
               "F1: resettable fuse; no 470 uF buffer. Cell current: remove R1, ammeter TP5 (IBAT) - TP1 (VBAT)."
               if D.CR123 else "C5: 470 uF electrolytic buffer."),
            (x0 + 1.27, yc + 41.91), size=1.27)

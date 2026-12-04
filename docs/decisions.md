@@ -299,3 +299,12 @@ Người dùng chọn sửa bốn lỗi trong bản đánh giá mã nguồn ("m�
 - **Bo 25.5 mm** (thêm 1 mm về phía pin) để đặt R1 cạnh F1: giữa đường nút USER (x 20.6) và pad F1 trước đây chỉ còn khoảng 1.1 mm. F1 và BT1 dời sang phải 1 mm, BT1 xuống 1 mm (lỗ + ở y 38.0). Khung giữ **42 × 42 mm**: mép phải của bo luồn 0.5 mm dưới phần cong của pin; tại đó mặt pin cao hơn đường thấp nhất của pin 5.6 mm, dải này không có linh kiện, nên đáy bo chỉ cần không cao hơn đường thấp nhất của pin quá khoảng 2 mm (ràng buộc cho vỏ).
 - **Kết quả**: BOM 24 dòng, CPL 35 linh kiện; ERC 0, DRC 0 vi phạm, 0 pad chưa nối, parity 0; GND một khối liền. Firmware không đổi (`tools/check_pinmap.py` OK), không có bản firmware mới.
 - **Chưa xác minh**: bo chưa đặt làm; vỏ có tiếp điểm chưa vẽ. Bản Rev C đầu tiên (FR-4 trần dưới ăng-ten, không R1): commit `c9b46e1`.
+
+## D39. Rev C: hai lỗ dây pin ở hai đầu pin (2026-12-04)
+
+- **Yêu cầu** (người dùng): "Nếu chuyển điểm đấu pin về 2 đầu tương ứng với pin thì ổn không"; sau phần phân tích: "Ok".
+- **Trước đó**: hai lỗ BT1 cạnh nhau (2.54 mm) ở góc dưới phải, y 38.0 / 40.54; pin dài 34.5 mm nằm dọc mép phải nên dây từ tiếp điểm đầu trên dài khoảng 36–38 mm, chạy dọc pin.
+- **Chọn**: lỗ − lên góc trên phải (x 24.1, y 1.5), lỗ + giữ ở (24.1, 38.0) cạnh F1; cùng một footprint `BatteryWirePads_CellEnds_P36.5mm_D1.0mm` (hai lỗ 1.0 mm, pad 2.0 mm, cách 36.5 mm). Pin đặt **cực + xuống dưới, cực − lên trên** (lò xo ở đầu trên). Lỗ − là pad GND, nối vào mảng đồng hai mặt, không cần dây đồng riêng; FID2 dời xuống (22.3, 4.2).
+- **Không chọn + ở trên**: phải kéo VCELL (trước cầu chì, chập không có gì bảo vệ) khoảng 35 mm dọc module và thạch anh, hoặc dời cả F1/R1/TP5/Q1 lên góc trên.
+- **Tính** (ƯỚC TÍNH): dòng về của pin đi qua mặt GND phía sau, liền từ góc trên phải xuống khối bộ chuyển đổi; khoảng 4.4 ô vuông đồng 1 oz (0.5 mΩ/ô) ⇒ dưới 10 mΩ kể cả chỗ bị dây cắt, sụt dưới 1 mV ở 100 mA (F1: 15–70 mV); số đo điện áp pin lệch dưới 0.5 mV. Dây dài 36–38 mm cũ gần một phần tư bước sóng ở 2.44 GHz (31 mm); nay mỗi dây chỉ vài mm hoặc hàn thẳng chân tiếp điểm. Ảnh hưởng tới tầm phủ CHƯA KIỂM THỬ (K-04).
+- **Kết quả**: BOM và CPL không đổi (BT1 không có trong BOM/CPL); kích thước bo không đổi; ERC 0, DRC 0 vi phạm, 0 pad chưa nối, parity 0; GND một khối liền; 87 via (38 via khâu GND). Firmware không đổi.

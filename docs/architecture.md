@@ -28,7 +28,7 @@ Một bo đã được làm và chạy (2026-11-30): ghép Apple Home, nhiệt �
 
 | Phần tử | Vai trò | Trạng thái |
 |---|---|---|
-| BT1 | hai lỗ mạ hàn dây pin (pad vuông = +), pin CR123A nằm cạnh bo, giữ bằng tiếp điểm của vỏ | ĐÃ XÁC MINH (sơ đồ, layout); vỏ chưa vẽ cho Rev C |
+| BT1 | hai lỗ mạ hàn dây pin, mỗi lỗ ngang một đầu pin: + (pad vuông) ở góc dưới phải, − ở góc trên phải (pad GND, nối thẳng vào mặt đồng); pin CR123A nằm cạnh bo, giữ bằng tiếp điểm của vỏ | ĐÃ XÁC MINH (sơ đồ, layout); vỏ chưa vẽ cho Rev C |
 | F1 BSMD1206-050-6V | cầu chì tự phục hồi ngay sau lỗ +: giới hạn dòng khi chập (CR123A cấp được 1.5 A liên tục) | ĐÃ XÁC MINH (sơ đồ); hành vi CHƯA KIỂM THỬ (K-02) |
 | R1 0R 0805 | link đo dòng pin ngay sau F1: tháo R1, nối ampe kế giữa TP5 (IBAT) và TP1 (VBAT); ampe kế nằm sau cầu chì nên dây đo cũng được F1 bảo vệ | ĐÃ XÁC MINH (sơ đồ, layout) |
 | Q1 AO3401A (P-MOSFET) | Chống lắp ngược pin; D phía pin, S phía VIN, G nối GND | ĐÃ XÁC MINH (sơ đồ); hành vi CHƯA KIỂM THỬ |
@@ -144,7 +144,7 @@ OTA: Matter OTA Requestor bật từ firmware 0.6.8 (`CONFIG_ENABLE_OTA_REQUESTO
 ## 5. PCB
 
 - Rev C: 25.5 × 42.0 mm tính cả ăng-ten và lưỡi cảm biến; mép phải của bo ăn vào dưới phần cong của pin Ø17 0.5 mm, cùng pin thành hình vuông 42 × 42 mm. **2 lớp**, FR-4 1.6 mm, linh kiện một mặt (mặt trên), 0603 trừ vài tụ 0805 và F1 1206; mặt sau chỉ có pad trần (J1, TP1–TP5) và hai lỗ dây pin. Quy tắc JLCPCB tiêu chuẩn 2 lớp, via 0.6 / 0.3 mm.
-- Bố cục: module xoay 90° ở góc trên trái, ăng-ten nhô khỏi mép trái, không có bo bên dưới ăng-ten; cột LED, tụ 10 µF, thạch anh bên phải module; hàng linh kiện ở các chân dưới của module; khối bộ chuyển đổi (đầu vào ở bên phải), giám sát áp dưới đầu ra; F1, R1 (link đo dòng pin) và hai lỗ dây pin ở mép phải; lưỡi SHT40 (góc dưới trái) và nút SW1 (mép dưới). Pin nằm bên phải bo, cách vùng ăng-ten 19 mm.
+- Bố cục: module xoay 90° ở góc trên trái, ăng-ten nhô khỏi mép trái, không có bo bên dưới ăng-ten; cột LED, tụ 10 µF, thạch anh bên phải module; hàng linh kiện ở các chân dưới của module; khối bộ chuyển đổi (đầu vào ở bên phải), giám sát áp dưới đầu ra; F1, R1 (link đo dòng pin) và lỗ + của pin ở mép phải gần góc dưới, lỗ − ở góc trên phải; lưỡi SHT40 (góc dưới trái) và nút SW1 (mép dưới). Pin nằm bên phải bo, cách vùng ăng-ten 19 mm.
 - Dây ở cả hai mặt, phần trống của mỗi mặt đổ GND, các mảng nối nhau qua via; hàng via GND dưới module dọc mép trái của bo.
 - Khối nguồn bố trí theo ví dụ layout của datasheet TPS63900 (cuộn cảm cạnh IC, tụ vào một phía, tụ ra phía kia) và được đi dây tay; phần còn lại đi dây bằng router lưới tự viết (`hardware/scripts/router.py`).
 - Kết quả kiểm tra (ĐÃ XÁC MINH bằng kicad-cli 9.0.9): ERC 0/0, DRC 0 vi phạm, 0 pad chưa nối, schematic parity 0 lỗi — `hardware/wroom123/reports/`.

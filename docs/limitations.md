@@ -71,7 +71,7 @@ Panasonic khuyến nghị diode chặn ngược **và** điện trở bảo vệ
 - **J1 và test pad ở mặt sau**: nạp firmware và đo đều phải lật bo; khi bo đã gắn tường thì không tới được. Pad trần mang điện áp pin và 3.3 V nằm ở mặt áp vào tường: cần vỏ hoặc lớp cách điện. J1 là pad trần: không cắm header được. Pad 3V3 của J1 chỉ được cấp nguồn khi đã tháo pin (nạp ngược qua đầu ra TPS63900 đang tắt: CHƯA KIỂM THỬ, K-10).
 - **Không có nút RST**: reset cần chập TP4 (EN) xuống GND hoặc tháo/lắp pin. SW1 bấm cạnh chỉ cao 1.35 mm, núm nhô 0.5 mm khỏi mép bo: dễ bấm nhầm khi cầm bo trần.
 - Layout sinh bằng script và router tự viết; các đường dài ở mặt sau vạch tay (`docs/hardware.md` mục 10). Kết quả đạt DRC.
-- 23 ký hiệu linh kiện mặt trên chỉ có trên lớp Fab (`assembly_top.pdf`). Chữ silkscreen 0.8 mm, nhỏ hơn mức JLC khuyến nghị.
+- 24 ký hiệu linh kiện mặt trên chỉ có trên lớp Fab (`assembly_top.pdf`). Chữ silkscreen 0.8 mm, nhỏ hơn mức JLC khuyến nghị.
 - Render 3D không có mô hình của module; các linh kiện khác là footprint trần nếu gói mô hình 3D của KiCad không có trong môi trường sinh file.
 
 ## 9. Công cụ
